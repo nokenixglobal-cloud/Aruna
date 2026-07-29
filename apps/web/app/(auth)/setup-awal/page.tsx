@@ -124,10 +124,40 @@ export default function SetupAwalPage() {
     });
   };
 
-  const updateUnitField = (bidang_id: number, index: number, field: string, value: string) => {
+  const updateUnitField = (bidang_id: string, index: number, field: string, value: string) => {
     const copy = [...unitDetails[bidang_id]];
     copy[index][field] = value;
     setUnitDetails({ ...unitDetails, [bidang_id]: copy });
+  };
+
+  // ── FIX: updateUnitLogo ──
+  const updateUnitLogo = (bidang_id: string, index: number, e: any) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setUnitDetails((prev: any) => {
+      const copy = [...(prev[bidang_id] || [])];
+      copy[index] = { ...copy[index], logo: file, preview };
+      return { ...prev, [bidang_id]: copy };
+    });
+  };
+
+  // ── FIX: getUnitCount ──
+  const getUnitCount = () => {
+    let total = 0;
+    selectedBidang.forEach((id) => {
+      total += (unitDetails[id]?.length || 0);
+    });
+    return total;
+  };
+
+  // ── FIX: bankLogos (logo bank untuk UI pembayaran) ──
+  const bankLogos: Record<string, string> = {
+    bni: "/banks/bni.png",
+    bca: "/banks/bca.png",
+    bri: "/banks/bri.png",
+    mandiri: "/banks/mandiri.png",
+    bsi: "/banks/bsi.png",
   };
 
   const handleLogo = (e: any) => {
@@ -419,7 +449,7 @@ export default function SetupAwalPage() {
                       value={unit.nama_unit}
                       onChange={(e) =>
                         updateUnitField(
-                          bidang_id,
+                          String(bidang_id),
                           index,
                           "nama_unit",
                           e.target.value
