@@ -50,29 +50,44 @@ export default function PaymentMethodPage() {
 
   /* ================= LOAD TOTAL ================= */
   useEffect(() => {
-    const loadEOPrice = async () => {
-      try {
-        const res = await fetch(
-          `${API_URL}/system/settings/pricing/bidang`,
-          { credentials: "include" }
-        );
-        const pricing = await res.json();
+    const loadTotal = () => {
+      const data = JSON.parse(
+        localStorage.getItem("onboarding_setup") || "{}"
+      );
 
-        if (Array.isArray(pricing)) {
-          const eo = pricing.find(
-            (p: any) =>
-              p.bidang_usaha_kode === "EO" ||
-              p.bidang_usaha_kode === "EVENT_ORGANIZER"
-          );
-
-          setTotal(Number(eo?.final_price || eo?.price || 0));
-        }
-      } catch {
-        setTotal(0);
+      // Prioritas 1: Total dari step4_pricing (company flow)
+      if (data?.step4_pricing?.total) {
+        setTotal(Number(data.step4_pricing.total));
+        return;
       }
+
+      // Prioritas 2: Fetch dari API (organizer / fallback)
+      const loadFromAPI = async () => {
+        try {
+          const res = await fetch(
+            `${API_URL}/system/setup-awal/pricing`,
+            { credentials: "include" }
+          );
+          const pricing = await res.json();
+
+          if (Array.isArray(pricing)) {
+            // Untuk organizer: cari EO pricing
+            const eo = pricing.find(
+              (p: any) =>
+                p.bidang_usaha_kode === "EO" ||
+                p.bidang_usaha_kode === "EVENT_ORGANIZER"
+            );
+            setTotal(Number(eo?.final_price || eo?.price || 0));
+          }
+        } catch {
+          setTotal(0);
+        }
+      };
+
+      loadFromAPI();
     };
 
-    loadEOPrice();
+    loadTotal();
   }, []);
 
   /* ================= LOAD BANK ================= */
@@ -119,14 +134,13 @@ export default function PaymentMethodPage() {
       const formData = new FormData();
 
       formData.append("company", JSON.stringify({
-        nama_perusahaan: data.step1_company.companyName,
-        bentuk_usaha: data.step1_company.companyType,
-        alamat: data.step1_company.address,
-        npwp: data.step1_company.npwp,
-        nib: data.step1_company.nib,
+        nama_perusahaan: data.step1_company.companyName || data.step1_company.nama_perusahaan,
+        bentuk_usaha: data.step1_company.companyType || data.step1_company.bentuk_usaha,
+        alamat: data.step1_company.address || data.step1_company.alamat,
+        npwp: data.step1_company.npwp || "",
+        nib: data.step1_company.nib || "",
       }));
 
-      formData.append("bidang_usaha", JSON.stringify(data.step2_bidang_usaha));
       formData.append("unit_usaha", JSON.stringify(data.step3_units));
       formData.append("pricing", JSON.stringify(data.step4_pricing));
       formData.append("payment_meta", JSON.stringify({
@@ -140,7 +154,10 @@ export default function PaymentMethodPage() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Gagal submit setup company");
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Gagal submit setup company");
+      }
     }
 
     // ================= ORGANIZER FLOW =================
