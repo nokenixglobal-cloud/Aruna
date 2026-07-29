@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW 2020 (64-Bit) -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="43.5553mm" height="8.3078mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 4967.65 947.54"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <font id="FontID0" horiz-adv-x="696" font-variant="normal" style="fill-rule:nonzero" font-weight="800">
+	<font-face 
+		font-family="Chivo ExtraBold">
+		<font-face-src>
+			<font-face-name name="Chivo ExtraBold"/>
+		</font-face-src>
+	</font-face>
+   <missing-glyph><path d="M0 0z"/></missing-glyph>
+   <glyph unicode="N" horiz-adv-x="693" d="M217.004 686.001l-152 0 0 -686.001 165.994 0 0 355.001 4.00324 2.00162 39.0008 -66.0006 199.995 -291.002 154.001 0 0 686.001 -166.002 0 0 -359.005 -3.99443 -2.99802 -44.0004 73.9983 -196.997 288.004z"/>
+   <glyph unicode="X" horiz-adv-x="666" d="M225.998 686.001l-210.999 0 202.005 -325.004 -224.005 -360.997 195.004 0 134.999 230.001 3.99443 0 134.999 -230.001 211.008 0 -223 362.003 201.996 323.998 -193.999 0 -115.001 -193.002 -4.00324 0 -112.999 193.002z"/>
+   <glyph unicode="e" horiz-adv-x="592" d="M316.997 521.004l-20.995 0c-149.002,0 -261.005,-91.0077 -261.005,-251.005l0 -29.0015c0,-159.998 115.001,-250.996 264.999,-250.996l15.0078 0c136.992,0 239.992,73.9983 239.992,201l-160.994 0c0,-58.003 -31.9995,-90.9989 -89.0061,-90.9989 -66.997,0 -90.9989,49.9965 -90.9989,130l342.004 0 0 68.9987c0,134.999 -100.002,222.004 -239.004,222.004zm-15.9953 -110.001c56.9977,0 83.9976,-36.9992 83.9976,-98.0001l-171.002 0c3.00684,58.9994 35.0063,98.0001 87.0044,98.0001z"/>
+   <glyph unicode="i" horiz-adv-x="286" d="M228.996 720.002l-170.993 0 0 -127.998 170.993 0 0 127.998zm-170.993 -209.006l0 -510.996 170.993 0 0 510.996 -170.993 0z"/>
+   <glyph unicode="k" horiz-adv-x="581" d="M228.996 720.002l-170.993 0 0 -720.002 170.993 0 0 112.999 47.0073 43.004 105.998 -156.003 203.002 0 -190.004 274.998 183.999 235.997 -193.999 0 -156.003 -214.994 0 424z"/>
+   <glyph unicode="n" horiz-adv-x="598" d="M370 521.004c-76.9963,0 -127.998,-34.0011 -166.002,-85.0028l-17.0006 74.9947 -128.994 0 0 -510.996 170.993 0 0 316.997c0,45.0056 35.0063,80.9996 75.0035,80.9996 38.0044,0 66.997,-32.9959 66.997,-74.9947l0 -323.002 171.002 0 0 364.004c0,98.9965 -71.9967,157 -171.998,157z"/>
+   <glyph unicode="o" horiz-adv-x="607" d="M291.999 -9.99929l24.0018 0c145.995,0 257.001,96.9949 257.001,252.998l0 24.9982c0,155.007 -111.006,253.007 -257.001,253.007l-24.0018 0c-145.995,0 -257.001,-98.0001 -257.001,-253.007l0 -24.9982c0,-154.998 111.006,-252.998 257.001,-252.998zm12.0009 110.001c-51.0017,0 -90.0025,35.9939 -90.0025,98.9965l0 112.999c0,63.0026 39.0008,99.0054 90.0025,99.0054 51.0017,0 90.0025,-36.0028 90.0025,-99.0054l0 -112.999c0,-63.0026 -39.0008,-98.9965 -90.0025,-98.9965z"/>
+  </font>
+  <style type="text/css">
+   <![CDATA[
+    @font-face { font-family:"Chivo ExtraBold";font-variant:normal;font-weight:800;src:url("#FontID0") format(svg)}
+    .fil2 {fill:#FFF000}
+    .fil1 {fill:#009B4C}
+    .fil0 {fill:#009B4C}
+    .fnt0 {font-weight:800;font-size:1293.46px;font-family:'Chivo ExtraBold'}
+   ]]>
+  </style>
+ </defs>
+ <g id="Layer_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <g transform="matrix(0.970825 0 0 1 -2195.86 184.091)">
+   <text x="2177.77" y="747.2"  class="fil0 fnt0">NokeniX</text>
+  </g>
+  <circle class="fil1" cx="1156.09" cy="596.84" r="350.7"/>
+  <circle class="fil2" cx="1156.09" cy="596.84" r="203.47"/>
+ </g>
+</svg>

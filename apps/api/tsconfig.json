@@ -1,0 +1,84 @@
+//================================
+// D:\aruna\apps\api\tsconfig.json
+//================================
+
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    /* ==========================
+       MODULE
+    ========================== */
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "moduleDetection": "legacy",
+    "verbatimModuleSyntax": false,
+
+    /* ==========================
+       TARGET
+    ========================== */
+    "target": "ES2020",
+    "lib": ["ES2020"],
+
+    /* ==========================
+       PROJECT
+    ========================== */
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    "baseUrl": "./src",
+    "paths": {
+      "@/*": ["*"]
+    },
+
+    /* ==========================
+       TYPES
+    ========================== */
+    "types": ["node"],
+    "allowJs": false,
+    "resolveJsonModule": true,
+
+    /* ==========================
+       DECORATORS
+    ========================== */
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    /* ==========================
+       INTEROP
+    ========================== */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+
+    /* ==========================
+       OUTPUT
+    ========================== */
+    "sourceMap": true,
+    "declaration": true,
+    "removeComments": true,
+    "incremental": true,
+    "noEmitOnError": false,
+
+    /* ==========================
+       TYPE CHECK
+    ========================== */
+    "strict": false,
+    "strictNullChecks": true,
+    "strictPropertyInitialization": false,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "noFallthroughCasesInSwitch": false,
+
+    /* ==========================
+       PERFORMANCE
+    ========================== */
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+  },
+
+  "include": ["src/**/*"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test"
+  ]
+}
