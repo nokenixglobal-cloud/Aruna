@@ -94,19 +94,19 @@ export default function LoginPage() {
     if (user.role === "owner") {
 
       if (user.status_setup === "waiting_approval") {
-        return router.replace("/user/setup-awal/waiting-approval");
+        return router.replace("/setup-awal/waiting-approval");
       }
 
       if (!user.status_setup || user.status_setup === "draft") {
-        return router.replace("/user/setup-awal/step1-company");
+        return router.replace("/setup-awal/step1-company");
       }
 
-      if (user.has_paid !== true) {
-        return router.replace("/user/setup-awal/step4-payment/method");
+      if (user.status_setup === "waiting_payment" && user.has_paid !== true) {
+        return router.replace("/setup-awal/step5-payment/method");
       }
 
       if (user.is_approved !== true) {
-        return router.replace("/user/setup-awal/waiting-approval");
+        return router.replace("/setup-awal/waiting-approval");
       }
 
       return router.replace("/dashboard");

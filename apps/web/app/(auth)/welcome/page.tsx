@@ -27,7 +27,7 @@ export default function WelcomePage() {
         });
 
         if (res.status === 401) {
-          router.replace("/user-login");
+          router.replace("/login");
           return;
         }
 
@@ -35,18 +35,18 @@ export default function WelcomePage() {
         const u = data?.user;
 
         if (!u) {
-          router.replace("/user-login");
+          router.replace("/login");
           return;
         }
 
         if (!u.is_approved) {
-          router.replace("/user/setup-awal/waiting-approval");
+          router.replace("/setup-awal/waiting-approval");
           return;
         }
 
         setUser(u);
       } catch {
-        router.replace("/user-login");
+        router.replace("/login");
       } finally {
         setLoading(false);
       }
