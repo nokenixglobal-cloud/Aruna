@@ -4,6 +4,9 @@
   "compilerOptions": {
     "rootDir": "..",
     "noEmit": true,
+    "incremental": false,
+    "declaration": false,
+    "sourceMap": false,
     "types": ["node", "jest"]
   },
   "include": ["**/*.ts", "../src/**/*.ts"],
