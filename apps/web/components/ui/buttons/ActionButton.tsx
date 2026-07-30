@@ -42,6 +42,9 @@ type ActionButtonProps = {
   loading?: boolean;
 
   className?: string;
+  fullWidth?: boolean;
+  full?: boolean;
+  href?: string;
 
   isOpen?: boolean;
   onClickOutside?: () => void;

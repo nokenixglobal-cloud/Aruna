@@ -40,12 +40,15 @@ export type InvoiceData = {
   customerAddress: string;
   items: CartItem[];
   total: number;
+  source?: string;
 };
 
 type Props = {
   open: boolean;
   onClose: () => void;
   onPrint: () => void;
+  onSendWA?: () => void;
+  user?: any;
   data: InvoiceData;
 };
 
@@ -54,7 +57,7 @@ type Props = {
 /* ========================================================================= */
 
 const InvoicePreviewModal = forwardRef<HTMLDivElement, Props>(
-  ({ open, onClose, onPrint, data }, ref) => {
+  ({ open, onClose, onPrint, onSendWA, user, data }, ref) => {
     const [mode, setMode] = useState<"a4" | "thermal">("a4");
 
     // ================= BRAND (MASTER) =================

@@ -8,6 +8,7 @@
 import SectionTitle from "@/components/ui/common/SectionTitle";
 
 interface FormSectionProps {
+  subtitle?: string;
   title: string;
   children: React.ReactNode;
 }

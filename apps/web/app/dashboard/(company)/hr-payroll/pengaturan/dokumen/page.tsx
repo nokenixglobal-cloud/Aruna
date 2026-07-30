@@ -1,4 +1,5 @@
-//=======================================================================
-// apps\web\app\dashboard\(company)\hr-payroll\pengaturan\dokumen\page.tsx
-//=======================================================================
-
+export default function DokumenPage() {
+  return <div className="min-h-screen bg-gradient-to-br from-[#0f172a] to-[#1e293b] p-6 text-white">
+    <h1 className="text-3xl font-bold">Pengaturan Dokumen</h1>
+  </div>;
+}

@@ -263,7 +263,7 @@ export default function MutasiKeluarPage() {
               onChange={async (id, item) => {
                 const a = item as AnggotaItem;
 
-                setAnggotaId(id);
+                setAnggotaId(id ?? null);
                 setAnggotaLabel(a ? `${a.nama} • ${a.nomor_anggota}` : "");
 
                 if (!id) return;

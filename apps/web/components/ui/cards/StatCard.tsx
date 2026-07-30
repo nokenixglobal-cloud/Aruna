@@ -21,6 +21,7 @@ type StatVariant =
 type StatSize = "sm" | "md" | "lg";
 
 interface StatCardProps {
+  change?: string;
   title: string;
   value: string | number;
   note?: string;

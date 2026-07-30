@@ -35,6 +35,7 @@ type SortState = {
 type CartTableProps<T = CartTableItem> = {
   columns?: TableColumn<T>[];
   data?: T[];
+  renderCell?: Record<string, (value: any) => React.ReactNode>;
 
   /** POS MODE */
   items?: {

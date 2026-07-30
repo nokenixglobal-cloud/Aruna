@@ -103,7 +103,7 @@ export default function CreateEventPage() {
         actions={
           <QuickAction
             label="Kembali"
-            Icon={ArrowLeft}
+            icon={ArrowLeft}
             onClick={() => router.back()}
           />
         }
@@ -198,7 +198,7 @@ export default function CreateEventPage() {
               label="Upload Banner Event"
               layout="banner"
               multiple
-              onChange={(files) => setBannerFile(files[0] || null)}
+              onChange={(files: any) => setBannerFile(files[0] || null)}
             />
           </div>
         </FormSection>
@@ -223,7 +223,7 @@ export default function CreateEventPage() {
 
           <QuickAction
             label={submitting ? "Mengirim..." : "Ajukan Event"}
-            Icon={Send}
+            icon={Send}
             variant="primary"
             onClick={handleSubmit}
           />

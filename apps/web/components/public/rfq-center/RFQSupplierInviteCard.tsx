@@ -42,6 +42,7 @@ export default function RFQSupplierInviteCard({
           valueKey="id"
           labelKey="name"
           onSelect={addSupplier}
+          onChange={() => {}}
         />
 
         {invitedSuppliers.length > 0 && (

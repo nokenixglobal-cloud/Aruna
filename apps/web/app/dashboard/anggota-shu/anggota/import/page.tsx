@@ -123,7 +123,7 @@ export default function ImportAnggotaPage() {
               label="File Excel Anggota (.xlsx)"
               accept=".xlsx"
               previewUrls={[]}
-              onChange={(files) => {
+              onChange={(files: any) => {
                 const f = files?.[0];
                 if (f) setFile(f);
               }}

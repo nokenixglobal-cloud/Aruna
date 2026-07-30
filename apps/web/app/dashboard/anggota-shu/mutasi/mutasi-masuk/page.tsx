@@ -83,7 +83,7 @@ export default function MutasiMasukPage() {
               onChange={(id, item) => {
                 const a = item as CalonAnggotaItem;
 
-                setAnggotaId(id);
+                setAnggotaId(id ?? null);
                 setAnggotaLabel(
                   a ? a.nama : ""
                 );

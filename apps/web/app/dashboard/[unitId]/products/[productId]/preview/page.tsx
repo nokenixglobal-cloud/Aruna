@@ -168,7 +168,7 @@ export default function ProductPreviewPage() {
           <div className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
             {activeImage ? (
               <img
-                src={activeImage}
+                src={activeImage ?? undefined}
                 alt={product.name}
                 className="w-full h-auto object-cover"
               />
@@ -186,13 +186,13 @@ export default function ProductPreviewPage() {
                 .filter(Boolean)
                 .map((img, idx) => {
                   const src = img!.startsWith("http")
-                    ? img
+                    ? String(img)
                     : `${API}${img}`;
 
                   return (
                     <button
                       key={idx}
-                      onClick={() => setActiveImage(src)}
+                      onClick={() => setActiveImage(src ?? null)}
                       className={`
                         w-16 h-16 rounded-lg overflow-hidden border
                         transition

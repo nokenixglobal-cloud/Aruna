@@ -96,7 +96,7 @@ export default function CreateVoucherPage() {
         actions={
           <QuickAction
             label="Kembali"
-            Icon={ArrowLeft}
+            icon={ArrowLeft}
             onClick={() => router.back()}
           />
         }

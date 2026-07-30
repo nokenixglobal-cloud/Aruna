@@ -154,7 +154,7 @@ useEffect(() => {
           <UploadField
             label="Logo"
             previewUrls={data.logo_url ? [data.logo_url] : []}
-            onChange={async (files) => {
+            onChange={async (files: any) => {
               const file = files[0];
               if (!file) return;
 

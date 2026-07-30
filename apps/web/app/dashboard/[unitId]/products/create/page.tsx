@@ -317,7 +317,7 @@ useEffect(() => {
             value={brand || null}
             valueKey="id"
             labelKey="name"
-            onChange={(val) => setBrand(val)}
+            onChange={(val) => setBrand(val ?? '')}
           />
 
 

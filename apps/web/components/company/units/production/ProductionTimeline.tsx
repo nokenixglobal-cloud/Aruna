@@ -31,6 +31,7 @@ import StatusPill from "@/components/ui/common/StatusPill";
 
 type Props = {
   unitId: string;
+  autoLoadFirst?: boolean;
 };
 
 type Row = {

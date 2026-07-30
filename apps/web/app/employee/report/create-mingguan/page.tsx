@@ -210,8 +210,8 @@ export default function CreateWeeklyReportPage() {
             onChange={(e) => setProjectName(e.target.value)}
             className="px-4 py-2 rounded-xl bg-white/5 border border-white/10"
           />
-          <DatePicker label="Mulai Minggu" value={weekStart} onChange={setWeekStart}/>
-          <DatePicker label="Akhir Minggu" value={weekEnd} onChange={setWeekEnd}/>
+          <DatePicker label="Mulai Minggu" value={weekStart} onChange={(v) => setWeekStart(v ?? "")}/>
+          <DatePicker label="Akhir Minggu" value={weekEnd} onChange={(v) => setWeekEnd(v ?? "")}/>
         </div>
 
         <div>

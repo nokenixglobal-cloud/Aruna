@@ -184,7 +184,7 @@ useEffect(() => {
                   <UploadField
                     label="Foto Anggota"
                     previewUrls={fotoPreview ? [fotoPreview] : []}
-                    onChange={async (files) => {
+                    onChange={async (files: any) => {
                       const file = files?.[0];
                       if (!file) return;
 

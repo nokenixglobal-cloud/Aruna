@@ -198,7 +198,7 @@ const handleAjukanPerubahanStatus = async () => {
 						labelKey="nama"
 						onChange={(id, item) => {
 							const a = item as AnggotaItem;
-							setAnggotaId(id);
+							setAnggotaId(id ?? null);
 							setAnggotaLabel(a ? `${a.nama} • ${a.nomor_anggota}` : "");
 							setStatusSaatIni(a?.status);
 							setStatusBaru(undefined);

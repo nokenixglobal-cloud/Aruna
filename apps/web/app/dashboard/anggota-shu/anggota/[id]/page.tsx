@@ -335,7 +335,7 @@ export default function DetailAnggotaPage() {
 
         <div className="space-y-6">
           <GlassCard>
-            <SummaryCard title="Status Sistem" icon={<ShieldCheck size={18} />} />
+            <SummaryCard title="Status Sistem" value="" icon={<ShieldCheck size={18} />} />
             <TotalsSection items={[
               { label: "Status Anggota", value: anggota.status },
               { label: "Hak SHU", value: anggota.hak_shu ? "Aktif" : "Nonaktif" },

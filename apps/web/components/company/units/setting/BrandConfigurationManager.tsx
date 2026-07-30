@@ -291,7 +291,7 @@ return;
                   valueKey="id"
                   labelKey="name"
                   onChange={(val, item) => {
-                    setSelectedBrandId(val);
+                    setSelectedBrandId(val ?? null);
                     setDescription(item?.description || "");
                   }}
                 />

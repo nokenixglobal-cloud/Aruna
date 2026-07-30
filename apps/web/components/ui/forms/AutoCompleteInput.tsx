@@ -33,6 +33,7 @@ type Props<T extends AutoCompleteItem> = {
 
   onChange: (value: string | undefined, item?: T) => void;
   onFocus?: () => void;
+  onSelect?: (item: T) => void;
 };
 
 export default function AutoCompleteInput<T extends AutoCompleteItem>({
@@ -55,6 +56,7 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
   minLength = 0,
   onChange,
   onFocus,
+  onSelect,
 }: Props<T>) {
   const inputRef = useRef<HTMLInputElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -193,6 +195,7 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
   const selectItem = (item: T) => {
     setInput(String(item[labelKey]));
     onChange(String(item[valueKey]), item);
+    if (onSelect) onSelect(item);
     setOpen(false);
   };
 

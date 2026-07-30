@@ -1,3 +1,5 @@
-//=================================================================================
-// apps\web\app\dashboard\(company)\company-profile\unit-usaha\detail\[id]\page.tsx
-//=================================================================================
+export default function UnitDetailPage() {
+  return <div className="min-h-screen bg-gradient-to-br from-[#0f172a] to-[#1e293b] p-6 text-white">
+    <h1 className="text-3xl font-bold">Detail Unit Usaha</h1>
+  </div>;
+}

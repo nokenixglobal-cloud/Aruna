@@ -134,8 +134,7 @@ export default function ChatPage() {
 						<div ref={emojiRef} className="absolute bottom-16 left-2 z-50 shadow-xl">
 							<EmojiPicker
 								onEmojiClick={(emojiData) => setText((t) => t + emojiData.emoji)}
-								theme="auto"
-								height={420}
+																height={420}
 								width={350}
 							/>
 						</div>
@@ -147,7 +146,7 @@ export default function ChatPage() {
             value={text}
             onChange={(e) => {
               setText(e.target.value);
-              e.target.style.height = "auto";
+              e.target.style.height = "light";
               e.target.style.height = e.target.scrollHeight + "px";
             }}
             onKeyDown={(e) => {

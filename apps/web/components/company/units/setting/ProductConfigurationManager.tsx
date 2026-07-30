@@ -555,7 +555,7 @@ for (const t of mappedTypes) {
 										valueKey="id"
 										labelKey="name"
 										onChange={(val, item) => {
-											setSelectedKategoriId(val);
+											setSelectedKategoriId(val ?? null);
 											setKetKategori(item?.description || "");
 										}}
 									/>
@@ -821,7 +821,7 @@ for (const t of mappedTypes) {
                             valueKey="id"
                             labelKey="name"
                             onChange={(val, item) => {
-                              setSelectedJenisId(val);
+                              setSelectedJenisId(val ?? null);
                               setKetJenis(item?.description || "");
                             }}
                           />

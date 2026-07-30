@@ -185,7 +185,7 @@ export default function Page() {
               onChange={(v, item) => {
                 const data = item as AnggotaLookup;
 
-                setAnggotaId(v);
+                setAnggotaId(v ?? null);
                 setAnggotaName(data?.name || "");
                 setAnggota(data);
               }}

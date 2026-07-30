@@ -2,7 +2,7 @@
 // apps\web\components\public\motion\motion.config.ts
 //===================================================
 
-export const motionEase = [0.22, 1, 0.36, 1]; // premium ease
+export const motionEase = [0.22, 1, 0.36, 1] as const; // premium ease
 
 export const pageTransition = {
   initial: { opacity: 0, y: 16 },

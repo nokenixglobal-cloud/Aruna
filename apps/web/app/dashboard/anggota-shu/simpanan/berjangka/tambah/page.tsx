@@ -151,7 +151,7 @@ export default function Page() {
             valueKey="id"
             labelKey="nama"
             onChange={(v, item) => {
-              setAnggotaId(v);
+              setAnggotaId(v ?? null);
               setAnggotaName(item?.nama || "");
             }}
           />

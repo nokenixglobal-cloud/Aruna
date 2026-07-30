@@ -163,7 +163,7 @@ export default function Page() {
                 valueKey="id"
                 labelKey="name"
                 onChange={(v, item) => {
-                  setAnggotaId(v);
+                  setAnggotaId(v ?? null);
                   setAnggotaName(item?.name || "");
                   setAnggotaSelected(item as AnggotaLookup | null);
                 }}

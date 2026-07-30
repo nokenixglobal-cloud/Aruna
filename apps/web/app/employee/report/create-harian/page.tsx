@@ -224,7 +224,7 @@ export default function CreateDailyReportPage() {
             onChange={(e) => setProjectName(e.target.value)}
             className="px-4 py-2 rounded-xl bg-white/5 border border-white/10"
           />
-          <DatePicker label="Tanggal" value={date} onChange={setDate} />
+          <DatePicker label="Tanggal" value={date} onChange={(v) => setDate(v ?? '')} />
           <SelectPremium
             label="Jenis Pekerjaan"
             value={workType}

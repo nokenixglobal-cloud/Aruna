@@ -30,7 +30,7 @@ export default function HeroSection({ align = "left", children }: HeroSectionPro
 
   useEffect(() => {
     intervalRef.current = setInterval(next, 6000);
-    return () => intervalRef.current && clearInterval(intervalRef.current);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
   return (

@@ -53,8 +53,8 @@ export default function TambahJadwalRatPage() {
   const [tahunBukuOptions, setTahunBukuOptions] = useState<SelectOption[]>([]);
   const [tahunBuku, setTahunBuku] = useState("");
 
-  const [tanggalMulai, setTanggalMulai] = useState<Date | null>(null);
-  const [tanggalSelesai, setTanggalSelesai] = useState<Date | null>(null);
+  const [tanggalMulai, setTanggalMulai] = useState<string | null>(null);
+  const [tanggalSelesai, setTanggalSelesai] = useState<string | null>(null);
 
   const [jamMulai, setJamMulai] = useState("09:00");
   const [jamSelesai, setJamSelesai] = useState("15:00");
@@ -177,8 +177,8 @@ async function handleSubmit() {
             <div className="grid grid-cols-2 gap-4">
               <DatePicker
                 label="Tanggal Mulai RAT"
-                value={tanggalMulai}
-                onChange={setTanggalMulai}
+                value={tanggalMulai ?? undefined}
+                onChange={(v) => setTanggalMulai(v ?? null)}
               />
               <TextInput
                 label="Jam Mulai RAT (WIT)"
@@ -192,9 +192,9 @@ async function handleSubmit() {
             <div className="grid grid-cols-2 gap-4">
               <DatePicker
                 label="Tanggal Selesai RAT"
-                value={tanggalSelesai}
-                onChange={setTanggalSelesai}
-                minDate={tanggalMulai || undefined}
+                value={tanggalSelesai ?? undefined}
+                onChange={(v) => setTanggalSelesai(v ?? null)}
+                minDate={tanggalMulai ? new Date(tanggalMulai) : undefined}
               />
               <TextInput
                 label="Jam Selesai RAT (WIT)"

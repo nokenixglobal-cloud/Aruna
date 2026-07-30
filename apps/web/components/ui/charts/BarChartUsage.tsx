@@ -11,7 +11,7 @@ import {
 
 import { useEffect, useState, useMemo } from "react";
 
-export default function BarChartUsage({ data }) {
+export default function BarChartUsage({ data }: { data: any[] }) {
   // ==========================================================
   // 1) DETEKSI DARK MODE langsung dari element <html>
   // ==========================================================
@@ -55,7 +55,7 @@ export default function BarChartUsage({ data }) {
   // ==========================================================
   const dataset = useMemo(
     () =>
-      (data ?? []).map((item) => {
+      (data ?? []).map((item: any) => {
         const t = Number(item.total ?? 0);
         return {
           ...item,
@@ -69,7 +69,7 @@ export default function BarChartUsage({ data }) {
   // ==========================================================
   // 5) Dynamic Y-Axis — ruang atas + step nyaman
   // ==========================================================
-  const maxVal = Math.max(...dataset.map((d) => d.display), 0);
+  const maxVal = Math.max(...dataset.map((d: any) => d.display), 0);
   const top = maxVal + 1;
   const step = 1;
   const ticks = Array.from(
@@ -149,7 +149,7 @@ export default function BarChartUsage({ data }) {
             }}
             wrapperStyle={{ outline: "none" }}
             cursor={{ fill: "transparent" }}
-            formatter={(val, _, p) => [`${p.payload.total} perusahaan`, p.payload.nama]}
+            formatter={(val: any, _: any, p: any) => [`${p.payload.total} perusahaan`, p.payload.nama]}
           />
 
           <Bar dataKey="display" fill="url(#glassBar)" radius={[6, 6, 3, 3]}>

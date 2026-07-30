@@ -13,7 +13,7 @@ import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
 
 type Props = {
   procurementType: "barang" | "jasa" | "both" | null;
-  setProcurementType: (val: "barang" | "jasa" | "both" | null) => void;
+  setProcurementType: (val: "barang" | "jasa" | "both" | null | ((prev: "barang" | "jasa" | "both" | null) => "barang" | "jasa" | "both" | null)) => void;
 };
 
 export default function RFQBasicInfoCard({
@@ -52,21 +52,19 @@ export default function RFQBasicInfoCard({
             <CheckboxFilterItem
               label="Barang"
               checked={procurementType === "barang" || procurementType === "both"}
-              onChange={() =>
-                setProcurementType((prev) =>
-                  prev === "jasa" ? "both" : prev === "barang" ? null : "barang"
-                )
-              }
+              onChange={() => {
+                const newVal = procurementType === "jasa" ? "both" : procurementType === "barang" ? null : "barang";
+                setProcurementType(newVal);
+              }}
             />
 
             <CheckboxFilterItem
               label="Jasa"
               checked={procurementType === "jasa" || procurementType === "both"}
-              onChange={() =>
-                setProcurementType((prev) =>
-                  prev === "barang" ? "both" : prev === "jasa" ? null : "jasa"
-                )
-              }
+              onChange={() => {
+                const newVal = procurementType === "barang" ? "both" : procurementType === "jasa" ? null : "jasa";
+                setProcurementType(newVal);
+              }}
             />
           </div>
         </div>

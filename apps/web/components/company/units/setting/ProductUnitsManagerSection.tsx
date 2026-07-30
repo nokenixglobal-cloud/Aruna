@@ -323,7 +323,7 @@ const handleSaveConfiguration = async () => {
                     valueKey="id"
                     labelKey="name"
                     onChange={(val, item) => {
-                      setSelectedUnitId(val);
+                      setSelectedUnitId(val ?? null);
                       setSymbol(item?.symbol || "");
                       setName(item?.name || "");
                       setDescription(item?.description || "");

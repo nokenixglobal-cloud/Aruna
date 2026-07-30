@@ -9,6 +9,7 @@ import clsx from "clsx";
 
 type Props = {
   placeholder?: string;
+  icon?: any;
   value?: string;
   onChange?: (v: string) => void;
 

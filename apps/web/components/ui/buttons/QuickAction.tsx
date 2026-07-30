@@ -10,6 +10,7 @@ import { LucideIcon } from "lucide-react";
 import React from "react";
 
 interface QuickActionProps {
+  primary?: boolean;
   href?: string;
   icon?: LucideIcon;
   label: string;

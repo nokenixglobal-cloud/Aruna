@@ -41,7 +41,7 @@ type CartItem = {
 };
 
 type Customer = {
-  name: string;
+  name?: string;
   address?: string;
   phone?: string;
 };
@@ -259,8 +259,8 @@ export default function PenjualanTitanPage() {
         data={{
           invoiceNo: "AUTO",
           date: new Date().toLocaleDateString("id-ID"),
-          customerName: customer.name,
-          customerAddress: customer.address,
+          customerName: customer.name ?? "",
+          customerAddress: customer.address ?? "",
           items: cart,
           total: grandTotal,
           source: mode,
