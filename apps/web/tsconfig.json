@@ -1,7 +1,3 @@
-//================================
-// D:\aruna\apps\web\tsconfig.json
-//================================
-
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
@@ -29,14 +25,10 @@
       { "name": "next" }
     ],
 
-
-
-    "baseUrl": ".",
-
     "paths": {
       "@/*": ["./*"],
       "@guard/*": ["./components/guard/*"],
-      "@common/*": ["components/ui/common/*"]
+      "@common/*": ["./components/ui/common/*"]
     }
   },
 
