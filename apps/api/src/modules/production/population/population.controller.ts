@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\population.controller.ts
+// apps\api\src\modules\production\population\population.controller.ts
 //======================================================================
 
 import {

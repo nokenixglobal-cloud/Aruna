@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\upload\event-banner\event-banner.controller.ts
+// apps\api\src\upload\event-banner\event-banner.controller.ts
 //=====================================================================
 
 import {

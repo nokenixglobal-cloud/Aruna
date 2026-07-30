@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset-categories\asset-categories.controller.ts
+// apps\api\src\assets\asset-categories\asset-categories.controller.ts
 //======================================================================
 
 import {

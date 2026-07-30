@@ -1,7 +1,6 @@
-//==============================================================
-// D:\aruna\apps\web\components\ui\forms\UploadDocumentField.tsx
-// TITAN 2026 – FLEXIBLE DOCUMENT UPLOAD FIELD (ENTERPRISE READY)
-//==============================================================
+//=====================================================
+// apps\web\components\ui\forms\UploadDocumentField.tsx
+//=====================================================
 
 "use client";
 

@@ -1,5 +1,5 @@
 // ============================================================================
-// Path: src/modules/admin/settings/settings.module.ts
+// apps\api\src\system\settings\system-settings.module.ts
 // ============================================================================
 
 import { Module } from '@nestjs/common';

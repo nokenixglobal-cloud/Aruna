@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pajak-kewajiban\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\pajak-kewajiban\page.tsx
 //=============================================================================
 
 "use client";

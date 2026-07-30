@@ -1,5 +1,5 @@
 //=================================================
-// app/(public)/profile/security/page.tsx
+// apps\web\app\(public)\profile\security\page.tsx
 //=================================================
 
 "use client";

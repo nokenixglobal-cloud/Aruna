@@ -1,7 +1,6 @@
-//======================================================
-// D:\aruna\apps\web\components\ui\cards\SummaryCard.tsx
-// SUPER PREMIUM TITAN 2026 — Summary Card (Left Vertical Accent)
-//======================================================
+//=============================================
+// apps\web\components\ui\cards\SummaryCard.tsx
+//=============================================
 
 "use client";
 

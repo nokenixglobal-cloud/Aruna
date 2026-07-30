@@ -14,7 +14,6 @@ import {
   Warehouse,
   Package,
   CreditCard,
-  Palette,
   Settings2,
 } from "lucide-react";
 

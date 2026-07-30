@@ -1,5 +1,5 @@
 //======================================================================================
-// D:\aruna\apps\api\src\modules\assembled-products\entities\assembled-product.entity.ts
+// apps\api\src\modules\assembled-products\entities\assembled-product.entity.ts
 //======================================================================================
 
 import {

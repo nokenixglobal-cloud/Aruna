@@ -1,5 +1,5 @@
 //=================================================
-// D:\aruna\apps\api\src\wilayah\wilayah.service.ts
+// apps\api\src\wilayah\wilayah.service.ts
 //=================================================
 
 import { Injectable } from "@nestjs/common";

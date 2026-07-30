@@ -1,6 +1,6 @@
-//==============================================================================
-// D:\aruna\apps\web\app\(public)\(onboarding)\setup-awal\step4-pricing\page.tsx
-//==============================================================================
+//======================================================
+// apps\web\app\(auth)\setup-awal\step4-pricing\page.tsx
+//======================================================
 "use client";
 
 import { useEffect, useMemo, useState } from "react";

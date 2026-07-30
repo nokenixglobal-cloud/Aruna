@@ -1,5 +1,5 @@
 //==================================================
-// dto/create-template.dto.ts
+// apps\api\src\system\settings\templates\dto\create-template.dto.ts
 //==================================================
 
 import { IsString, IsNotEmpty, IsOptional } from "class-validator";

@@ -1,5 +1,5 @@
 //======================================================================================
-// D:\aruna\apps\web\app\dashboard\hr-payroll\manpower\rekrutmen-karyawan\[id]\page.tsx
+// apps\web\app\dashboard\(company)\hr-payroll\manpower\rekrutmen-karyawan\[id]\page.tsx
 //======================================================================================
 
 "use client";

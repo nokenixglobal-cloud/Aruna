@@ -1,5 +1,5 @@
 //===================================================
-// src/app-users/profile/profile.module.ts
+// apps\api\src\app-users\profile\profile.module.ts
 //===================================================
 
 import { Module } from '@nestjs/common';

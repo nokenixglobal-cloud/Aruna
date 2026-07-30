@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\koperasi\shu-rekap\shu-rekap.service.ts
+// apps\api\src\koperasi\shu-rekap\shu-rekap.service.ts
 //==============================================================
 
 import { Injectable } from "@nestjs/common";

@@ -1,6 +1,6 @@
-//======================================================
-// D:\aruna\apps\web\components\ui\forms\UploadField.tsx
-//======================================================
+//=============================================
+// apps\web\components\ui\forms\UploadField.tsx
+//=============================================
 
 "use client";
 
@@ -11,11 +11,18 @@ import clsx from "clsx";
 interface UploadFieldProps {
   label?: string;
 
+  // ===== TAMBAHAN =====
+  description?: string;
+  file?: File | null;
+
   // ===== API BARU =====
   multiple?: boolean;
   layout?: "grid" | "banner";
   previewUrls?: string[];
-  onChange?: ((files: File[]) => void) | ((url: string) => void);
+  onChange?:
+    | ((files: File[]) => void)
+    | ((url: string) => void)
+    | ((file: File | null) => void);
 
   // ===== API LAMA =====
   value?: string;
@@ -29,6 +36,8 @@ interface UploadFieldProps {
 
 export default function UploadField({
   label = "",
+  description,
+  file,
   multiple = false,
   layout = "grid",
   previewUrls = [],
@@ -50,6 +59,8 @@ export default function UploadField({
   const previews =
     previewUrls.length > 0
       ? previewUrls
+      : file
+      ? [URL.createObjectURL(file)]
       : value
       ? [value]
       : [];
@@ -141,6 +152,12 @@ export default function UploadField({
       <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
         {label}
       </p>
+
+      {description && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {description}
+        </p>
+      )}
 
       {/* DROP ZONE */}
       <div

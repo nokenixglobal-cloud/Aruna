@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\web\app\dashboard\assets\kondisi-lokasi\page.tsx
+// apps\web\app\dashboard\(company)\assets\kondisi-lokasi\page.tsx
 //===============================================================
 
 "use client";

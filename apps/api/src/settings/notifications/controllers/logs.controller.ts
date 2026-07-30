@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\api\src\settings\notifications\controllers\logs.controller.ts
+// apps\api\src\settings\notifications\controllers\logs.controller.ts
 //============================================================================
 
 import { Controller, Get, Query } from '@nestjs/common';

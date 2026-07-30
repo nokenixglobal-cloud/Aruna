@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\entities\pengaturan-tahun-buku.entity.ts
+// apps\api\src\koperasi\pengaturan\entities\pengaturan-tahun-buku.entity.ts
 //===========================================================================
 
 import {

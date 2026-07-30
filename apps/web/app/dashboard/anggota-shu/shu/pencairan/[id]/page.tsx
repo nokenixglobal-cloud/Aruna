@@ -1,3 +1,7 @@
+//===============================================================
+// apps\web\app\dashboard\anggota-shu\shu\pencairan\[id]\page.tsx
+//===============================================================
+
 "use client";
 
 import { useEffect, useState } from "react";

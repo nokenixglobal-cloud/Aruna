@@ -1,6 +1,6 @@
-//=============================================================================
-// D:\aruna\apps\api\src\company-hrd\jabatan\repositories\jabatan.repository.ts
-//=============================================================================
+//====================================================================
+// apps\api\src\company-hrd\jabatan\repositories\jabatan.repository.ts
+//====================================================================
 
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';

@@ -8,10 +8,10 @@
     /* ==========================
        MODULE
     ========================== */
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "moduleDetection": "legacy",
-    "verbatimModuleSyntax": false,
+   "module": "commonjs",
+   "moduleResolution": "node",
+   "moduleDetection": "legacy",
+   "verbatimModuleSyntax": false,
 
     /* ==========================
        TARGET

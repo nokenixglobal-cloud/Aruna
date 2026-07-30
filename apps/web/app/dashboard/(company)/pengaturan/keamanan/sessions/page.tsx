@@ -1,6 +1,6 @@
-//====================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\keamanan\sesi-perangkat\page.tsx
-//====================================================================
+//=======================================================================
+// apps\web\app\dashboard\(company)\pengaturan\keamanan\sessions\page.tsx
+//=======================================================================
 
 "use client";
 
@@ -72,7 +72,7 @@ export default function SessionsPage() {
                 </p>
               </div>
             </div>
-            <StatusPill label="Aktif" variant="success" />
+            <StatusPill label="Aktif" color="green" variant="soft" />
           </div>
 
           {/* OTHER SESSION */}

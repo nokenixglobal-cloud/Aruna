@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\entities\voucher-template.entity.ts
+// apps\api\src\sales\sales.voucher\entities\voucher-template.entity.ts
 //==============================================================================
 
 import {

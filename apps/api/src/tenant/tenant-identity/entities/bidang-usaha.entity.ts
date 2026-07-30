@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\tenant\tenant-identity\entities\bidang-usaha.entity.ts
+// apps\api\src\tenant\tenant-identity\entities\bidang-usaha.entity.ts
 //=============================================================================
 
 import { Entity, PrimaryColumn, Column } from 'typeorm';

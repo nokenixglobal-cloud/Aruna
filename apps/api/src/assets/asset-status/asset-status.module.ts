@@ -1,6 +1,6 @@
-//======================================================================
-// D:\aruna\apps\api\src\assets\asset-status\asset-status.module.ts
-//======================================================================
+//========================================================
+// apps\api\src\assets\asset-status\asset-status.module.ts
+//========================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

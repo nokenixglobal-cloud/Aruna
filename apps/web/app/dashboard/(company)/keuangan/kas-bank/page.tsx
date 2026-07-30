@@ -1,10 +1,6 @@
 //===========================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\kas-bank\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\kas-bank\page.tsx
 //===========================================================
-
-//===================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\kas-bank\page.tsx
-//===================================================================
 
 "use client";
 
@@ -13,6 +9,7 @@ import Link from "next/link";
 import { Wallet, Landmark, ArrowRightLeft } from "lucide-react";
 import axios from "@/lib/axios";
 
+import type { TableColumn } from "@/components/ui/tables/CartTable";
 import PageHeader from "@/components/ui/common/PageHeader";
 import StatCard from "@/components/ui/cards/StatCard";
 import GlassCard from "@/components/ui/cards/GlassCard";
@@ -80,12 +77,19 @@ useEffect(() => {
       : accounts.filter(a => a.type === filterType);
 
   // ================= TABLE =================
-  const columns = [
+  const columns: TableColumn[] = [
     { key: "no", label: "No" },
     { key: "name", label: "Nama Akun" },
     { key: "type", label: "Jenis" },
-    { key: "balanceFormatted", label: "Saldo", align: "right" },
-    { key: "action", label: "Aksi" },
+    {
+      key: "balanceFormatted",
+      label: "Saldo",
+      align: "right",
+    },
+    {
+      key: "action",
+      label: "Aksi",
+    },
   ];
 
   const tableData = filtered.map((a, i) => ({

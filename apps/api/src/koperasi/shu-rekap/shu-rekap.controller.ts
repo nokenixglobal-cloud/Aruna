@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\koperasi\shu-rekap\shu-rekap.controller.ts
+// apps\api\src\koperasi\shu-rekap\shu-rekap.controller.ts
 //==================================================================
 
 import { Controller, Get, Post, Body, Param, Req } from "@nestjs/common";

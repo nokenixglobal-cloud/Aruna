@@ -1,5 +1,5 @@
 // ====================================================================
-//  D:\aruna\apps\api\src\system\auth\auth-user\user-auth.controller.ts
+// apps\api\src\system\auth\auth-user\user.auth.controller.ts
 // ====================================================================
 
 import {

@@ -1,6 +1,6 @@
-//=====================================================================
-// D:\aruna\apps\api\src\company\company-core\dto\update-company.dto.ts
-//=====================================================================
+//============================================================
+// apps\api\src\company\company-core\dto\update-company.dto.ts
+//============================================================
 
 import { IsOptional, IsString, IsUUID } from "class-validator";
 import { Transform } from "class-transformer";

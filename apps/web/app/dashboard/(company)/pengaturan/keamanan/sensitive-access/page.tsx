@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\keamanan\sensitive-access\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\keamanan\sensitive-access\page.tsx
 //==============================================================================
 
 "use client";

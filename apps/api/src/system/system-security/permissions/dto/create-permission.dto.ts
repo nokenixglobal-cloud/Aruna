@@ -1,5 +1,5 @@
 //====================================================================
-// src/system/system-security/permissions/dto/create-permission.dto.ts
+// apps\api\src\system\system-security\permissions\dto\create-permission.dto.ts
 //====================================================================
 
 import { IsIn, IsNotEmpty, IsString } from "class-validator";

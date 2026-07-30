@@ -1,4 +1,6 @@
-// src/system/system-security/role-permissions/role-permissions.controller.ts
+//=======================================================================================
+// apps\api\src\system\system-security\role-permissions\role-permissions.controller.ts
+//=======================================================================================
 
 import {
   Controller,

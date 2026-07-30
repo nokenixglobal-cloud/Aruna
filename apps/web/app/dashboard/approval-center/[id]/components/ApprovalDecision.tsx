@@ -1,7 +1,6 @@
-//================================================================================
-// D:\aruna\apps\web\app\dashboard\approval-center\components\ApprovalDecision.tsx
-// FINAL • CLEAN • TYPE-SAFE • REUSABLE
-//================================================================================
+//============================================================================
+// apps\web\app\dashboard\approval-center\[id]\components\ApprovalDecision.tsx
+//============================================================================
 
 "use client";
 

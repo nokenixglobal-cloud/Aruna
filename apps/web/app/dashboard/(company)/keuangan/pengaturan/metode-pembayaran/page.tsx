@@ -1,6 +1,6 @@
-//======================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pengaturan\metode-pembayaran\page.tsx
-//======================================================================
+//================================================================================
+// apps\web\app\dashboard\(company)\keuangan\pengaturan\metode-pembayaran\page.tsx
+//================================================================================
 
 "use client";
 
@@ -10,7 +10,7 @@ import { ArrowLeft, CardSimIcon, Eye, Pencil, Power, Trash2 } from "lucide-react
 
 import PageHeader from "@/components/ui/common/PageHeader";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import CartTable from "@/components/ui/tables/CartTable";
+import CartTable, { type TableColumn, } from "@/components/ui/tables/CartTable";
 
 import TextInput from "@/components/ui/forms/TextInput";
 import SelectDropdown from "@/components/ui/forms/SelectDropdown";
@@ -39,6 +39,10 @@ type ActionTarget = {
   id: string;
   action: "toggle" | "delete";
   nextStatus?: boolean;
+};
+
+type TableRow = MetodePembayaran & {
+  no: number;
 };
 
 /* ===================== PAGE ===================== */
@@ -265,11 +269,11 @@ export default function MetodePembayaranPage() {
 
 /* ===================== TABLE ===================== */
 
-const columns = [
+const columns: TableColumn<TableRow>[] = [
   {
     key: "no",
     label: "No",
-    width: 60,
+    width: "60",
     className: "text-center w-[60px]",
     render: (_row: any, index: number) => (
       <span className="text-sm text-gray-500">{index + 1}</span>
@@ -279,7 +283,7 @@ const columns = [
   {
     key: "action",
     label: "",
-    width: 60,
+    width: "60",
     className: "text-center w-[60px]",
     render: (row: MetodePembayaran) => (
       <RowActionMenu
@@ -335,7 +339,7 @@ const columns = [
   { key: "description", label: "Keterangan" },
 ];
 
-  const tableData = listMetode.map((m, i) => ({
+  const tableData: TableRow[] = listMetode.map((m, i) => ({
     ...m,
     no: i + 1,
   }));
@@ -411,7 +415,7 @@ const columns = [
         </div>
       )}
 
-      <CartTable
+      <CartTable<TableRow>
         columns={columns}
         data={tableData}
         striped

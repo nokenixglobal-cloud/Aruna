@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\koperasi\penarikan\penarikan-pdf.service.ts
+// apps\api\src\koperasi\penarikan\penarikan-pdf.service.ts
 //=================================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";

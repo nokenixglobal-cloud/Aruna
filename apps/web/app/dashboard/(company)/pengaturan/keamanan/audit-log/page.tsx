@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\keamanan\audit-log\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\keamanan\audit-log\page.tsx
 //=======================================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\api\src\modules\admin\ai\ai.controller.ts
+// apps\api\src\system\ai\ai.controller.ts
 //========================================================
 
 import { Controller, Post, Body } from "@nestjs/common";

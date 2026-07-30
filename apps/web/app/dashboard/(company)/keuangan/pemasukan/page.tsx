@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pemasukan\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\pemasukan\page.tsx
 //============================================================
 
 "use client";

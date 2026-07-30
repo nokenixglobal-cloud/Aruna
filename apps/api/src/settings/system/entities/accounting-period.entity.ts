@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\settings\system\entities\accounting-period.entity.ts
+// apps\api\src\settings\system\entities\accounting-period.entity.ts
 //===========================================================================
 
 import {

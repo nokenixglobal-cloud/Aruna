@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\api\src\system\bidang-usaha\upload.controller.ts
+// apps\api\src\system\bidang-usaha\upload.controller.ts
 //===============================================================
 
 import {

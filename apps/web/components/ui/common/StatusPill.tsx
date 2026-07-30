@@ -1,7 +1,6 @@
-//=============================================================================
-// components/ui/common/StatusPill.tsx
-// TITAN PREMIUM 2026 – UNIVERSAL EDITION
-//=============================================================================
+//=============================================
+// apps\web\components\ui\common\StatusPill.tsx
+//=============================================
 
 "use client";
 
@@ -27,6 +26,7 @@ type ColorVariant =
   | "red"
   | "yellow"
   | "orange"
+  | "amber"
   | "purple"
   | "emerald"
   | "rose";
@@ -42,6 +42,7 @@ type StatusPillProps = {
   active?: boolean;
   color?: ColorVariant;
   label?: string;
+  children?: ReactNode;
   icon?: ReactNode;
   size?: Size;
   variant?: VariantStyle;
@@ -53,6 +54,7 @@ export default function StatusPill({
   active,
   color,
   label,
+  children,
   icon,
   size = "sm",
   variant = "soft",
@@ -89,7 +91,8 @@ export default function StatusPill({
 
   const preset = presetMap[normalized as PresetStatus];
 
-  const finalLabel = label ?? preset?.label ?? normalized;
+  const finalLabel =
+    children ?? label ?? preset?.label ?? normalized;
   const finalColor: ColorVariant =
     color ?? preset?.color ?? "gray";
 
@@ -146,6 +149,14 @@ export default function StatusPill({
       outline:
         "bg-transparent text-orange-600 border-orange-400 dark:text-orange-300 dark:border-orange-400/40",
     },
+      amber: {
+        soft:
+          "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20",
+        solid:
+          "bg-amber-600 text-white border-amber-600",
+        outline:
+          "bg-transparent text-amber-600 border-amber-400 dark:text-amber-300 dark:border-amber-400/40",
+      },    
     purple: {
       soft:
         "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/20",

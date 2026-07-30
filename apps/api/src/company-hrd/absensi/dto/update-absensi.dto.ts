@@ -1,6 +1,6 @@
-//====================================================================
-// D:\aruna\apps\api\src\company-hrd\absensi\dto\update-absensi.dto.ts
-//====================================================================
+//===========================================================
+// apps\api\src\company-hrd\absensi\dto\update-absensi.dto.ts
+//===========================================================
 
 import { IsOptional, IsString } from 'class-validator';
 

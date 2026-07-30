@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\tenant\tenant-identity\tenant-identity.controller.ts
+// apps\api\src\tenant\tenant-identity\tenant-identity.controller.ts
 //=========================================================================
 
 import {

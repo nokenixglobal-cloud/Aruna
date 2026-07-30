@@ -1,5 +1,5 @@
 //=======================================================================================
-// D:\aruna\apps\api\src\company\accounting\expense-records\entities\expense-record.entity.ts
+// apps\api\src\company\accounting\expense-records\entities\expense-record.entity.ts
 //=======================================================================================
 
 import {

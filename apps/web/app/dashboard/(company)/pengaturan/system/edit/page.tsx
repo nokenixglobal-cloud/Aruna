@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\sistem\edit\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\system\edit\page.tsx
 //================================================================
 
 "use client";
@@ -58,7 +58,7 @@ export default function SistemEditPage() {
             <SelectDropdown
               label="Zona Waktu"
               value={timezone}
-              onChange={setTimezone}
+              onChange={(v) => setTimezone(String(v))}
               options={[
                 { value: "WIB", label: "WIB (UTC+7)" },
                 { value: "WITA", label: "WITA (UTC+8)" },
@@ -69,7 +69,7 @@ export default function SistemEditPage() {
             <SelectDropdown
               label="Bahasa Sistem"
               value={language}
-              onChange={setLanguage}
+              onChange={(v) => setLanguage(String(v))}
               options={[
                 { value: "id", label: "Bahasa Indonesia" },
                 { value: "en", label: "English" },
@@ -87,7 +87,7 @@ export default function SistemEditPage() {
             <SelectDropdown
               label="Format Tanggal"
               value={dateFormat}
-              onChange={setDateFormat}
+              onChange={(v) => setDateFormat(String(v))}              
               options={[
                 { value: "DD-MM-YYYY", label: "DD-MM-YYYY" },
                 { value: "YYYY-MM-DD", label: "YYYY-MM-DD" },
@@ -98,7 +98,7 @@ export default function SistemEditPage() {
             <SelectDropdown
               label="Tema Sistem"
               value={theme}
-              onChange={setTheme}
+              onChange={(v) => setTheme(String(v))}                    
               options={[
                 { value: "light", label: "Terang" },
                 { value: "dark", label: "Gelap" },

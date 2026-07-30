@@ -1,6 +1,6 @@
-//==================================================
-// D:\aruna\apps\api\src\database\database.module.ts
-//==================================================
+//=========================================
+// apps\api\src\database\database.module.ts
+//=========================================
 
 import { Module, Global } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

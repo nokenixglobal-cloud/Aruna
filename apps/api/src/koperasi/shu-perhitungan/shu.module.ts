@@ -1,5 +1,5 @@
 //===================================================
-// D:\aruna\apps\api\src\koperasi\shu\entities\shu-perhitungan.entity.ts
+// apps\api\src\koperasi\shu-perhitungan\shu.module.ts
 //===================================================
 
 import { Module } from "@nestjs/common";

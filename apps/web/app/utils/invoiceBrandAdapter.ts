@@ -1,6 +1,6 @@
-//===================================================
-// D:\aruna\apps\web\app\utils\invoiceBrandAdapter.ts
-//===================================================
+//==========================================
+// apps\web\app\utils\invoiceBrandAdapter.ts
+//==========================================
 
 import { APP_UNITUSAHA } from "@/configs/unit-usaha";
 

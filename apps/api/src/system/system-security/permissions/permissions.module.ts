@@ -1,5 +1,5 @@
 //=============================================================
-// src/system/system-security/permissions/permissions.module.ts
+// apps\api\src\system\system-security\permissions\permissions.module.ts
 //=============================================================
 
 import { Module } from "@nestjs/common";

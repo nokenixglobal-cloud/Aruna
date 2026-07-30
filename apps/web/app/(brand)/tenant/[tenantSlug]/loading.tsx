@@ -1,6 +1,6 @@
-//=================================================
-// (public)/tenant/[tenantSlug]/loading.tsx
-//=================================================
+//=====================================================
+// apps\web\app\(brand)\tenant\[tenantSlug]\loading.tsx
+//=====================================================
 export default function TenantLoading() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse space-y-6">

@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\api\src\system\auth\auth-admin\jwt.admin.strategy.ts
+// apps\api\src\system\auth\auth-admin\jwt.admin.strategy.ts
 //===================================================================
 
 import { Injectable, UnauthorizedException } from "@nestjs/common";

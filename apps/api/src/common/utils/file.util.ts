@@ -1,6 +1,6 @@
-//================================================
-// D:\aruna\apps\api\src\common\utils\file.util.ts
-//================================================
+//=======================================
+// apps\api\src\common\utils\file.util.ts
+//=======================================
 
 import * as fs from "fs";
 import * as path from "path";

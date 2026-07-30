@@ -1,5 +1,5 @@
 //======================================================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\jasa-produksi\products\[productId]\variants\auto-generate\page.tsx
+// apps\web\app\dashboard\[unitId]\jasa-produksi\products\[productId]\variants\auto-generate\page.tsx
 //======================================================================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\modules\inventory\product-outflow-reasons\outflow-reasons.controller.ts
+// apps\api\src\modules\inventory\product-outflow-reasons\outflow-reasons.controller.ts
 //=============================================================================
 
 import {

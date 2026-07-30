@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\settings\security\controllers\security.controller.ts
+// apps\api\src\settings\security\controllers\security.controller.ts
 //===========================================================================
 
 import { Controller, Get, Post, Body } from '@nestjs/common';

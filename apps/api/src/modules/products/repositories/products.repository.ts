@@ -1,5 +1,5 @@
 //===========================================================================
-// ProductsRepository (FINAL PERFECT VERSION - ERP READY & STABLE)
+// apps\api\src\modules\products\repositories\products.repository.ts
 //===========================================================================
 
 import { Injectable } from '@nestjs/common';

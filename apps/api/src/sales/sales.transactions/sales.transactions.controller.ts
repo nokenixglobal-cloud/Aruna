@@ -1,6 +1,5 @@
 // ====================================================================
-// D:\aruna\apps\api\src\sales\sales.transactions\sales.transactions.controller.ts
-// FINAL VERSION
+// apps\api\src\sales\sales.transactions\sales.transactions.controller.ts
 // ====================================================================
 
 import {

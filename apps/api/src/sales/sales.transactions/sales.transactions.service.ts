@@ -1,5 +1,5 @@
 // ====================================================================
-// D:\aruna\apps\api\src\sales\sales.transactions\sales.transactions.service.ts
+// apps\api\src\sales\sales.transactions\sales.transactions.service.ts
 // ====================================================================
 
 import { Injectable, BadRequestException } from '@nestjs/common';

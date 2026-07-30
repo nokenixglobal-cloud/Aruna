@@ -1,7 +1,6 @@
-//====================================================================
-// SUPER TITAN PREMIUM 2026 — Create Weekly Project Report (MINGGUAN)
-// D:\aruna\apps\web\app\employee\report\create-mingguan\page.tsx
-//====================================================================
+//======================================================
+// apps\web\app\employee\report\create-mingguan\page.tsx
+//======================================================
 
 "use client";
 

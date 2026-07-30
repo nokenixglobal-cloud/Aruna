@@ -1,21 +1,11 @@
-//=========================================================================
-// D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\pengawasan\page.tsx
-//=========================================================================
+//============================================================
+// apps\web\app\dashboard\[unitId]\finance\pengawasan\page.tsx
+//============================================================
 
 "use client";
 
 import {
-  Wallet,
-  PiggyBank,
-  CreditCard,
-  ArrowDownUp,
-  Landmark,
   ShieldAlert,
-  Users,
-  FileText,
-  Settings,
-  CalendarClock,
-  BarChart3,
 } from "lucide-react";
 
 import PageHeader from "@/components/ui/common/PageHeader";

@@ -1,9 +1,5 @@
 //==============================================
-// D:\aruna\apps\web\app\(public)\event\organizer\events\create\page.tsx
-//==============================================
-
-//==============================================
-// D:\aruna\apps\web\app\(public)\event\organizer\events\create\page.tsx
+// apps\web\app\dashboard\organizer\events\create\page.tsx
 //==============================================
 
 "use client";

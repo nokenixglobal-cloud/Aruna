@@ -1,5 +1,5 @@
 // ===================================================================
-// D:\aruna\apps\api\src\system\settings\pricing\pricing.controller.ts
+// apps\api\src\system\settings\pricing\pricing.controller.ts
 // ===================================================================
 
 import {

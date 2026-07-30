@@ -1,6 +1,6 @@
-//==========================================================
-// D:\aruna\apps\api\src\koperasi\anggota\anggota.service.ts
-//==========================================================
+//=================================================
+// apps\api\src\koperasi\anggota\anggota.service.ts
+//=================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

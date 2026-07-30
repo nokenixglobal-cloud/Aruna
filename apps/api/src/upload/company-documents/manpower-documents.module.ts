@@ -1,9 +1,5 @@
 //============================================================================
-// D:\aruna\apps\api\src\upload\company-documents\manpower-documents.module.ts
-//============================================================================
-
-//============================================================================
-// manpower-documents.module.ts (FINAL - CLEAN & SAFE)
+// apps\api\src\upload\company-documents\manpower-documents.module.ts
 //============================================================================
 
 import { Module } from '@nestjs/common';

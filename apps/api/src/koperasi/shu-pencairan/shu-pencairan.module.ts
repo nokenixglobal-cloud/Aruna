@@ -1,3 +1,7 @@
+//============================================================
+// apps\api\src\koperasi\shu-pencairan\shu-pencairan.module.ts
+//============================================================
+
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ShuAnggota } from "../shu-perhitungan/entities/shu-anggota.entity";

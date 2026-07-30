@@ -1,6 +1,6 @@
-//========================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\entities\accounts.entity.ts
-//========================================================================================
+//===============================================================================
+// apps\api\src\company\accounting\accounting-setting\entities\accounts.entity.ts
+//===============================================================================
 
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
 

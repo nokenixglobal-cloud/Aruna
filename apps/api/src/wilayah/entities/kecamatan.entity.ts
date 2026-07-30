@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\wilayah\entities\kecamatan.entity.ts
+// apps\api\src\wilayah\entities\kecamatan.entity.ts
 //===========================================================
 
 import { Entity, Column, PrimaryColumn } from "typeorm";

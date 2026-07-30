@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\entities\population-daily-log.entity.ts
+// apps\api\src\modules\production\population\entities\population-daily-log.entity.ts
 //======================================================================
 
 import {

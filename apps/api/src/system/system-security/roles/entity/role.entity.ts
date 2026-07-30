@@ -1,4 +1,6 @@
-// src/system/system-security/roles/entity/role.entity.ts
+//==============================================================
+// apps\api\src\system\system-security\roles\entity\role.entity.ts
+//==============================================================
 
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
 

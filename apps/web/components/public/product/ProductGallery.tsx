@@ -1,10 +1,7 @@
-//===============================================================
-// D:\aruna\apps\web\components\public\product\ProductGallery.tsx
-//===============================================================
-//===============================================================
-// D:\aruna\apps\web\components\public\product\ProductGallery.tsx
-//===============================================================
-
+//======================================================
+// apps\web\components\public\product\ProductGallery.tsx
+//======================================================
+ 
 "use client";
 
 import { useMemo, useState } from "react";

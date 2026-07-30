@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\web\components\public\motion\motion.config.ts
-//============================================================
+//===================================================
+// apps\web\components\public\motion\motion.config.ts
+//===================================================
 
 export const motionEase = [0.22, 1, 0.36, 1]; // premium ease
 

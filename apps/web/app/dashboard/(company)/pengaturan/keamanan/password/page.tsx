@@ -1,5 +1,5 @@
 //==================================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\keamanan\password-autentikasi\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\keamanan\password\page.tsx
 //==================================================================================
 
 "use client";
@@ -128,10 +128,10 @@ export default function PasswordAutentikasiPage() {
               type="number"
               label="Panjang Minimum Password"
               value={settings.minLength}
-              onChange={(e) =>
+              onChange={(value) =>
                 setSettings((p) => ({
                   ...p,
-                  minLength: Number(e.target.value),
+                  minLength: Number(value),
                 }))
               }
             />
@@ -140,10 +140,10 @@ export default function PasswordAutentikasiPage() {
               type="number"
               label="Masa Berlaku Password (hari)"
               value={settings.passwordExpiry}
-              onChange={(e) =>
+              onChange={(value) =>
                 setSettings((p) => ({
                   ...p,
-                  passwordExpiry: Number(e.target.value),
+                  passwordExpiry: Number(value),
                 }))
               }
             />
@@ -302,10 +302,10 @@ export default function PasswordAutentikasiPage() {
               type="number"
               label="Timeout Sesi (menit)"
               value={settings.sessionTimeout}
-              onChange={(e) =>
+              onChange={(value) =>
                 setSettings((p) => ({
                   ...p,
-                  sessionTimeout: Number(e.target.value),
+                  sessionTimeout: Number(value),
                 }))
               }
             />

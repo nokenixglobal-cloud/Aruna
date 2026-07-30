@@ -1,6 +1,6 @@
-//==========================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\update-income-type.dto.ts
-//==========================================================================================
+//=================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\update-income-type.dto.ts
+//=================================================================================
 
 import { PartialType } from "@nestjs/mapped-types";
 import { CreateIncomeTypeDto } from "./create-income-type.dto";

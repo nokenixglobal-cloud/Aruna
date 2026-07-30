@@ -1,5 +1,5 @@
 //========================================================================
-// D:\aruna\apps\api\src\settings\system\controllers\periode.controller.ts
+// apps\api\src\settings\system\controllers\periode.controller.ts
 //========================================================================
 
 import {

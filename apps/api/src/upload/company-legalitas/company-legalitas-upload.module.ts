@@ -1,4 +1,6 @@
-// company-legalitas-upload.module.ts
+//==============================================================================
+// apps\api\src\upload\company-legalitas\company-legalitas-upload.module.ts
+//==============================================================================
 
 import { Module } from '@nestjs/common';
 import { CompanyLegalitasUploadController } from './company-legalitas-upload.controller';

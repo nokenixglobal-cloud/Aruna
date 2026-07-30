@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\api\src\marketplace\product-types\product-types.controller.ts
+// apps\api\src\marketplace\product-types\product-types.controller.ts
 //==========================================================================
 
 import {

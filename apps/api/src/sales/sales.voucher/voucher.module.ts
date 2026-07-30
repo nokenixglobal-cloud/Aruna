@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\voucher.module.ts
+// apps\api\src\sales\sales.voucher\voucher.module.ts
 //============================================================
 
 import { Module } from '@nestjs/common';

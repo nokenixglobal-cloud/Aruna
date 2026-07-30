@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\dto\create-voucher-template.dto.ts
+// apps\api\src\sales\sales.voucher\dto\create-voucher-template.dto.ts
 //==============================================================================
 
 import { IsString, IsNumber, IsOptional, IsDateString, IsUUID } from 'class-validator';

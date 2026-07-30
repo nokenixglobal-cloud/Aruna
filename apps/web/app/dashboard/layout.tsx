@@ -1,5 +1,5 @@
 //===========================================
-// D:\aruna\apps\web\app\dashboard\layout.tsx // psql -U postgres -d aruna_db //
+// apps\web\app\dashboard\layout.tsx // psql -U postgres -d aruna_db //
 //===========================================
 
 "use client";

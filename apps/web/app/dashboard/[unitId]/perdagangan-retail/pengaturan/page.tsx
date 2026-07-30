@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\perdagangan-retail\pengaturan\pege.tsx
+// apps\web\app\dashboard\[unitId]\perdagangan-retail\pengaturan\page.tsx
 //============================================================================
 
 "use client";

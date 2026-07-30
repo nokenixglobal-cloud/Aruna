@@ -1,5 +1,5 @@
 //===================================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\pengaturan\components\BankForm.tsx
+// apps\web\app\dashboard\(company)\company-profile\pengaturan\components\BankForm.tsx
 //===================================================================================
 
 "use client";

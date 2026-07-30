@@ -1,4 +1,7 @@
-// D:\aruna\apps\api\src\company\company-supplier\entities\supplier.entity.ts
+//==================================================================
+// apps\api\src\company\company-supplier\entities\supplier.entity.ts
+//==================================================================
+
 import {
   Entity,
   PrimaryGeneratedColumn,

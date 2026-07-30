@@ -1,6 +1,6 @@
-//==============================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\create-opening-balance.dto.ts
-//==============================================================================================
+//=====================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\create-opening-balance.dto.ts
+//=====================================================================================
 
 import { IsUUID, IsNumber, IsOptional, IsString, Min } from "class-validator";
 

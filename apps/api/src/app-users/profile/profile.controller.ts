@@ -1,5 +1,5 @@
 //===================================================
-// app-users/profile/profile.controller.ts
+// apps\api\src\app-users\profile\profile.controller.ts
 //===================================================
 
 import {

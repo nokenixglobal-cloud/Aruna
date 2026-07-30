@@ -1,5 +1,5 @@
 //==================================================
-// D:\aruna\apps\api\src\koperasi\shu-rekap\index.ts
+// apps\api\src\koperasi\shu-rekap\index.ts
 //==================================================
 
 export * from "./shu-rekap.module";

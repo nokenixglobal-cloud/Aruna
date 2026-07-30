@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset_conditions\asset-conditions.controller.ts
+// apps\api\src\assets\asset-conditions\asset-conditions.controller.ts
 //======================================================================
 
 import {

@@ -1,6 +1,6 @@
-//==================================================================
-// D:\aruna\apps\api\src\company-hrd\mutasi\dto\create-mutasi.dto.ts
-//==================================================================
+//=========================================================
+// apps\api\src\company-hrd\mutasi\dto\create-mutasi.dto.ts
+//=========================================================
 
 import { IsUUID, IsOptional, IsString } from 'class-validator';
 

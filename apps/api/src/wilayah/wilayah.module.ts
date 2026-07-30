@@ -1,5 +1,5 @@
 //================================================
-// D:\aruna\apps\api\src\wilayah\wilayah.module.ts
+// apps\api\src\wilayah\wilayah.module.ts
 //================================================
 
 

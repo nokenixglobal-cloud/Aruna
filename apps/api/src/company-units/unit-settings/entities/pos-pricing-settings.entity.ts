@@ -1,5 +1,5 @@
 //===================================================================================
-// D:\aruna\apps\api\src\company-units\unit-settings\entities\pos-pricing-settings.entity.ts
+// apps\api\src\company-units\unit-settings\entities\pos-pricing-settings.entity.ts
 //===================================================================================
 
 import {

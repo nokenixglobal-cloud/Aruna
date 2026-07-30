@@ -1,8 +1,8 @@
-//========================================================
-// D:\aruna\apps\web\app\utils\invoiceWhatsAppFormatter.ts
-//========================================================
+//===============================================
+// apps\web\app\utils\invoiceWhatsAppFormatter.ts
+//===============================================
 
-import type { InvoiceData } from "@/components/unit-tenant/invoice/InvoicePreview";
+import type { InvoiceData } from "@/components/company/units/invoice/InvoicePreview";
 
 export function buildInvoiceWAMessage({
   invoiceNo,

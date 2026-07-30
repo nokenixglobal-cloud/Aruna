@@ -1,5 +1,5 @@
 //=================================================
-// D:\aruna\apps\api\src\system\auth\auth.module.ts
+// apps\api\src\system\auth\auth.module.ts
 //=================================================
 
 import { Module } from '@nestjs/common';

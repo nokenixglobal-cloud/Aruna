@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\system\bidang-usaha\bidang-usaha.module.ts
+// apps\api\src\system\bidang-usaha\bidang-usaha.module.ts
 //==================================================================
 
 import { Module } from "@nestjs/common";

@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\sales\customer-types\entities\customer-type.entity.ts
+// apps\api\src\sales\customer-types\entities\customer-type.entity.ts
 //===========================================================================
 
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";

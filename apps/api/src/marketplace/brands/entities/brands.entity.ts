@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\api\src\marketplace\brands\entities\brands.entity.ts
+// apps\api\src\marketplace\brands\entities\brands.entity.ts
 //===================================================================
 
 import {

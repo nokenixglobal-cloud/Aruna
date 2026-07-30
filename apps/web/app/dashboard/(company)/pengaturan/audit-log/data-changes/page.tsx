@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\audit-log\data-changes\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\audit-log\data-changes\page.tsx
 //==========================================================================
 
 "use client";
@@ -172,13 +172,14 @@ function Row({
               ? "amber"
               : "emerald"
           }
-        >
-          {status === "danger"
-            ? "Sensitif"
-            : status === "warning"
-            ? "Perlu Review"
-            : "Normal"}
-        </StatusPill>
+          label={
+            status === "danger"
+              ? "Sensitif"
+              : status === "warning"
+              ? "Perlu Review"
+              : "Normal"
+          }
+        />
       </td>
     </tr>
   );

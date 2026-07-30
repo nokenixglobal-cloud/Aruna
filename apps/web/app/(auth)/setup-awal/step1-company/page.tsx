@@ -1,6 +1,6 @@
-//==============================================================================
-// D:\aruna\apps\web\app\(public)\(onboarding)\setup-awal\step1-company\page.tsx
-//==============================================================================
+//======================================================
+// apps\web\app\(auth)\setup-awal\step1-company\page.tsx
+//======================================================
 
 "use client";
 
@@ -133,7 +133,7 @@ export default function Step1CompanyPage() {
 
       <div className="absolute top-6 right-6">
         <IconAction
-          variant="cancel"
+          variant="close"
           onClick={() => router.push("/tenant/tenant-select")}
         />
       </div>

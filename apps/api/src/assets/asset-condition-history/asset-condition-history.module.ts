@@ -1,6 +1,6 @@
-//=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-condition-history\asset-condition-history.module.ts
-//=========================================================================================
+//==============================================================================
+// apps\api\src\assets\asset-condition-history\asset-condition-history.module.ts
+//==============================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

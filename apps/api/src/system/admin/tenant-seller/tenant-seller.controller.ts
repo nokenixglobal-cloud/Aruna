@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\system\admin\tenant-seller\tenant-seller.controller.ts
+// apps\api\src\system\admin\tenant-seller\tenant-seller.controller.ts
 //=============================================================================
 
 import { Controller, Get, Query } from "@nestjs/common";

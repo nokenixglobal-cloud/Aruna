@@ -1,5 +1,5 @@
 //================================================
-// D:\aruna\apps\api\src\modules\products\index.ts
+// apps\api\src\modules\products\index.ts
 //================================================
 
 export * from './products.module';

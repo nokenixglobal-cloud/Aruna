@@ -1,6 +1,6 @@
-//=================================================
-// D:\aruna\apps\web\app\(public)\products\page.tsx
-//=================================================
+//========================================
+// apps\web\app\(public)\products\page.tsx
+//========================================
 
 import ProductsClient from "./ProductsClient";
 

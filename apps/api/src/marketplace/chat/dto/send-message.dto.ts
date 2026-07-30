@@ -1,6 +1,6 @@
-//================================================================
-// D:\aruna\apps\api\src\marketplace\chat\dto\send-message.dto.ts
-//================================================================
+//======================================================
+// apps\api\src\marketplace\chat\dto\send-message.dto.ts
+//======================================================
 
 export class SendMessageDto {
   conversationId: string;

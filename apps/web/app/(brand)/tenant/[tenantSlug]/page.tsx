@@ -1,6 +1,6 @@
-//===========================================================
-// D:\aruna\apps\web\app\(brand)\tenant\[tenantSlug]\page.tsx
-//===========================================================
+//==================================================
+// apps\web\app\(brand)\tenant\[tenantSlug]\page.tsx
+//==================================================
 
 import PublicHeader from "@/components/public/header/PublicHeader";
 import PublicFooter from "@/components/public/footer/PublicFooter";

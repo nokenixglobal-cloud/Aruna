@@ -1,6 +1,6 @@
-//=====================================================================
-// D:\aruna\apps\api\src\company\company-owner\dto\create-company-owner.dto.ts
-//=====================================================================
+//===================================================================
+// apps\api\src\company\company-owner\dto\create-company-owner.dto.ts
+//===================================================================
 
 import { IsNotEmpty, IsOptional, IsIn } from "class-validator";
 

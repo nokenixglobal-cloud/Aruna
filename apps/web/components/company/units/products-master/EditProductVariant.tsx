@@ -1,7 +1,6 @@
-//====================================================================================
-// D:\aruna\apps\web\components\company\units\products-master\EditProductVariant.tsx
-// FINAL PERFECT VERSION - PREMIUM TITAN
-//====================================================================================
+//=========================================================================
+// apps\web\components\company\units\products-master\EditProductVariant.tsx
+//=========================================================================
 
 "use client";
 

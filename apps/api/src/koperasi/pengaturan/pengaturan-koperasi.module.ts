@@ -1,5 +1,5 @@
 //========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\pengaturan-koperasi.module.ts
+// apps\api\src\koperasi\pengaturan\pengaturan-koperasi.module.ts
 //========================================================================
 
 import { Module } from '@nestjs/common';

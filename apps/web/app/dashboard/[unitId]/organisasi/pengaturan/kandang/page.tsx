@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\organisasi\pengaturan\kandang\page.tsx
+// apps\web\app\dashboard\[unitId]\organisasi\pengaturan\kandang\page.tsx
 //=================================================================================
 
 "use client";

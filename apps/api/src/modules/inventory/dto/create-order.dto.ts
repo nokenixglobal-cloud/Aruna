@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\api\src\modules\inventory\dto\create-order.dto.ts
+// apps\api\src\modules\inventory\dto\create-order.dto.ts
 //================================================================
 
 import {

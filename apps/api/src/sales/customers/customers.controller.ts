@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\sales\customers\customers.controller.ts
+// apps\api\src\sales\customers\customers.controller.ts
 //==============================================================
 
 import {

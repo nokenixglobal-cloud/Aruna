@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\koperasi\penarikan\penarikan-pdf.controller.ts
+// apps\api\src\koperasi\penarikan\penarikan-pdf.controller.ts
 //=================================================================
 
 import {

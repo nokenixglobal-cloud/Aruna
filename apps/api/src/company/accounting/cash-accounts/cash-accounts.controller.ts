@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\company\accounting\cash-accounts\cash-accounts.controller.ts
+// apps\api\src\company\accounting\cash-accounts\cash-accounts.controller.ts
 //======================================================================
 
 import {

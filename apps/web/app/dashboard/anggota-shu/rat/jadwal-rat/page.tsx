@@ -1,5 +1,5 @@
 //=============================================================//
-// D:\aruna\apps\web\app\dashboard\anggota-shu\rat\jadwal-rat\page.tsx
+// apps\web\app\dashboard\anggota-shu\rat\jadwal-rat\page.tsx
 //=============================================================//
 
 "use client";

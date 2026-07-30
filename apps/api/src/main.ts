@@ -1,5 +1,5 @@
 //==============================
-// D:\aruna\apps\api\src\main.ts
+// apps\api\src\main.ts
 //==============================
 
 import * as path from "path";

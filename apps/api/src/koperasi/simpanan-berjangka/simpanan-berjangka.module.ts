@@ -1,6 +1,6 @@
-//===============================================================================
-// D:\aruna\apps\api\src\koperasi\simpanan-berjangka\simpanan-berjangka.module.ts
-//===============================================================================
+//======================================================================
+// apps\api\src\koperasi\simpanan-berjangka\simpanan-berjangka.module.ts
+//======================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

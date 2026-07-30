@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\system\auth\auth-check.controller.ts
+// apps\api\src\system\auth\auth-check.controller.ts
 //===========================================================
 
 import { Controller, Get, Req, UseGuards } from "@nestjs/common";

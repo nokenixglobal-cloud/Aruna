@@ -1,3 +1,3 @@
 //=======================================================================
-// D:\aruna\apps\web\app\dashboard\hr-payroll\pengaturan\payroll\page.tsx
+// apps\web\app\dashboard\(company)\hr-payroll\pengaturan\payroll\page.tsx
 //=======================================================================

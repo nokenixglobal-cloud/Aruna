@@ -1,6 +1,5 @@
 //=========================================================================================
-// D:\aruna\apps\api\src\marketplace\product-categories\entities\product-category.entity.ts
-// FINAL VERSION - SAFE MULTI UNIT + UNIQUE CONSISTENT
+// apps\api\src\marketplace\product-categories\entities\product-category.entity.ts
 //=========================================================================================
 
 import {

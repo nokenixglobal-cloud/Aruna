@@ -1,6 +1,6 @@
-//===========================================================
-// D:\aruna\apps\web\components\public\layout\PublicStage.tsx
-//===========================================================
+//==================================================
+// apps\web\components\public\layout\PublicStage.tsx
+//==================================================
 
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";

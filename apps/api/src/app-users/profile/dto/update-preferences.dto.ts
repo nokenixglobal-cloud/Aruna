@@ -1,6 +1,6 @@
-//===================================================
-// app-users/profile/dto/update-preferences.dto.ts
-//===================================================
+//=============================================================
+// apps\api\src\app-users\profile\dto\update-preferences.dto.ts
+//=============================================================
 
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
 

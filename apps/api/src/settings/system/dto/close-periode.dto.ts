@@ -1,5 +1,5 @@
 //=============================================================== 
-// D:\aruna\apps\api\src\settings\system\dto\close-periode.dto.ts
+// apps\api\src\settings\system\dto\close-periode.dto.ts
 //===============================================================
 
 import { IsOptional, IsString, MaxLength } from "class-validator";

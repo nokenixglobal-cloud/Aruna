@@ -1,5 +1,5 @@
 //===============================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\dto\create-pengaturan-anggota.dto.ts
+// apps\api\src\koperasi\pengaturan\dto\create-pengaturan-anggota.dto.ts
 //===============================================================================
 
 import { IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';

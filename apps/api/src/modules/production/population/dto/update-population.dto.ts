@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\dto\update-population.dto.ts
+// apps\api\src\modules\production\population\dto\update-population.dto.ts
 //======================================================================
 
 import { PartialType } from '@nestjs/mapped-types';

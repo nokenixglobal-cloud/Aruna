@@ -1,7 +1,6 @@
-//=======================================================================
-// ARUNA TITAN – Ajukan Pinjaman (FORM • SUPER TITAN • FINAL)
-// Path: D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\pinjaman\tambah\page.tsx
-//=======================================================================
+//=================================================================
+// apps\web\app\dashboard\[unitId]\finance\pinjaman\tambah\page.tsx
+//=================================================================
 
 "use client";
 

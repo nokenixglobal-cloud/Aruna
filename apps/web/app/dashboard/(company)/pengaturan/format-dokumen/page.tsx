@@ -1,6 +1,5 @@
 //===================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\format-dokumen\page.tsx
-// TITAN PREMIUM 2026 EDITION
+// apps\web\app\dashboard\(company)\pengaturan\format-dokumen\page.tsx
 //===================================================================
 
 "use client";

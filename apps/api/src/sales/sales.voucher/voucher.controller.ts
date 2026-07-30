@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\voucher.controller.ts
+// apps\api\src\sales\sales.voucher\voucher.controller.ts
 //================================================================
 
 import { Controller, Post, Body, Get, Param } from '@nestjs/common';

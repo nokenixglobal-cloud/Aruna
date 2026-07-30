@@ -1,5 +1,5 @@
 //=============================================================
-// upload/products-image/assembled-product-upload.controller.ts
+// apps\api\src\upload\products-image\assembled-product-upload.controller.ts
 //=============================================================
 
 import {

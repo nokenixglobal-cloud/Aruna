@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\dto\update-pengaturan-shu.dto.ts
+// apps\api\src\koperasi\pengaturan\dto\update-pengaturan-shu.dto.ts
 //===========================================================================
 
 import { PartialType } from '@nestjs/mapped-types';

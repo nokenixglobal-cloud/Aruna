@@ -1,5 +1,5 @@
 //===================================================================================================
-// D:\aruna\apps\api\src\marketplace\product-unit-configuration\product-unit-configuration.service.ts
+// apps\api\src\marketplace\product-unit-configuration\product-unit-configuration.service.ts
 //===================================================================================================
 
 import { Injectable } from "@nestjs/common";

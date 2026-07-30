@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\keamanan\access-rules\page.tsx
+//apps\web\app\dashboard\(company)\pengaturan\keamanan\access-rules\page.tsx
 //==========================================================================
 
 "use client";
@@ -176,26 +176,24 @@ export default function AccessRulesPage() {
               type="time"
               label="Jam Mulai"
               value={rules.jamMulai}
-              onChange={(e) =>
+              onChange={(value) =>
                 setRules((p) => ({
                   ...p,
-                  jamMulai: e.target.value,
+                  jamMulai: String(value),
                 }))
               }
             />
-
             <TextInput
               type="time"
               label="Jam Selesai"
               value={rules.jamSelesai}
-              onChange={(e) =>
+              onChange={(value) =>
                 setRules((p) => ({
                   ...p,
-                  jamSelesai: e.target.value,
+                  jamSelesai: String(value),
                 }))
               }
             />
-
           </div>
 
         )}
@@ -308,10 +306,10 @@ export default function AccessRulesPage() {
               label="Daftar IP yang Diizinkan"
               placeholder="Contoh: 192.168.1.1, 103.23.45.0/24"
               value={rules.allowedIPs}
-              onChange={(e) =>
+              onChange={(value) =>
                 setRules((p) => ({
                   ...p,
-                  allowedIPs: e.target.value,
+                  allowedIPs: String(value),
                 }))
               }
             />

@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\public\product\ReviewSummaryAI.tsx
+// apps\web\components\public\product\ReviewSummaryAI.tsx
 //========================================================
 
 "use client";

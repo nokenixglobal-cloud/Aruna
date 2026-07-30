@@ -1,6 +1,6 @@
-// ==================================================
-// D:\aruna\apps\web\app\admin\users\page.tsx
-// ==================================================
+//=================================
+// apps\web\app\admin\users\page.tsx
+//=================================
 "use client";
 
 import { useEffect, useState } from "react";

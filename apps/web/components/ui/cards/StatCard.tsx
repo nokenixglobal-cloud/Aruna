@@ -1,7 +1,6 @@
-//===================================================
-// components/ui/cards/StatCard.tsx
-// SUPER PREMIUM TITAN 2026 — Vertical Executive Accent
-//===================================================
+//==========================================
+// apps\web\components\ui\cards\StatCard.tsx
+//==========================================
 
 "use client";
 

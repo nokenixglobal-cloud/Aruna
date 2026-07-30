@@ -1,6 +1,6 @@
-//==================================================
-// D:\aruna\apps\api\src\database\database.provider.ts
-//==================================================
+//===========================================
+// apps\api\src\database\database.provider.ts
+//===========================================
 
 import { ConfigService } from "@nestjs/config";
 import { Pool } from "pg";

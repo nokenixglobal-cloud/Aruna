@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\services\pengaturan-tahun-buku.service.ts
+// apps\api\src\koperasi\pengaturan\services\pengaturan-tahun-buku.service.ts
 //===========================================================================
 
 import { Injectable, InternalServerErrorException } from '@nestjs/common';

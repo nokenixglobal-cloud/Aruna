@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\web\app\dashboard\organizer\tickets\scan\page.tsx
+// apps\web\app\dashboard\organizer\events\[eventId]\tickets\scan\page.tsx
 //===========================================================
 
 "use client";

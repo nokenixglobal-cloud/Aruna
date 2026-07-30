@@ -1,6 +1,6 @@
-// =============================================================
-// src/company/accounting/accounting.module.ts
-// =============================================================
+// ====================================================
+// apps\api\src\company\accounting\accounting.module.ts
+// ====================================================
 
 import { Module } from "@nestjs/common";
 import { AuthModule } from "../../system/auth/auth.module";

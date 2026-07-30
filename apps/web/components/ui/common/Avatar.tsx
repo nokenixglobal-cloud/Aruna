@@ -1,6 +1,6 @@
-//==================================================
-// D:\aruna\apps\web\components\ui\common\Avatar.tsx
-//==================================================
+//=========================================
+// apps\web\components\ui\common\Avatar.tsx
+//=========================================
 
 /** @jsxImportSource react */
 "use client";

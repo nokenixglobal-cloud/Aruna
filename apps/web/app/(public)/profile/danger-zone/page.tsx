@@ -1,9 +1,5 @@
 //===================================================
-// D:\aruna\apps\web\app\profile\danger-zone\page.tsx
-//===================================================
-
-//===================================================
-// D:\aruna\apps\web\app\profile\danger-zone\page.tsx
+// apps\web\app\(public)\profile\danger-zone\page.tsx
 //===================================================
 
 "use client";

@@ -1,6 +1,6 @@
-//======================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\update-account.dto.ts
-//======================================================================================
+//=============================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\update-account.dto.ts
+//=============================================================================
 
 import { PartialType, OmitType } from "@nestjs/mapped-types";
 import { CreateAccountDto } from "./create-account.dto";

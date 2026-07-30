@@ -1,6 +1,6 @@
-//=================================================================================================
-// D:\aruna\apps\api\src\marketplace\product-configuration\entities\product-configuration.entity.ts
-// //==============================================================================================
+//========================================================================================
+// apps\api\src\marketplace\product-configuration\entities\product-configuration.entity.ts
+//========================================================================================
 
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
 

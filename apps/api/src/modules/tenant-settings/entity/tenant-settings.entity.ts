@@ -1,3 +1,7 @@
+//======================================================================
+// apps\api\src\modules\tenant-settings\entity\tenant-settings.entity.ts
+//======================================================================
+
 import {
   Entity,
   PrimaryGeneratedColumn,

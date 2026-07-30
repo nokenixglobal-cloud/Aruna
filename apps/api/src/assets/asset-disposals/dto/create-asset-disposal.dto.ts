@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\assets\asset-disposals\dto\create-asset-disposal.dto.ts
+// apps\api\src\assets\asset-disposals\dto\create-asset-disposal.dto.ts
 //===========================================================================
 
 export class CreateAssetDisposalDto {

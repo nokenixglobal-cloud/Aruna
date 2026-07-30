@@ -1,5 +1,5 @@
 //=================================================
-// D:\aruna\apps\web\app\profile\addresses\page.tsx
+// apps\web\app\(public)\profile\addresses\page.tsx
 //=================================================
 
 "use client";

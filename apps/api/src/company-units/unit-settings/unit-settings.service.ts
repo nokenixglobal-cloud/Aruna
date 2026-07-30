@@ -1,6 +1,6 @@
-//===========================================================================
-// D:\aruna\apps\api\src\company-units\unit-settings\unit-settings.service.ts
-//===========================================================================
+//==================================================================
+// apps\api\src\company-units\unit-settings\unit-settings.service.ts
+//==================================================================
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';

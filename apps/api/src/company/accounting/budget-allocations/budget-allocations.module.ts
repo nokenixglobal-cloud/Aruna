@@ -1,6 +1,6 @@
-//================================================================================================
-// D:\aruna\apps\api\src\company\accounting\budget-allocations\budget-allocations.module.ts
-//================================================================================================
+//================================================================================
+// apps\api\src\company\accounting\budget-allocations\budget-allocations.module.ts
+//================================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

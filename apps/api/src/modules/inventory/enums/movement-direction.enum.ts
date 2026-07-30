@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\modules\inventory\enums\movement-direction.enum.ts
+// apps\api\src\modules\inventory\enums\movement-direction.enum.ts
 //=========================================================================
 
 export enum MovementDirection {

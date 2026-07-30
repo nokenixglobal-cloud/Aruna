@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\kas-bank\[id]\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\kas-bank\[id]\page.tsx
 //================================================================
 
 "use client";
@@ -9,6 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import axios from "@/lib/axios";
 import Link from "next/link";
 import { ArrowLeft, ArrowDownCircle, ArrowUpCircle, Wallet } from "lucide-react";
+import type { TableColumn } from "@/components/ui/tables/CartTable";
 
 import PageHeader from "@/components/ui/common/PageHeader";
 import StatCard from "@/components/ui/cards/StatCard";
@@ -82,13 +83,17 @@ useEffect(() => {
   const totalIn = data.filter(d => d.type === "IN").reduce((a, b) => a + b.amount, 0);
   const totalOut = data.filter(d => d.type === "OUT").reduce((a, b) => a + b.amount, 0);
 
-  const columns = [
+  const columns: TableColumn[] = [
     { key: "no", label: "No" },
     { key: "date", label: "Tanggal" },
     { key: "description", label: "Keterangan" },
     { key: "reference", label: "Referensi" },
     { key: "type", label: "Jenis" },
-    { key: "amountFormatted", label: "Nominal", align: "right" },
+    {
+      key: "amountFormatted",
+      label: "Nominal",
+      align: "right",
+    },
   ];
 
   const tableData = data.map((m, i) => ({
@@ -120,8 +125,14 @@ useEffect(() => {
             <label className="text-sm font-medium">Periode</label>
             <SelectDropdown
               value={period}
-              onChange={setPeriod}
-              options={["Hari ini", "Minggu ini", "Bulan ini", "Tahun ini", "Custom"]}
+              onChange={(v) => setPeriod(v as string)}
+              options={[
+                { value: "Hari ini", label: "Hari ini" },
+                { value: "Minggu ini", label: "Minggu ini" },
+                { value: "Bulan ini", label: "Bulan ini" },
+                { value: "Tahun ini", label: "Tahun ini" },
+                { value: "Custom", label: "Custom" },
+              ]}
             />
           </div>
 

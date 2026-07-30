@@ -1,4 +1,6 @@
-// src/system/system-security/menus/menus.module.ts
+//==========================================================
+// apps\api\src\system\system-security\menus\menus.module.ts
+//==========================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

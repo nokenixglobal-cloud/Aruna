@@ -1,5 +1,5 @@
 //=====================================================
-// D:\aruna\apps\api\src\koperasi\shu-perhitungan\dto\generate-shu.dto.ts
+// apps\api\src\koperasi\shu-perhitungan\dto\generate-shu.dto.ts
 //=====================================================
 
 import { IsUUID, IsNumber, Min } from "class-validator";

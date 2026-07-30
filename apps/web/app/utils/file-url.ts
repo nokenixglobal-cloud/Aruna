@@ -1,6 +1,6 @@
-// =======================================
-// D:\aruna\apps\web\app\utils\file-url.ts
-// =======================================
+// ==============================
+// apps\web\app\utils\file-url.ts
+// ==============================
 
 export const FILE_BASE_URL =
   process.env.NEXT_PUBLIC_FILE_URL ||

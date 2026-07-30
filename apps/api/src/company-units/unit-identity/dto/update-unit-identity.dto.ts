@@ -1,6 +1,6 @@
-//==================================================================================
-// D:\aruna\apps\api\src\company-units\unit-identity\dto\update-unit-identity.dto.ts
-//==================================================================================
+//=========================================================================
+// apps\api\src\company-units\unit-identity\dto\update-unit-identity.dto.ts
+//=========================================================================
 
 import { IsOptional, IsString } from "class-validator";
 

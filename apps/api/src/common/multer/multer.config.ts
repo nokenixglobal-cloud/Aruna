@@ -1,6 +1,6 @@
-//=====================================================
-// D:\aruna\apps\api\src\common\multer\multer.config.ts
-//=====================================================
+//============================================
+// apps\api\src\common\multer\multer.config.ts
+//============================================
 
 import { diskStorage } from "multer";
 import * as path from "path";

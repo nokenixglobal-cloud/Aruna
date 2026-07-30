@@ -1,6 +1,6 @@
-//================================================================
-// D:\aruna\apps\api\src\app-users\payments\payments.service.ts
-//================================================================
+//====================================================
+// apps\api\src\app-users\payments\payments.service.ts
+//====================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

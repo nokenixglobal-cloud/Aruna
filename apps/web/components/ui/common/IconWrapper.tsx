@@ -1,6 +1,6 @@
-//====================================================
-// D:\aruna\apps\web\components\ui\common\IconWrapper.tsx
-//====================================================
+//==============================================
+// apps\web\components\ui\common\IconWrapper.tsx
+//==============================================
 "use client";
 
 import { LucideIcon } from "lucide-react";

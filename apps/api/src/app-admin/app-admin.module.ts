@@ -1,6 +1,6 @@
-//====================================================
-// D:\aruna\apps\api\src\app-admin\app-admin.module.ts
-//====================================================
+//===========================================
+// apps\api\src\app-admin\app-admin.module.ts
+//===========================================
 
 import { Module } from "@nestjs/common";
 import { RouterModule } from "@nestjs/core";

@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\upload\products-image\product-upload.multer.ts
+// apps\api\src\upload\products-image\product-upload.multer.ts
 //=====================================================================
 
 import { diskStorage } from "multer";

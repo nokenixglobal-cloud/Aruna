@@ -1,5 +1,5 @@
 //=======================================================================
-// D:\aruna\apps\web\app\dashboard\anggota-shu\simpanan\berkala\tambah\page.tsx
+// apps\web\app\dashboard\anggota-shu\simpanan\berjangka\tambah\page.tsx
 //=======================================================================
 
 "use client";

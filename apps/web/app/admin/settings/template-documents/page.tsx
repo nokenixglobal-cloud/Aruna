@@ -1,6 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\app\admin\settings\template-documents\page.tsx
-// TITAN 2026 – DOCUMENT CONTROL CENTER (INLINE FORM VERSION)
+// apps\web\app\admin\settings\template-documents\page.tsx
 //========================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\system\controllers\system-master.controller.ts
+// apps\api\src\system\controllers\system-master.controller.ts
 //=====================================================================
 
 

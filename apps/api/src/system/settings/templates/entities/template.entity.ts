@@ -1,5 +1,5 @@
 //==================================================
-// src/system/settings/templates/entities/template.entity.ts
+// apps\api\src\system\settings\templates\dto\update-template.dto.ts
 //==================================================
 
 import {

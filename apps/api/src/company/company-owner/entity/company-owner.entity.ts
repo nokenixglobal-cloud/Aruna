@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\company\company-owner\entity\company-owner.entity.ts
+// apps\api\src\company\company-owner\entity\company-owner.entity.ts
 //=====================================================================
 import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
 

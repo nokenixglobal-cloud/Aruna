@@ -1,5 +1,5 @@
 //===================================================
-// D:\aruna\apps\api\src\koperasi\shu-perhitungan\entities\shu-perhitungan.entity.ts
+// apps\api\src\koperasi\shu-perhitungan\entities\shu-perhitungan.entity.ts
 //===================================================
 
 import {

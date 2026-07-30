@@ -1,6 +1,6 @@
-//=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-location-history\dto\create-asset-location-history.dto.ts
-//=========================================================================================
+//====================================================================================
+// apps\api\src\assets\asset-location-history\dto\create-asset-location-history.dto.ts
+//====================================================================================
 
 
 export class CreateAssetLocationHistoryDto {

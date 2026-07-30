@@ -1,6 +1,6 @@
-//==================================================================
-// D:\aruna\apps\api\src\app-users\bootstrap\bootstrap.controller.ts
-//==================================================================
+//=========================================================
+// apps\api\src\app-users\bootstrap\bootstrap.controller.ts
+//=========================================================
 
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';

@@ -1,6 +1,6 @@
-//=======================================
-// D:\aruna\apps\web\hooks\useStockOut.ts
-//=======================================
+//==============================
+// apps\web\hooks\useStockOut.ts
+//==============================
 
 import { useState } from 'react';
 import { InventoryAPI } from '@/lib/inventory.api';

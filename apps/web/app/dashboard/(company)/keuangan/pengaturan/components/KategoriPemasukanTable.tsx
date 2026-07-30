@@ -1,5 +1,5 @@
 //==========================================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pengaturan\components\KategoriPemasukanTable.tsx
+// apps\web\app\dashboard\(company)\keuangan\pengaturan\components\KategoriPemasukanTable.tsx
 //==========================================================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\api\src\modules\production\population\population.module.ts
+// apps\api\src\modules\production\population\population.module.ts
 //===============================================================
 
 import { Module } from '@nestjs/common';

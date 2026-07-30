@@ -1,5 +1,5 @@
 // ======================================================================
-// D:\aruna\apps\api\src\company\approval-config\entities\approval-config.entity.ts
+// apps\api\src\company\approval-config\entities\approval-config.entity.ts
 // ======================================================================
 
 import {

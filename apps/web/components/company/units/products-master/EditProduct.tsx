@@ -1,7 +1,6 @@
-//===========================================================================
-// D:\aruna\apps\web\components\company\units\products-master\EditProduct.tsx
-// FINAL UI UPGRADE VERSION (Logic preserved)
-//===========================================================================
+//==================================================================
+// apps\web\components\company\units\products-master\EditProduct.tsx
+//==================================================================
 
 "use client";
 

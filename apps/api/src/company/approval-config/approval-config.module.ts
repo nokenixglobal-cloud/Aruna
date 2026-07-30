@@ -1,5 +1,5 @@
 //======================================================
-// src/company/approval-config/approval-config.module.ts
+// apps\api\src\company\approval-config\approval-config.module.ts
 //======================================================
 
 import { Module } from "@nestjs/common";

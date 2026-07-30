@@ -1,5 +1,5 @@
 //==================================================
-// shu.service.ts (REAL VERSION)
+// apps\api\src\koperasi\shu-perhitungan\shu.service.ts
 //==================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";

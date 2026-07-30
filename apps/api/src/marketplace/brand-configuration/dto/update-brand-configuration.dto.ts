@@ -1,6 +1,6 @@
-//=============================================================================================
-// D:\aruna\apps\api\src\marketplace\brand-configuration\dto\update-brand-configuration.dto.ts
-//=============================================================================================
+//===================================================================================
+// apps\api\src\marketplace\brand-configuration\dto\update-brand-configuration.dto.ts
+//===================================================================================
 
 import { IsArray, ArrayNotEmpty, IsString } from "class-validator";
 

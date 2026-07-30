@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\sistem\format\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\system\format\page.tsx
 //===================================================================
 
 "use client";
@@ -163,7 +163,7 @@ export default function FormatSettingsPage() {
             <SelectDropdown
               label="Pemisah Ribuan"
               value={thousandSeparator}
-              onChange={setThousandSeparator}
+              onChange={(v) => setThousandSeparator(String(v))}                     
               options={[
                 { value: ".", label: "Titik (1.000.000)" },
                 { value: ",", label: "Koma (1,000,000)" },
@@ -175,7 +175,7 @@ export default function FormatSettingsPage() {
             <SelectDropdown
               label="Pemisah Desimal"
               value={decimalSeparator}
-              onChange={setDecimalSeparator}
+              onChange={(v) => setDecimalSeparator(String(v))}                      
               options={[
                 { value: ",", label: "Koma (0,50)" },
                 { value: ".", label: "Titik (0.50)" },
@@ -185,7 +185,7 @@ export default function FormatSettingsPage() {
             <SelectDropdown
               label="Jumlah Digit Desimal"
               value={decimalDigits}
-              onChange={setDecimalDigits}
+              onChange={(v) => setDecimalDigits(String(v))}                   
               options={[
                 { value: "0", label: "0 Digit" },
                 { value: "1", label: "1 Digit" },
@@ -210,7 +210,7 @@ export default function FormatSettingsPage() {
             <SelectDropdown
               label="Posisi Simbol"
               value={currencyPosition}
-              onChange={setCurrencyPosition}
+              onChange={(v) => setCurrencyPosition(String(v))}                 
               options={[
                 { value: "before", label: "Di Depan (Rp 1.000)" },
                 { value: "after", label: "Di Belakang (1.000 Rp)" },
@@ -254,7 +254,7 @@ export default function FormatSettingsPage() {
             <SelectDropdown
               label="Digit Desimal Persentase"
               value={percentDigits}
-              onChange={setPercentDigits}
+              onChange={(v) => setPercentDigits(String(v))}                  
               options={[
                 { value: "0", label: "0 Digit" },
                 { value: "1", label: "1 Digit" },

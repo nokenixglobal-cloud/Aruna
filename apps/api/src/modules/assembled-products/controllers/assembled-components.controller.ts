@@ -1,5 +1,5 @@
 //================================================================================================
-// D:\aruna\apps\api\src\modules\assembled-products\controllers\assembled-components.controller.ts
+// apps\api\src\modules\assembled-products\controllers\assembled-components.controller.ts
 //================================================================================================
 
 import {

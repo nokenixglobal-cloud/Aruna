@@ -1,5 +1,5 @@
 // ====================================
-// apps/web/constants/bentukCompany.ts
+// apps\web\constants\bentukCompany.ts
 // ====================================
 
 export const BENTUK_COMPANY_MASTER = [

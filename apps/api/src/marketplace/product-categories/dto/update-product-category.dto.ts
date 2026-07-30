@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\api\src\marketplace\product-categories\dto\update-product-category.dto.ts
+// apps\api\src\marketplace\product-categories\dto\update-product-category.dto.ts
 //=================================================================================
 
 import { IsOptional, IsString, IsUUID, IsInt } from "class-validator";

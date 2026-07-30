@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\sales\customer-types\customer-types.service.ts
+// apps\api\src\sales\customer-types\customer-types.service.ts
 //===========================================================================
 
 import { Injectable } from "@nestjs/common";

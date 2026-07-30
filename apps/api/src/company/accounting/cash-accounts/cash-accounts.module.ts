@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\company\accounting\cash-accounts\cash-accounts.module.ts
+// apps\api\src\company\accounting\cash-accounts\cash-accounts.module.ts
 //======================================================================
 
 import { Module } from "@nestjs/common";

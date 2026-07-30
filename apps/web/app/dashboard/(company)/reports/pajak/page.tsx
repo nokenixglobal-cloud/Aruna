@@ -1,5 +1,5 @@
 //=======================================================
-// D:\aruna\apps\web\app\dashboard\laporan\pajak\page.tsx
+// apps\web\app\dashboard\(company)\reports\pajak\page.tsx
 //=======================================================
 
 "use client";

@@ -1,6 +1,6 @@
-//=================================================
-// (public)/tenant/[tenantSlug]/not-found.tsx
-//=================================================
+//=======================================================
+// apps\web\app\(brand)\tenant\[tenantSlug]\not-found.tsx
+//=======================================================
 import PublicHeader from "@/components/public/header/PublicHeader";
 import PublicFooter from "@/components/public/footer/PublicFooter";
 

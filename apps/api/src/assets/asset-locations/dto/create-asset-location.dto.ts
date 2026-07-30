@@ -1,6 +1,6 @@
-//==============================================================================
-// D:\aruna\apps\api\src\assets\asset-locations\dto\create-asset-location.dto.ts
-//==============================================================================
+//=====================================================================
+// apps\api\src\assets\asset-locations\dto\create-asset-location.dto.ts
+//=====================================================================
 
 import { IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
 

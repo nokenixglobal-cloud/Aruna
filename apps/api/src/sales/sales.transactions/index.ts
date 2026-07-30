@@ -1,5 +1,5 @@
 // ====================================================================
-// D:\aruna\apps\api\src\sales\sales.transactions\index.ts
+// apps\api\src\sales\sales.transactions\index.ts
 // ====================================================================
 
 export * from './sales.transactions.module';

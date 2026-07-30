@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\system\billing\payments\payments.controller.ts
+// apps\api\src\system\billing\payments\payments.controller.ts
 //=====================================================================
 
 import { Controller, Post, Body, Req } from "@nestjs/common";

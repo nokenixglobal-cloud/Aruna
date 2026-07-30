@@ -1,6 +1,6 @@
-//=============================================================
-// D:\aruna\apps\api\src\koperasi\penarikan\penarikan.module.ts
-//=============================================================
+//====================================================
+// apps\api\src\koperasi\penarikan\penarikan.module.ts
+//====================================================
 
 import { Module } from '@nestjs/common';
 import { PenarikanController } from './penarikan.controller';

@@ -1,6 +1,6 @@
-//================================================
-// D:\aruna\apps\api\src\company\company.module.ts
-//================================================
+//=======================================
+// apps\api\src\company\company.module.ts
+//=======================================
 
 import { Module } from '@nestjs/common';
 

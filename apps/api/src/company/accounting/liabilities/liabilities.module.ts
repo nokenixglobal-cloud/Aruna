@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\api\src\company\accounting\liabilities\liabilities.module.ts
+// apps\api\src\company\accounting\liabilities\liabilities.module.ts
 //===============================================================
 
 import { Module } from "@nestjs/common";

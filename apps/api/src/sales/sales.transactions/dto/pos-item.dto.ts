@@ -1,5 +1,5 @@
 // ====================================================================
-// D:\aruna\apps\api\src\sales\sales.transactions\dto\pos-item.dto.ts
+// apps\api\src\sales\sales.transactions\dto\pos-item.dto.ts
 // ====================================================================
 
 import {

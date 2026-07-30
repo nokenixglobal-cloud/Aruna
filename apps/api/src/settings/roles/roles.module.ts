@@ -1,5 +1,5 @@
 //=====================================================
-// D:\aruna\apps\api\src\settings\roles\roles.module.ts
+// apps\api\src\settings\roles\roles.module.ts
 //=====================================================
 
 import { Module } from '@nestjs/common';

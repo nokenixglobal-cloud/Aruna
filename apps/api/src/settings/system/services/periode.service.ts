@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\settings\system\services\periode.service.ts
+// apps\api\src\settings\system\services\periode.service.ts
 //==================================================================
 
 import {

@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\api\src\settings\roles\dto\update-role.dto.ts
+// apps\api\src\settings\roles\dto\update-role.dto.ts
 //============================================================
 
 import { PartialType } from '@nestjs/mapped-types';

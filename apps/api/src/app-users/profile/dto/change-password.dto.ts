@@ -1,6 +1,6 @@
-//===================================================
-// app-users/profile/dto/change-password.dto.ts
-//===================================================
+//==========================================================
+// apps\api\src\app-users\profile\dto\change-password.dto.ts
+//==========================================================
 
 import { IsString, MinLength } from "class-validator";
 

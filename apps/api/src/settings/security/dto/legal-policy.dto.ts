@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\api\src\settings\security\dto\legal-policy.dto.ts
+// apps\api\src\settings\security\dto\legal-policy.dto.ts
 //================================================================
 
 export class UpdateLegalPolicyDto {

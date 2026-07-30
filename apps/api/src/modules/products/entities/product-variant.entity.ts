@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\modules\products\entities\product-variant.etity.ts
+// apps\api\src\modules\products\entities\product-variant.entity.ts
 //=========================================================================
 
 import {

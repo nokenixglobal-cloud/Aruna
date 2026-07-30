@@ -1,6 +1,6 @@
-//======================================================================
-// D:\aruna\apps\api\src\company-hrd\struktur\dto\create-struktur.dto.ts
-//======================================================================
+//=============================================================
+// apps\api\src\company-hrd\struktur\dto\create-struktur.dto.ts
+//=============================================================
 
 import { IsUUID, IsOptional, IsString, IsInt } from "class-validator";
 

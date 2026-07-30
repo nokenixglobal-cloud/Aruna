@@ -1,10 +1,10 @@
-//=========================================================
-// D:\aruna\apps\web\components\ui\forms\SelectDropdown.tsx
-//=========================================================
+//================================================
+// apps\web\components\ui\forms\SelectDropdown.tsx
+//================================================
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ReactNode } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import clsx from "clsx";
 import { createPortal } from "react-dom";
@@ -17,6 +17,9 @@ type Option = {
 type Props = {
   label?: string;
   placeholder?: string;
+
+  /** ICON */
+  icon?: ReactNode;
 
   /** CONTROLLED (LAMA) */
   value?: string | string[];
@@ -31,14 +34,17 @@ type Props = {
 
   multiple?: boolean;
   disabled?: boolean;
+  required?: boolean;  
 
-  /** 🔥 BARU */
   className?: string;
 };
 
 export default function SelectDropdown({
   label,
   placeholder = "Pilih",
+
+  icon,
+
   value,
   defaultValue,
   options,
@@ -48,6 +54,7 @@ export default function SelectDropdown({
   onChange,
   multiple,
   disabled,
+  required,
   className,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -135,6 +142,7 @@ export default function SelectDropdown({
       {label && (
         <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">
           {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
 
@@ -175,11 +183,21 @@ export default function SelectDropdown({
           disabled && "opacity-50 cursor-not-allowed"
         )}
       >
-        <span className="truncate">
-          {active ? active[labelKey] : placeholder}
-        </span>
+          <div className="flex items-center gap-2 flex-1 overflow-hidden">
 
-        <ChevronDown
+            {icon && (
+              <span className="text-slate-500 dark:text-slate-400">
+                {icon}
+              </span>
+            )}
+
+            <span className="truncate">
+              {active ? active[labelKey] : placeholder}
+            </span>
+
+          </div>
+
+          <ChevronDown
           className={clsx(
             "w-5 h-5 ml-4 transition-transform duration-200 opacity-70",
             open && "rotate-180"

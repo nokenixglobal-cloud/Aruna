@@ -1,5 +1,5 @@
 //=============================================================
-// D:\aruna\apps\api\src\koperasi\shu-rekap\shu-rekap.module.ts
+// apps\api\src\koperasi\shu-rekap\shu-rekap.module.ts
 //=============================================================
 
 import { Module } from "@nestjs/common";

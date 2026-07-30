@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Simpanan Sukarela (LIST • SUPER TITAN • TABLE COMPONENT)
-// Path: D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\sukarela\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\sukarela\page.tsx
 //=======================================================================
 
 "use client";

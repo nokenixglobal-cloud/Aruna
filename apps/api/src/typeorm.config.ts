@@ -1,3 +1,7 @@
+//===============================
+// apps\api\src\typeorm.config.ts
+//===============================
+
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 
 export const typeOrmConfig: TypeOrmModuleOptions = {

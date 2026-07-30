@@ -1,5 +1,5 @@
 //=================================================================
-// src/system/system-security/permissions/entity/permission.entity.ts
+// apps\api\src\system\system-security\permissions\entity\permission.entity.ts
 //=================================================================
 
 import {

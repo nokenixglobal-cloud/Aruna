@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\api\src\sales\customers\dto\create-customer.dto.ts
+// apps\api\src\sales\customers\dto\create-customer.dto.ts
 //===================================================================
 
 import {

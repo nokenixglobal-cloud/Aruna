@@ -1,6 +1,6 @@
-//======================================================
-// D:\aruna\apps\web\components\ui\forms\UploadGalleryField.tsx
-//======================================================
+//====================================================
+// apps\web\components\ui\forms\UploadGalleryField.tsx
+//====================================================
 
 "use client";
 
@@ -14,10 +14,13 @@ import { useEffect, useState } from "react";
 
 interface UploadGalleryFieldProps {
   label: string;
-  files: File[];
-  onChange: (files: File[]) => void;
+
+  files?: File[];
+  onChange?: (files: File[]) => void;
+
   existingUrls?: string[];
   onRemoveExisting?: (urls: string[]) => void;
+
   maxPreview?: number;
   maxFiles?: number;
   disabled?: boolean;
@@ -82,7 +85,7 @@ export default function UploadGalleryField({
       ...filtered.slice(0, allowed),
     ];
 
-    onChange(merged);
+    onChange?.(merged);
   };
 
   /* ===================================================== */
@@ -91,7 +94,7 @@ export default function UploadGalleryField({
 
   const handleRemoveFile = (index: number) => {
     const next = files.filter((_, i) => i !== index);
-    onChange(next);
+    onChange?.(next);
   };
 
   /* ===================================================== */

@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\web\components\public\product\ProductInfo.tsx
-//============================================================
+//===================================================
+// apps\web\components\public\product\ProductInfo.tsx
+//===================================================
 
 import Link from "next/link";
 import StatusPill from "@/components/ui/common/StatusPill";

@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\settings\security\dto\security-settings.dto.ts
+// apps\api\src\settings\security\dto\security-settings.dto.ts
 //=====================================================================
 
 export class UpdateSecuritySettingsDto {

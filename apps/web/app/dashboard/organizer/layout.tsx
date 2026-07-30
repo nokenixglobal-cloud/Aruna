@@ -1,6 +1,6 @@
-//=====================================================
-// D:\aruna\apps\web\app\dashboard\organizer\layout.tsx
-//======================================================
+//============================================
+// apps\web\app\dashboard\organizer\layout.tsx
+//============================================
 
 import SubHeaderEvent from "@/components/subheader/SubHeaderOrganizer";
 import React from "react";

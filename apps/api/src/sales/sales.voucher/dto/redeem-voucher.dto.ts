@@ -1,5 +1,5 @@
 //====================================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\dto\redeem-voucher.dto.ts
+// apps\api\src\sales\sales.voucher\dto\redeem-voucher.dto.ts
 //====================================================================
 
 export class RedeemVoucherDto {

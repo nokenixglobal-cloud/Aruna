@@ -1,6 +1,6 @@
-//===================================================
-// D:\aruna\apps\api\src\events\event\event.module.ts
-//===================================================
+//==========================================
+// apps\api\src\events\event\event.module.ts
+//==========================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

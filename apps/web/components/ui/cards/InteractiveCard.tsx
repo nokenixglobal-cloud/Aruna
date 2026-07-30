@@ -1,7 +1,6 @@
-//==========================================================
-// D:\aruna\apps\web\components\ui\cards\InteractiveCard.tsx
-// SUPER PREMIUM TITAN 2026 — Executive Interactive Card (Bottom Accent)
-//==========================================================
+//=================================================
+// apps\web\components\ui\cards\InteractiveCard.tsx
+//=================================================
 
 "use client";
 

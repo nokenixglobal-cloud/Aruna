@@ -1,5 +1,5 @@
 //========================================================================
-// D:\aruna\apps\web\components\company\units\setting\CustomerTypesSection
+// apps\web\components\company\units\setting\CustomerTypesSection.tsx
 //========================================================================
 
 "use client";

@@ -1,6 +1,6 @@
-//==========================================================================
-// D:\aruna\apps\api\src\app-users\payments\dto\update-payment-method.dto.ts
-//==========================================================================
+//=================================================================
+// apps\api\src\app-users\payments\dto\update-payment-method.dto.ts
+//=================================================================
 
 import { IsOptional, IsString, IsBoolean } from "class-validator";
 

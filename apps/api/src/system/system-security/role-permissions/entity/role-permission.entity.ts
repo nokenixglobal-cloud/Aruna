@@ -1,4 +1,6 @@
-// src/system/system-security/role-permissions/entity/role-permission.entity.ts
+//==============================================================================
+// apps\api\src\system\system-security\role-permissions\entity\role-permission.entity.ts
+//==============================================================================
 
 import {
   Entity,

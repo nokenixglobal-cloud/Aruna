@@ -1,5 +1,5 @@
 //==========================================================
-// src/company/approval-config/approval-config.controller.ts
+// apps\api\src\company\approval-config\approval-config.controller.ts
 //==========================================================
 
 import {

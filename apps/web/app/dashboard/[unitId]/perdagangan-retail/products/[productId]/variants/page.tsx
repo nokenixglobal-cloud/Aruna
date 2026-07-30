@@ -1,5 +1,5 @@
 //===========================================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\perdagangan-retail\products\[productId]\variants\page.tsx
+// apps\web\app\dashboard\[unitId]\perdagangan-retail\products\[productId]\variants\page.tsx
 //===========================================================================================
 
 "use client";

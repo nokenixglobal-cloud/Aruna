@@ -1,3 +1,7 @@
+//===============================================
+// apps\web\app\admin\marketplace\brands\page.tsx
+//===============================================
+
 "use client";
 
 import { useEffect, useState } from "react";

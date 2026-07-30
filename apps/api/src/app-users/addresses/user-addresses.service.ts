@@ -1,6 +1,6 @@
-//====================================================================
-// D:\aruna\apps\api\src\app-users\addresses\user-addresses.service.ts
-//====================================================================
+//===========================================================
+// apps\api\src\app-users\addresses\user-addresses.service.ts
+//===========================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { Pool } from "pg";

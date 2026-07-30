@@ -1,6 +1,6 @@
-//=================================================================================
-// D:\aruna\apps\api\src\company-hrd\employee-requests\employee-requests.controller.ts
-//=================================================================================
+//=======================================================================
+// apps\api\src\company-hrd\employee-requests\employee-requests.module.ts
+//=======================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

@@ -1,5 +1,5 @@
 //==================================================
-// D:\aruna\apps\api\src\menu\dto\create-menu.dto.ts
+// apps\api\src\menu\dto\create-menu.dto.ts
 //==================================================
 
 import { IsOptional, IsString, IsBoolean, IsInt } from 'class-validator';

@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\api\src\settings\roles\services\roles.service.ts
+// apps\api\src\settings\roles\services\roles.service.ts
 //===============================================================
 
 import {

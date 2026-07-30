@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\company\accounting\equity-transaction\equity-transactions.module.ts
+// apps\api\src\company\accounting\equity-transactions\equity-transactions.module.ts
 //=============================================================================
 
 import { Module } from "@nestjs/common";

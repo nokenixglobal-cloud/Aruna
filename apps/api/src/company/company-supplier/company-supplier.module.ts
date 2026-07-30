@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\company\company-supplier\company-supplier.module.ts
+//=================================================================
+// apps\api\src\company\company-supplier\company-supplier.module.ts
+//=================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

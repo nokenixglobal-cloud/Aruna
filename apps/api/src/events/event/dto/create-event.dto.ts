@@ -1,6 +1,6 @@
-//===========================================================
-// D:\aruna\apps\api\src\events\event\dto\create-event.dto.ts
-//===========================================================
+//==================================================
+// apps\api\src\events\event\dto\create-event.dto.ts
+//==================================================
 
 export class CreateEventDto {
   name: string;

@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\company\company-legalitas\entities\company-legalitas.entity.ts
+//============================================================================
+// apps\api\src\company\company-legalitas\entities\company-legalitas.entity.ts
+//============================================================================
 
 import {
   Entity,

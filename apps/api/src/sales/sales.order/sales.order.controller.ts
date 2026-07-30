@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\sales\sales.order\sales.order.controller.ts
+// apps\api\src\sales\sales.order\sales.order.controller.ts
 //==================================================================
 import {
   Body,

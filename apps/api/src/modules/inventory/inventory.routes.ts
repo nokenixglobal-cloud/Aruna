@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\api\src\modules\inventory\inventory.routes.ts
+// apps\api\src\modules\inventory\inventory.routes.ts
 //============================================================
 
 export const INVENTORY_ROUTES = {

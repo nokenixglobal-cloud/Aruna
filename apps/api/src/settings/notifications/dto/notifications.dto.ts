@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\settings\notifications\dto\notifications.dto.ts
+// apps\api\src\settings\notifications\dto\notifications.dto.ts
 //======================================================================
 
 export class UpdateNotificationSettingsDto {

@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\jasa-produksi\inventory\stock-adjustment\page.tsx
+// apps\web\app\dashboard\[unitId]\jasa-produksi\inventory\stock-adjustment\page.tsx
 //==========================================================================
 
 import StockAdjustmentList from 

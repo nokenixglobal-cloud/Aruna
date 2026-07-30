@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\inventory\services\stock-base.service.ts
+// apps\api\src\modules\inventory\services\stock-base.service.ts
 //======================================================================
 
 import { InjectRepository } from '@nestjs/typeorm';

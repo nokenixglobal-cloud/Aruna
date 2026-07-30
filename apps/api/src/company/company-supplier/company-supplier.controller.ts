@@ -1,6 +1,7 @@
-// D:\aruna\apps\api\src\company\company-supplier\company-supplier.controller.ts
+//=====================================================================
+// apps\api\src\company\company-supplier\company-supplier.controller.ts
+//=====================================================================
 
-// company-supplier.controller.ts
 import {
   Controller,
   Get,

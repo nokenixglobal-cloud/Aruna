@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\audit-log\security\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\audit-log\security\page.tsx
 //==========================================================================
 
 "use client";
@@ -105,9 +105,8 @@ function SecurityRow({
       <td className="px-4 py-3">
         <StatusPill
           color={status === "danger" ? "red" : "emerald"}
-        >
-          {status === "danger" ? "Mencurigakan" : "Normal"}
-        </StatusPill>
+          label={status === "danger" ? "Mencurigakan" : "Normal"}
+        />
       </td>
     </tr>
   );

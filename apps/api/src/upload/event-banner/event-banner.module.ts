@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\upload\event-banner\event-banner.module.ts
+// apps\api\src\upload\event-banner\event-banner.module.ts
 //=================================================================
 
 import { Module } from "@nestjs/common";

@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Tambah Simpanan Wajib
-// D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\wajib\tambah\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\wajib\tambah\page.tsx
 //=======================================================================
 
 "use client";

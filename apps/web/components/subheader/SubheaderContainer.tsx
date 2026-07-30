@@ -1,6 +1,6 @@
-//==============================================================
-// D:\aruna\apps\web\components\subheader\SubheaderContainer.tsx
-//==============================================================
+//=====================================================
+// apps\web\components\subheader\SubheaderContainer.tsx
+//=====================================================
 
 export default function SubheaderContainer({
   children,

@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\sales\customer-types\customer-types.module.ts
+// apps\api\src\sales\customer-types\customer-types.module.ts
 //===========================================================================
 
 import { Module } from "@nestjs/common";

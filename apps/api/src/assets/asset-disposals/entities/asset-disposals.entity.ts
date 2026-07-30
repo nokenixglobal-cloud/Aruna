@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\assets\asset-disposals\entities\asset-disposals.entity.ts
+// apps\api\src\assets\asset-disposals\entities\asset-disposals.entity.ts
 //===========================================================================
 
 import {

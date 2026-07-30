@@ -1,5 +1,5 @@
 //===========================================================================================
-// D:\aruna\apps\api\src\marketplace\product-unit-configuration\dto\save-configuration.dto.ts
+// apps\api\src\marketplace\product-unit-configuration\dto\save-configuration.dto.ts
 //===========================================================================================
 
 import {

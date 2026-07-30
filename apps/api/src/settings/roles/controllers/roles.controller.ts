@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\settings\roles\controllers\roles.controller.ts
+// apps\api\src\settings\roles\controllers\roles.controller.ts
 //=====================================================================
 
 import {

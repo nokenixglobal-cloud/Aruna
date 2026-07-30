@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\modules\inventory\controllers\stock-in.controller.ts
+// apps\api\src\modules\inventory\controllers\stock-in.controller.ts
 //===========================================================================
 
 import { Controller, Post, Body, Patch, Param, Delete } from '@nestjs/common';

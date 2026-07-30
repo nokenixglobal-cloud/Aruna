@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\modules\inventory\dto\stock-history.dto.ts
+// apps\api\src\modules\inventory\dto\stock-history.dto.ts
 //=================================================================
 
 export class StockHistoryQueryDto {

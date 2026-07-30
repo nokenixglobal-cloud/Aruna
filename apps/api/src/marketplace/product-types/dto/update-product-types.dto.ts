@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\api\src\marketplace\product-types\dto\update-product-types.dto.ts
+// apps\api\src\marketplace\product-types\dto\update-product-types.dto.ts
 //==============================================================================
 
 import {

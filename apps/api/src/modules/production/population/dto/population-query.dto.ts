@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\dto\population-query.dto.ts
+// apps\api\src\modules\production\population\dto\population-query.dto.ts
 //======================================================================
 
 import {

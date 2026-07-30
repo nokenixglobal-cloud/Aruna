@@ -1,6 +1,6 @@
-//=======================================================================================
-// D:\aruna\apps\api\src\company\accounting\expense-records\dto\create-expense.records.ts
-//=======================================================================================
+//==============================================================================
+// apps\api\src\company\accounting\expense-records\dto\create-expense.records.ts
+//==============================================================================
 
 import { IsUUID, IsOptional, IsNumber, IsString, IsDateString, IsBoolean } from "class-validator";
 

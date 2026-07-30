@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\notifications\notifications.module.ts
+// apps\api\src\notifications\notifications.module.ts
 //==============================================================
 
 import { Module } from "@nestjs/common";

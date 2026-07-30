@@ -1,4 +1,7 @@
-// src/system/system-security/menus/entity/menu.entity.ts
+//================================================================
+// apps\api\src\system\system-security\menus\entity\menu.entity.ts
+//================================================================
+
 
 import {
   Entity,

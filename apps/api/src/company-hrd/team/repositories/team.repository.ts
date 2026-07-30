@@ -1,6 +1,6 @@
-//=======================================================================
-// D:\aruna\apps\api\src\company-hrd\team\repositories\team.repository.ts
-//=======================================================================
+//==============================================================
+// apps\api\src\company-hrd\team\repositories\team.repository.ts
+//==============================================================
 
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';

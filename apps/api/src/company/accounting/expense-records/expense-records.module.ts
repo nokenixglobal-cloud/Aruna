@@ -1,5 +1,5 @@
 // =============================================================
-// src/company/accounting/expense-records/expense-records.module.ts
+// apps\api\src\company\accounting\expense-records\expense-records.module.ts
 // =============================================================
 
 import { Module } from "@nestjs/common";

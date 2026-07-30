@@ -1,5 +1,5 @@
 //=====================================================
-// D:\aruna\apps\api\src\koperasi\shu-perhitungan\dto\lock-shu.dto.ts
+// apps\api\src\koperasi\shu-perhitungan\dto\lock-shu.dto.ts
 //=====================================================
 import { IsUUID } from "class-validator";
 

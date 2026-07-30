@@ -1,6 +1,6 @@
-//==============================================================
-// D:\aruna\apps\api\src\app-users\bootstrap\bootstrap.module.ts
-//==============================================================
+//=====================================================
+// apps\api\src\app-users\bootstrap\bootstrap.module.ts
+//=====================================================
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

@@ -1,6 +1,6 @@
-//==================================================================
-// D:\aruna\apps\api\src\company\company-core\company.core.module.ts
-//==================================================================
+//=========================================================
+// apps\api\src\company\company-core\company.core.module.ts
+//=========================================================
 
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';

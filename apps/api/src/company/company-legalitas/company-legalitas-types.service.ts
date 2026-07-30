@@ -1,6 +1,6 @@
-//===================================================================================
-// D:\aruna\apps\api\src\company\company-legalitas\company-legalitas-types.service.ts
-//===================================================================================
+//==========================================================================
+// apps\api\src\company\company-legalitas\company-legalitas-types.service.ts
+//==========================================================================
 
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';

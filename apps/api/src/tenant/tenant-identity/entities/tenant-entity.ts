@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\tenant\tenant-identity\entities\tenant-entity.ts
+// apps\api\src\tenant\tenant-identity\entities\tenant-entity.ts
 //=========================================================================
 
 import {

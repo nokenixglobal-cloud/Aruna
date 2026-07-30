@@ -1,6 +1,6 @@
-// ============================================================================
-// D:\aruna\apps\api\src\company\approval-config\dto\update-approval-config.dto.ts
-// ============================================================================
+// ======================================================================
+// apps\api\src\company\approval-config\dto\update-approval-config.dto.ts
+// ======================================================================
 
 import { IsUUID, IsBoolean, IsInt, IsOptional, IsIn } from "class-validator";
 

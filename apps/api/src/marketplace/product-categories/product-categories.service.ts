@@ -1,5 +1,5 @@
 //===================================================================================
-// D:\aruna\apps\api\src\marketplace\product-categories\product-categories.service.ts
+// apps\api\src\marketplace\product-categories\product-categories.service.ts
 //===================================================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";

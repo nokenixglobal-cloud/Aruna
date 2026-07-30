@@ -1,7 +1,6 @@
-//===============================================================================
-// D:\aruna\apps\web\components\company\units\products-master\ProductVariants.tsx
-// SUPER ULTRA PREMIUM V2
-//===============================================================================
+//======================================================================
+// apps\web\components\company\units\products-master\ProductVariants.tsx
+//======================================================================
 
 "use client";
 

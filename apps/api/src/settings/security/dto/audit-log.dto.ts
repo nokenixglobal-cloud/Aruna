@@ -1,5 +1,5 @@
 //=============================================================
-// D:\aruna\apps\api\src\settings\security\dto\audit-log.dto.ts
+// apps\api\src\settings\security\dto\audit-log.dto.ts
 //=============================================================
 
 export class CreateAuditLogDto {

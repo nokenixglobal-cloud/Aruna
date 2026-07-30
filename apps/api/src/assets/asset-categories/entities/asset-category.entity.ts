@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset-categories\entities\asset-category.entity.ts
+// apps\api\src\assets\asset-categories\entities\asset-category.entity.ts
 //======================================================================
 
 import {

@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\services\pengaturan-shu.service.ts
+// apps\api\src\koperasi\pengaturan\entities\pengaturan-shu.entity.ts
 //============================================================================
 
 import {

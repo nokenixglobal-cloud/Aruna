@@ -1,5 +1,5 @@
 //==========================================================
-// D:\aruna\apps\api\src\settings\system\dto\branding.dto.ts
+// apps\api\src\settings\system\dto\branding.dto.ts
 //==========================================================
 
 export class UpdateBrandingDto {

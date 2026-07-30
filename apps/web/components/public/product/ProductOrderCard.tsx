@@ -1,3 +1,7 @@
+//========================================================
+// apps\web\components\public\product\ProductOrderCard.tsx
+//========================================================
+
 "use client";
 
 import { useMemo, useState } from "react";

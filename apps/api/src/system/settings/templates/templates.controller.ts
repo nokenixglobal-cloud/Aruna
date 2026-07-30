@@ -1,6 +1,5 @@
 //==================================================
-// templates.controller.ts
-// TITAN 2026 – PRODUCTION READY
+// apps\api\src\system\settings\templates\templates.controller.ts
 //==================================================
 
 import {

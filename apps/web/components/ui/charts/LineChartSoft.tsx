@@ -1,3 +1,7 @@
+//================================================
+// apps\web\components\ui\charts\LineChartSoft.tsx
+//================================================
+
 "use client";
 
 import {

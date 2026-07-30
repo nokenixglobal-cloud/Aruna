@@ -1,7 +1,6 @@
-//====================================================================
-// SUPER TITAN PREMIUM 2026 — Create Monthly Project Report (BULANAN)
-// D:\aruna\apps\web\app\employee\report\create-bulanan\page.tsx
-//====================================================================
+//=====================================================
+// apps\web\app\employee\report\create-bulanan\page.tsx
+//=====================================================
 
 "use client";
 

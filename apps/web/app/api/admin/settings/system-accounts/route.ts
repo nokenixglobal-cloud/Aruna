@@ -1,6 +1,6 @@
-//==================================================================
-// D:\aruna\apps\web\app\api\admin\settings\system-accounts\route.ts
-//==================================================================
+//=========================================================
+// apps\web\app\api\admin\settings\system-accounts\route.ts
+//=========================================================
 
 
 import { NextResponse } from "next/server";

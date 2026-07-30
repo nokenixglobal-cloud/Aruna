@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset_conditions\asset-conditions.service.ts
+// apps\api\src\assets\asset-conditions\asset-conditions.service.ts
 //======================================================================
 
 import { Injectable } from "@nestjs/common";

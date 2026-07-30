@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\modules\inventory\guards\inventory.guard.ts
+// apps\api\src\modules\inventory\guards\inventory.guard.ts
 //==================================================================
 
 import { CanActivate, ExecutionContext, Injectable, ForbiddenException } from '@nestjs/common';

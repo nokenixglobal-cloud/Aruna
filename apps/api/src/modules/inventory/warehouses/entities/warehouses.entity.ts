@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\api\src\modules\inventory\warehouses\entities\warehouses.entity.ts
+// apps\api\src\modules\inventory\warehouses\entities\warehouses.entity.ts
 //=================================================================================
 
 import {

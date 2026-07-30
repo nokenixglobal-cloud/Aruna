@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\dto\create-daily-log.dto.ts
+// apps\api\src\modules\production\population\dto\create-daily-log.dto.ts
 //======================================================================
 
 import {

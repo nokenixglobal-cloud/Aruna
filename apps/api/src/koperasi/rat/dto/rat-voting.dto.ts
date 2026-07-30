@@ -1,5 +1,5 @@
 //=========================================================
-// D:\aruna\apps\api\src\koperasi\rat\dto\rat-voting.dto.ts
+// apps\api\src\koperasi\rat\dto\rat-voting.dto.ts
 //=========================================================
 
 import { IsIn, IsUUID } from "class-validator";

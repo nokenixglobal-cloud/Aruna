@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\company\accounting\cash-accounts\cash-accounts.service.ts
+// apps\api\src\company\accounting\cash-accounts\cash-accounts.service.ts
 //======================================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";

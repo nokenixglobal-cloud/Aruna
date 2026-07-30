@@ -1,6 +1,6 @@
-//===================================================
-// D:\aruna\apps\api\src\app-users\app-user.module.ts
-//===================================================
+//==========================================
+// apps\api\src\app-users\app-user.module.ts
+//==========================================
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

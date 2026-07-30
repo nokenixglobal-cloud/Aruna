@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\company\company-supplier\company-supplier.service.ts
+//=================================================================
+// apps\api\src\company\company-supplier\company-supplier.service.ts
+//=================================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

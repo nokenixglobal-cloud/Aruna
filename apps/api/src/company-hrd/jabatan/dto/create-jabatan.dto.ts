@@ -1,6 +1,7 @@
-//====================================================================
-// D:\aruna\apps\api\src\company-hrd\jabatan\dto\create-jabatan.dto.ts
-//====================================================================
+//===========================================================
+// apps\api\src\company-hrd\jabatan\dto\create-jabatan.dto.ts
+//===========================================================
+
 import { IsOptional, IsString, MaxLength, IsInt, Min, Max } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 

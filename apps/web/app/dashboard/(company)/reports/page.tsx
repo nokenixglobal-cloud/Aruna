@@ -1,5 +1,5 @@
 //=================================================
-// D:\aruna\apps\web\app\dashboard\laporan\page.tsx
+// apps\web\app\dashboard\(company)\reports\page.tsx
 //=================================================
 
 "use client";
@@ -79,7 +79,7 @@ export default function DashboardLaporanGlobal() {
             href="/dashboard/laporan/ringkasan"
             icon={BarChart3}
             label="Ringkasan"
-            primary
+            variant="primary"
           />
           <QuickAction
             href="/dashboard/laporan/keuangan"

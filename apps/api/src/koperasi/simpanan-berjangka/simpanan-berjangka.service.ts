@@ -1,6 +1,6 @@
-//========================================================================================
-// D:\aruna\apps\api\src\koperasi\simpanan-berjangka\simpanan-berjangka.service.ts
-//========================================================================================
+//=======================================================================
+// apps\api\src\koperasi\simpanan-berjangka\simpanan-berjangka.service.ts
+//=======================================================================
 
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

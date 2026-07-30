@@ -1,6 +1,6 @@
-//======================================================================
-// D:\aruna\apps\api\src\assets\company-assets\company-assets.module.ts
-//======================================================================
+//============================================================
+// apps\api\src\assets\company-assets\company-assets.module.ts
+//============================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

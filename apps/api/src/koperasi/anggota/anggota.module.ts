@@ -1,6 +1,6 @@
-//==========================================================
-// D:\aruna\apps\api\src\koperasi\anggota\anggota.module.ts
-//==========================================================
+//================================================
+// apps\api\src\koperasi\anggota\anggota.module.ts
+//================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

@@ -1,6 +1,6 @@
-//===========================================================================
-// D:\aruna\apps\api\src\company-hrd\mutasi\repositories\mutasi.repository.ts
-//===========================================================================
+//==================================================================
+// apps\api\src\company-hrd\mutasi\repositories\mutasi.repository.ts
+//==================================================================
 
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';

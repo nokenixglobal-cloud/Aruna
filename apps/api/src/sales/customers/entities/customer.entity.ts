@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\api\src\sales\customers\entities\customer.entity.ts
+// apps\api\src\sales\customers\entities\customer.entity.ts
 //===================================================================
 
 import {

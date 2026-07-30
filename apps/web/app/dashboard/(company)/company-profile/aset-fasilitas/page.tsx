@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\aset-fasilitas\page.tsx
+// apps\web\app\dashboard\(company)\company-profile\aset-fasilitas\page.tsx
 //===================================================================
 
 "use client";

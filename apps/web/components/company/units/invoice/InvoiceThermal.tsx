@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\company\units\invoice\InvoiceThermal.tsx
+// Dapps\web\components\company\units\invoice\InvoiceThermal.tsx
 //========================================================
 
 import InvoiceBrandHeader from "./InvoiceBrandHeader";

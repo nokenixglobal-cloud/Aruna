@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\sales\customer-types\dto\create-customer-type.dto.ts
+// apps\api\src\sales\customer-types\dto\create-customer-type.dto.ts
 //===========================================================================
 
 import { IsString, IsOptional, IsNumber, IsBoolean } from "class-validator";

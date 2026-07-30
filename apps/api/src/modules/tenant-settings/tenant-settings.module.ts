@@ -1,6 +1,6 @@
-//========================================================================
-// D:\aruna\apps\api\src\modules\tenant-settings\tenant-settings.module.ts
-//========================================================================
+//===============================================================
+// apps\api\src\modules\tenant-settings\tenant-settings.module.ts
+//===============================================================
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

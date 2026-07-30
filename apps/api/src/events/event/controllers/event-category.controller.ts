@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\events\event\controllers\event-category.controller.ts
+// apps\api\src\events\event\controllers\event-category.controller.ts
 //=====================================================================
 
 import { Controller, Post, Get, Body } from "@nestjs/common";

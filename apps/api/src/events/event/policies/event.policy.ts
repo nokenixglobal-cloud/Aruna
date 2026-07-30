@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\api\src\events\event\policies\event.policy.ts
-//============================================================
+//===================================================
+// apps\api\src\events\event\policies\event.policy.ts
+//===================================================
 
 import { EventStatus } from "../enums/event-status.enum";
 import { ApprovalStatus } from "../enums/approval-status.enum";

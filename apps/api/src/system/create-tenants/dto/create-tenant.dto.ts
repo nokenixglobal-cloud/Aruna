@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\api\src\modules\tenants\dto\create-tenant.dto.ts
+// apps\api\src\system\create-tenants\dto\create-tenant.dto.ts
 //===============================================================
 
 import {

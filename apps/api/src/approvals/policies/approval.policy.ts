@@ -1,5 +1,5 @@
 //=================================================
-// src/approvals/policies/approval.policy.ts
+// apps\api\src\approvals\policies\approval.policy.ts
 //=================================================
 
 export const APPROVAL_POLICY = {

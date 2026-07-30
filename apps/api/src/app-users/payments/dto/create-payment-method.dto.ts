@@ -1,6 +1,6 @@
-//==========================================================================
-// D:\aruna\apps\api\src\app-users\payments\dto\create-payment-method.dto.ts
-//==========================================================================
+//=================================================================
+// apps\api\src\app-users\payments\dto\create-payment-method.dto.ts
+//=================================================================
 
 import { IsString, IsOptional } from "class-validator";
 

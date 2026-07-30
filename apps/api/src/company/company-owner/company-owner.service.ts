@@ -1,6 +1,6 @@
-//=====================================================================
-// D:\aruna\apps\api\src\company\company-owner\company-owner.service.ts
-//=====================================================================
+//============================================================
+// apps\api\src\company\company-owner\company-owner.service.ts
+//============================================================
 
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\api\src\company\accounting\equity-transaction\equity-transactions.controller.ts
+// apps\api\src\company\accounting\equity-transactions\equity-transactions.controller.ts
 //=================================================================================
 
 import {

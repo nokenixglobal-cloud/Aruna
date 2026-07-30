@@ -1,6 +1,6 @@
-//============================================================================
-// D:\aruna\apps\api\src\company\company-legalitas\company-legalitas.module.ts
-//============================================================================
+//===================================================================
+// apps\api\src\company\company-legalitas\company-legalitas.module.ts
+//===================================================================
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

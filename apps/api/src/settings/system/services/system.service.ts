@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\settings\system\services\system.service.ts
+// apps\api\src\settings\system\services\system.service.ts
 //=================================================================
 
 import { Injectable } from '@nestjs/common';

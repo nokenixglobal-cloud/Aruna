@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\settings\system\dto\format-settings.dto.ts
+// apps\api\src\settings\system\dto\format-settings.dto.ts
 //=================================================================
 
 import {

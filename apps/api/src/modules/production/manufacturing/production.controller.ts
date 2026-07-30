@@ -1,6 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\modules\production\production.controller.ts
-// FULL VERSION - ARUNA TITAN PRODUCTION CONTROLLER
+// apps\api\src\modules\production\manufacturing\production.controller.ts
 //==================================================================
 
 import {

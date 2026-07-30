@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\api\src\modules\seller\seller-products.controller.ts
+// apps\api\src\modules\seller\seller-products.controller.ts
 //===================================================================
 
 import {

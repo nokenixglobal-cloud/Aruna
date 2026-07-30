@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\entities\population-cost.entity.ts
+// apps\api\src\modules\production\population\entities\population-cost.entity.ts
 //======================================================================
 
 import {

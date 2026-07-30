@@ -1,6 +1,6 @@
-//===================================================
-// D:\aruna\apps\api\src\common\multer\file-filter.ts
-//===================================================
+//==========================================
+// apps\api\src\common\multer\file-filter.ts
+//==========================================
 
 
 import { BadRequestException } from "@nestjs/common";

@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\modules\inventory\services\stock-in.service.ts
+// apps\api\src\modules\inventory\services\stock-in.service.ts
 //=====================================================================
 
 import { Injectable } from '@nestjs/common';

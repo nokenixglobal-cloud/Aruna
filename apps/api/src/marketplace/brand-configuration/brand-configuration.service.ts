@@ -1,6 +1,6 @@
-//=============================================================================================
-// BrandConfigurationService (FINAL PERFECT - CLEAN + HARD DELETE + SYNC MASTER)
-//=============================================================================================
+//============================================================================
+// apps\api\src\marketplace\brand-configuration\brand-configuration.service.ts
+//============================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { DataSource } from "typeorm";

@@ -1,5 +1,5 @@
 //====================================================================
-// D:\aruna\apps\api\src\modules\inventory\entities\order-item.entity.ts
+// apps\api\src\modules\inventory\entities\order-item.entity.ts
 //====================================================================
 
 import {

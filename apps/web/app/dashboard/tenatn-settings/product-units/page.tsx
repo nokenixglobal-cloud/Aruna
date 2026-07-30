@@ -1,5 +1,5 @@
 //=================================================================
-/// D:\aruna\apps\web\app\dashboard\settings\product-units\page.tsx
+/// apps\web\app\dashboard\tenatn-settings\product-units\page.tsx
 //=================================================================
 
 "use client";

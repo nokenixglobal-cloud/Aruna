@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\web\app\dashboard\hr-payroll\jabatan-struktur\page.tsx
+// apps\web\app\dashboard\(company)\hr-payroll\jabatan-struktur\page.tsx
 //=====================================================================
 
 "use client";

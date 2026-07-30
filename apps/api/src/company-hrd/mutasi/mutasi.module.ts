@@ -1,6 +1,6 @@
-//==========================================================
-// D:\aruna\apps\api\src\company-hrd\mutasi\mutasi.module.ts
-//==========================================================
+//=================================================
+// apps\api\src\company-hrd\mutasi\mutasi.module.ts
+//=================================================
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

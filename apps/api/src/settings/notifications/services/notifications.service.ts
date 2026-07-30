@@ -1,5 +1,5 @@
 //===============================================================================
-// D:\aruna\apps\api\src\settings\notifications\services\notifications.service.ts
+// apps\api\src\settings\notifications\services\notifications.service.ts
 //===============================================================================
 
 import { Injectable } from '@nestjs/common';

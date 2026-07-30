@@ -1,6 +1,6 @@
-//=========================================================================================
-// product-configuration.service.ts (FINAL CLEAN VERSION)
-//=========================================================================================
+//================================================================================
+// apps\api\src\marketplace\product-configuration\product-configuration.service.ts
+//================================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

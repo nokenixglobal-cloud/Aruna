@@ -1,6 +1,6 @@
-//==================================================================================
-// D:\aruna\apps\api\src\company\documents\format-documents\dto\assign-format.dto.ts
-//==================================================================================
+//=========================================================================
+// apps\api\src\company\documents\format-documents\dto\assign-format.dto.ts
+//=========================================================================
 
 import { IsUUID, IsString } from "class-validator";
 

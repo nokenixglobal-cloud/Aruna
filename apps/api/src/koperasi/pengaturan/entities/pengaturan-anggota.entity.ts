@@ -1,5 +1,5 @@
 //================================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\entities\pengaturan-anggota.entity.ts
+// apps\api\src\koperasi\pengaturan\entities\pengaturan-anggota.entity.ts
 //================================================================================
 
 import {

@@ -1,6 +1,6 @@
-//==============================================================
-// D:\aruna\apps\api\src\marketplace\brands\brands.module.ts
-//==============================================================
+//=================================================
+// apps\api\src\marketplace\brands\brands.module.ts
+//=================================================
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';

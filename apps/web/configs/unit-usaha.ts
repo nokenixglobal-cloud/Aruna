@@ -1,6 +1,6 @@
-//====================================
-// D:\aruna\apps\web\configs\company.ts
-//=====================================
+//===============================
+// apps\web\configs\unit-usaha.ts
+//===============================
 
 export const APP_UNITUSAHA = {
   name: "PT. Aruna Nokenix Global",

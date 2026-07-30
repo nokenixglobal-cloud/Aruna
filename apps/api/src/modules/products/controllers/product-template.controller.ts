@@ -1,3 +1,7 @@
+//=========================================================================
+// apps\api\src\modules\products\controllers\product-template.controller.ts 
+//=========================================================================
+
 import {
   Controller,
   Get,

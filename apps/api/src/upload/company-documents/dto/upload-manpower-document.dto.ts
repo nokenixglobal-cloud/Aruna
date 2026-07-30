@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\upload\company-documents\dto\upload-manpower-document.dto.ts
+// apps\api\src\upload\company-documents\dto\upload-manpower-document.dto.ts
 //===========================================================================
 
 import { IsUUID } from 'class-validator';

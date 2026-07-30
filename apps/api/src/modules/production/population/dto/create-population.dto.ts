@@ -1,6 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\dto\create-population.dto.ts
-// SEMPURNAKAN
+// apps\api\src\modules\production\population\dto\create-population.dto.ts
 //======================================================================
 
 import {

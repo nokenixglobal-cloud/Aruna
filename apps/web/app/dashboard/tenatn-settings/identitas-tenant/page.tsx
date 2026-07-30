@@ -1,5 +1,5 @@
 //===================================================================
-// D:\aruna\apps\web\app\dashboard\settings\identitas-tenant\page.tsx
+// apps\web\app\dashboard\tenatn-settings\identitas-tenant\page.tsx
 //===================================================================
 
 "use client";

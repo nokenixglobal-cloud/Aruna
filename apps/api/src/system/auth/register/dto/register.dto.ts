@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\system\auth\register\register.dto.ts
+// apps\api\src\system\auth\register\dto\register.dto.ts
 //===========================================================
 
 import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';

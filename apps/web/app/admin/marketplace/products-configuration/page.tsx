@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\web\app\admin\marketplace\categories\page.tsx
+// apps\web\app\admin\marketplace\products-configuration\page.tsx
 //==============================================================
 
 "use client";

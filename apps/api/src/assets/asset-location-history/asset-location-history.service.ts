@@ -1,6 +1,6 @@
-//=====================================================================================
-// D:\aruna\apps\api\src\assets\asset-location-history\asset-location-history.service.ts
-//=====================================================================================
+//=============================================================================
+// apps\api\src\assets\asset-location-history\asset-location-history.service.ts
+//=============================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

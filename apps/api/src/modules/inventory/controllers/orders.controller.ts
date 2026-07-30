@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\modules\inventory\controllers\orders.controller.ts
+// apps\api\src\modules\inventory\controllers\orders.controller.ts
 //=========================================================================
 
 import {

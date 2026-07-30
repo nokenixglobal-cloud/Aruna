@@ -1,5 +1,5 @@
 //==================================================
-// dto/update-template.dto.ts
+// apps\api\src\system\settings\templates\dto\update-template.dto.ts
 //==================================================
 
 import { PartialType } from "@nestjs/mapped-types";

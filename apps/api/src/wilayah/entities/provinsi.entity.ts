@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\wilayah\entities\provinsi.entity.ts
+// apps\api\src\wilayah\entities\provinsi.entity.ts
 //===========================================================
 
 import { Entity, Column, PrimaryColumn } from "typeorm";

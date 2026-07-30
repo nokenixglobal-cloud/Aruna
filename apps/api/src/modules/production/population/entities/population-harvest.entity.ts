@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\entities\population-harvest.entity.ts
+// apps\api\src\modules\production\population\entities\population-harvest.entity.ts
 //======================================================================
 
 import {

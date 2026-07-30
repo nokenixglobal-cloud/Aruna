@@ -1,5 +1,5 @@
 // ================================================================
-// D:\aruna\apps\api\src\system\settings\pricing\pricing.service.ts
+// apps\api\src\system\settings\pricing\pricing.service.ts
 // ================================================================
 
 import { Injectable, NotFoundException } from '@nestjs/common';

@@ -25,8 +25,15 @@ const unwrap = (r: any) => r?.data ?? r;
 type ManPower = {
   id: string;
   nama: string;
+
   jabatan_name?: string;
   penempatan_name?: string;
+
+  tanggal_lahir?: string;
+  pendidikan?: string;
+  keahlian?: string;
+  no_hp?: string;
+  email?: string;
 };
 
 type Jabatan = {

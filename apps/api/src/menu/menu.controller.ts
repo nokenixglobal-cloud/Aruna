@@ -1,6 +1,5 @@
 //==============================================
-// D:\aruna\apps\api\src\menu\menu.controller.ts
-// ENTERPRISE FINAL VERSION (UUID SAFE)
+// apps\api\src\menu\menu.controller.ts
 //==============================================
 
 import {

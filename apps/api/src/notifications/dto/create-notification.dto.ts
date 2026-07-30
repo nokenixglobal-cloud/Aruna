@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\notifications\dto\create-notification.dto.ts
+// apps\api\src\notifications\dto\create-notification.dto.ts
 //==============================================================
 
 export class CreateNotificationDto {

@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\modules\inventory\product-outflow-methods\dto\create-outflow-method.dto.ts
+// apps\api\src\modules\inventory\product-outflow-methods\dto\create-outflow-method.dto.ts
 //=============================================================================
 
 import {

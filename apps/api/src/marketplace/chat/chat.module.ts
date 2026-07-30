@@ -1,5 +1,5 @@
 //======================================================
-// D:\aruna\apps\api\src\marketplace\chat\chat.module.ts
+// apps\api\src\marketplace\chat\chat.module.ts
 //======================================================
 
 import { Module } from "@nestjs/common";

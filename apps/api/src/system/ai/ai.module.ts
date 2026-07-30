@@ -1,5 +1,5 @@
 //==================================================== 
-// D:\aruna\apps\api\src\modules\admin\ai\ai.module.ts
+// apps\api\src\system\ai\ai.module.ts
 //====================================================
 
 import { Module } from "@nestjs/common";

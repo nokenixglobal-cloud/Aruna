@@ -1,5 +1,5 @@
 //====================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\kas-bank\transfer\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\kas-bank\transfer\page.tsx
 //====================================================================
 
 "use client";
@@ -122,9 +122,11 @@ export default function TransferAkunPage() {
       {/* FORM */}
       <GlassCard>
         <div className="grid md:grid-cols-2 gap-4">
-
-          <DatePicker label="Tanggal Transfer" value={tanggal} onChange={setTanggal} />
-
+          <DatePicker
+            label="Tanggal Transfer"
+            value={tanggal}
+            onChange={(v) => setTanggal(v ?? "")}
+          />
           <TextInput
             label="Nominal Transfer"
             prefix="Rp"
@@ -145,14 +147,14 @@ export default function TransferAkunPage() {
           <SelectDropdown
             label="Dari Akun"
             value={fromAccount}
-            onChange={setFromAccount}
+            onChange={(v) => setFromAccount(v as string)}
             options={accountOptions}
           />
 
           <SelectDropdown
             label="Ke Akun"
             value={toAccount}
-            onChange={setToAccount}
+            onChange={(v) => setToAccount(v as string)}
             options={accountOptions}
           />
 

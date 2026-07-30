@@ -1,6 +1,6 @@
-//===============================================================================
-// D:\aruna\apps\api\src\modules\pengaturan\database\services\database.service.ts
-//===============================================================================
+//===================================================
+// apps\api\src\database\services\database.service.ts
+//===================================================
 
 import { Injectable } from '@nestjs/common';
 import { Pool } from 'pg';

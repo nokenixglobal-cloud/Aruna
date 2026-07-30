@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\kepemilikan\tambah\page.tsx
+// apps\web\app\dashboard\(company)\company-profile\kepemilikan\tambah\page.tsx
 //============================================================================
 
 "use client";

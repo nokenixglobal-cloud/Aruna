@@ -1,6 +1,6 @@
-//===============================================================
-// D:\aruna\apps\api\src\events\event\guards\event-owner.guard.ts
-//===============================================================
+//==========================================================
+// apps\api\src\events\event\guards\event-organizer.guard.ts
+//==========================================================
 
 import { CanActivate, ExecutionContext, Injectable, ForbiddenException } from "@nestjs/common";
 

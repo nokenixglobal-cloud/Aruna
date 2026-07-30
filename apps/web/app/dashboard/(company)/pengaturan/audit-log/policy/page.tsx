@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\audit-log\policy\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\audit-log\policy\page.tsx
 //==========================================================================
 
 "use client";
@@ -88,9 +88,10 @@ export default function AuditPolicyPage() {
           onChange={() => {}}
         />
 
-        <StatusPill color="amber">
-          Jabatan strategis wajib diaudit
-        </StatusPill>
+        <StatusPill
+          color="amber"
+          label="Jabatan strategis wajib diaudit"
+        />
 
       </Section>
 

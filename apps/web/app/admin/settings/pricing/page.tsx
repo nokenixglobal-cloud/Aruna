@@ -1,7 +1,6 @@
-//======================================================
-// D:\aruna\apps\web\app\admin\settings\pricing\page.tsx
-// FINAL FIXED VERSION — STABLE & CLEAN
-//======================================================
+//=============================================
+// apps\web\app\admin\settings\pricing\page.tsx
+//=============================================
 
 "use client";
 

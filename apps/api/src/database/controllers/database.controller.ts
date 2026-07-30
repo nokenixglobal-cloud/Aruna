@@ -1,6 +1,6 @@
-//=====================================================================================
-// D:\aruna\apps\api\src\modules\pengaturan\database\controllers\database.controller.ts
-//=====================================================================================
+//=========================================================
+// apps\api\src\database\controllers\database.controller.ts
+//=========================================================
 
 import { Controller, Get, Post, Body } from '@nestjs/common';
 import { DatabaseService } from '../services/database.service';

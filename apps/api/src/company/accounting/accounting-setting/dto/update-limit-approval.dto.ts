@@ -1,6 +1,6 @@
-//=============================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\update-limit-approval.dto.ts
-//=============================================================================================
+//====================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\update-limit-approval.dto.ts
+//====================================================================================
 
 import { IsOptional, IsNumber, IsString, IsBoolean } from "class-validator";
 

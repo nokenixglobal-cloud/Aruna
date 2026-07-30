@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\web\app\dashboard\approval-center\components\ApprovalHeader.tsx
+// apps\web\app\dashboard\approval-center\[id]\components\ApprovalHeader.tsx
 //==============================================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //=====================================================
-// D:\aruna\apps\web\app\dashboard\pendidikan\page.tsx
+// apps\web\app\dashboard\[unitId]\pendidikan\page.tsx
 //=====================================================
 
 export default function PendidikanPage() {

@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pengaturan\saldo-awal\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\pengaturan\saldo-awal\page.tsx
 //======================================================================
 
 "use client";

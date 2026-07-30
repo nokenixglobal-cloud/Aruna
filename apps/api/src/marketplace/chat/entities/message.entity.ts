@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\marketplace\chat\entities\message.entity.ts
+// apps\api\src\marketplace\chat\entities\message.entity.ts
 //==================================================================
 
 import {

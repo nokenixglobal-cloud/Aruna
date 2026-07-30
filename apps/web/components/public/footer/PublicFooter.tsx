@@ -1,6 +1,6 @@
-//===========================================
-// components/public/footer/PublicFooter.tsx
-//===========================================
+//===================================================
+// apps\web\components\public\footer\PublicFooter.tsx
+//===================================================
 
 export default function PublicFooter() {
   return (

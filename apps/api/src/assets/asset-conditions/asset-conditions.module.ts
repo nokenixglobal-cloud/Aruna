@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset_conditions\asset-conditions.module.ts
+// apps\api\src\assets\asset-conditions\asset-conditions.module.ts
 //======================================================================
 
 import { Module } from "@nestjs/common";

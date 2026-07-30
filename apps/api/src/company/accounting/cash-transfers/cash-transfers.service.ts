@@ -1,6 +1,6 @@
-//=================================================================================
-//D:\aruna\apps\api\src\company\accounting\cash-transfers\cash-transfers.service.ts
-//=================================================================================
+//=========================================================================
+// apps\api\src\company\accounting\cash-transfers\cash-transfers.service.ts
+//=========================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { DataSource } from "typeorm";

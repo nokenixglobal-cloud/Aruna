@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset_conditions\dto\create-asset-condition.dto.ts
+// apps\api\src\assets\asset-conditions\dto\create-asset-condition.dto.ts
 //======================================================================
 
 import {

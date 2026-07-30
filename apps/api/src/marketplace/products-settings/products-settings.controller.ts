@@ -1,5 +1,5 @@
 //====================================================================================
-// D:\aruna\apps\api\src\marketplace\products-settings\products-settings.controller.ts
+// apps\api\src\marketplace\products-settings\products-settings.controller.ts
 //====================================================================================
 
 import { Controller, Get, Post, Body } from "@nestjs/common";

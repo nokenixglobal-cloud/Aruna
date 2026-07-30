@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\settings\system\entities\format-settings.entity.ts
+// apps\api\src\settings\system\entities\format-settings.entity.ts
 //=========================================================================
 
 import {

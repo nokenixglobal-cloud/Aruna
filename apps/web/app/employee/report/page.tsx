@@ -1,7 +1,6 @@
-//====================================================================
-// SUPER TITAN PREMIUM 2026 — Employee Report Dashboard (UPGRADE)
-// D:\aruna\apps\web\app\employee\report\page.tsx
-//====================================================================
+//======================================
+// apps\web\app\employee\report\page.tsx
+//======================================
 
 "use client";
 

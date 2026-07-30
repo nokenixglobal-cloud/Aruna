@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\modal-investasi\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\modal-investasi\page.tsx
 //==================================================================
 
 "use client";

@@ -1,5 +1,5 @@
 //==================================================================================
-// ProductVariantsController (FINAL FIXED VERSION)
+// apps\api\src\modules\products\controllers\product-variants.controller.ts
 //==================================================================================
 
 import {

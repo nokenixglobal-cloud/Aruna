@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\settings\roles\repositories\roles.repository.ts
+// apps\api\src\settings\roles\repositories\roles.repository.ts
 //======================================================================
 
 import { Injectable } from "@nestjs/common";

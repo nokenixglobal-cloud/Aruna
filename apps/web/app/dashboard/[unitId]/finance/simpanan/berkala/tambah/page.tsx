@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Tambah Simpanan Berkala
-// D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\berkala\tambah\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\berkala\tambah\page.tsx
 //=======================================================================
 
 "use client";

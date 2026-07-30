@@ -1,6 +1,6 @@
-//===================================================
-// ARUNA : apps/api/src/config/typeorm.config.ts
-//===================================================
+//======================================
+// apps\api\src\config\typeorm.config.ts
+//======================================
 
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import 'dotenv/config';

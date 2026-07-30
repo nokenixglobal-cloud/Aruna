@@ -1,3 +1,7 @@
+//===================================================
+// apps\web\app\admin\settings\notifications\page.tsx
+//===================================================
+
 "use client";
 
 import { useEffect, useState } from "react";

@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Simpanan Wajib (LIST • SUPER TITAN • TABLE COMPONENT)
-// Path: D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\wajib\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\wajib\page.tsx
 //=======================================================================
 
 "use client";

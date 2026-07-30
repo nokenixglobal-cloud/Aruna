@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\pengaturan\componen\AkunKasTable.tsx
+// apps\web\app\dashboard\(company)\keuangan\pengaturan\components\AkunKasTable.tsx
 //==============================================================================
 
 "use client";

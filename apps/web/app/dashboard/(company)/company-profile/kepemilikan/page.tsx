@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\pemilik\page.tsx
+// apps\web\app\dashboard\(company)\company-profile\kepemilikan\page.tsx
 //=================================================================
 
 "use client";

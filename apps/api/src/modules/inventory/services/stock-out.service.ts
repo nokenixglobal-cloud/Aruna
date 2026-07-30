@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\inventory\services\stock-out.service.ts
+// apps\api\src\modules\inventory\services\stock-out.service.ts
 //======================================================================
 
 import { Injectable } from '@nestjs/common';

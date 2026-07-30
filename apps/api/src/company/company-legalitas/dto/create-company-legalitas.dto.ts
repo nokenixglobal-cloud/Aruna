@@ -1,6 +1,6 @@
-// D:\aruna\apps\api\src\company\company-legalitas\dto\create-company-legalitas.dto.ts
-
-// D:\aruna\apps\api\src\company\company-legalitas\dto\create-company-legalitas.dto.ts
+//============================================================================
+// apps\api\src\company\company-legalitas\dto\create-company-legalitas.dto.ts
+//============================================================================
 
 import {
   IsString,

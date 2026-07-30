@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\web\components\ui\common\MapPickerLeaflet.tsx
-//============================================================
+//===================================================
+// apps\web\components\ui\common\MapPickerLeaflet.tsx
+//===================================================
 
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import { useEffect, useState } from "react";

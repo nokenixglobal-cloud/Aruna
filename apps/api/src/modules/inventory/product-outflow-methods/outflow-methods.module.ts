@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\modules\inventory\product-outflow-methods\outflow-methods.module.ts
+// apps\api\src\modules\inventory\product-outflow-methods\outflow-methods.module.ts
 //=============================================================================
 
 import { Module } from "@nestjs/common";

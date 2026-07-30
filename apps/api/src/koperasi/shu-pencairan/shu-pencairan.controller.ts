@@ -1,3 +1,7 @@
+//================================================================
+// apps\api\src\koperasi\shu-pencairan\shu-pencairan.controller.ts
+//================================================================
+
 import { Controller, Get, Param, Patch, Body } from "@nestjs/common";
 import { ShuPencairanService } from "./shu-pencairan.service";
 

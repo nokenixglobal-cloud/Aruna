@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\audit-log\user-activity\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\audit-log\user-activity\page.tsx
 //==========================================================================
 
 "use client";
@@ -125,13 +125,14 @@ function LogRow({
               ? "amber"
               : "emerald"
           }
-        >
-          {status === "danger"
-            ? "Aksi Sensitif"
-            : status === "warning"
-            ? "Perlu Perhatian"
-            : "Normal"}
-        </StatusPill>
+          label={
+            status === "danger"
+              ? "Aksi Sensitif"
+              : status === "warning"
+              ? "Perlu Perhatian"
+              : "Normal"
+          }
+        />
       </td>
     </tr>
   );

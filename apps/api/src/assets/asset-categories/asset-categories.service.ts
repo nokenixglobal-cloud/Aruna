@@ -1,6 +1,6 @@
-//======================================================================
-// D:\aruna\apps\api\src\assets\asset-categories\asset-categories.service.ts
-//======================================================================
+//=================================================================
+// apps\api\src\assets\asset-categories\asset-categories.service.ts
+//=================================================================
 
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

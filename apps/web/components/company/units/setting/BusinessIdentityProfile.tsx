@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\web\components\company\units\setting\BusinessIdentityProfile.tsx
+// apps\web\components\company\units\setting\BusinessIdentityProfile.tsx
 //=============================================================================
 
 "use client";

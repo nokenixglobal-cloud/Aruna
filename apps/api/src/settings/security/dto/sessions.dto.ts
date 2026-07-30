@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\api\src\settings\security\dto\sessions.dto.ts
+// apps\api\src\settings\security\dto\sessions.dto.ts
 //============================================================
 
 export class CreateSessionDto {

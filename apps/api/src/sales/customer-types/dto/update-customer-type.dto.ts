@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\sales\customer-types\dto\update-customer-type.dto.ts
+// apps\api\src\sales\customer-types\dto\update-customer-type.dto.ts
 //===========================================================================
 
 import { PartialType } from "@nestjs/mapped-types";

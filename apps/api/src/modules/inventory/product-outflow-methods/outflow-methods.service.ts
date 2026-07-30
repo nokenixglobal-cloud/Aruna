@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\modules\inventory\product-outflow-methods\outflow-methods.service.ts
+// apps\api\src\modules\inventory\product-outflow-methods\outflow-methods.service.ts
 //=============================================================================
 
 import {

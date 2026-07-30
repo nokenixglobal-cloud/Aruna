@@ -1,4 +1,6 @@
-// src/system/system-security/role-permissions/role-permissions.service.ts
+//=======================================================================================
+// apps\api\src\system\system-security\role-permissions\role-permissions.service.ts
+//=======================================================================================
 
 import {
   Injectable,

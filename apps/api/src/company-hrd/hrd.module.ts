@@ -1,6 +1,6 @@
-//================================================
-// D:\aruna\apps\api\src\company-hrd\hrd.module.ts
-//================================================
+//=======================================
+// apps\api\src\company-hrd\hrd.module.ts
+//=======================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

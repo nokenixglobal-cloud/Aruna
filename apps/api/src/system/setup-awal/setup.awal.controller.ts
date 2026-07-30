@@ -1,5 +1,5 @@
 // ================================================================
-// D:\aruna\apps\api\src\system\setup-awal\setup-awal.controller.ts
+// apps\api\src\system\setup-awal\setup.awal.controller.ts
 // ================================================================
 
 import {

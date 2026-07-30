@@ -1,3 +1,7 @@
+//=========================================================================
+// apps\web\app\dashboard\(company)\company-profile\legalitas\akta\page.tsx
+//=========================================================================
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";

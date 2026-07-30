@@ -1,6 +1,6 @@
-//==============================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\update-income-category.dto.ts
-//==============================================================================================
+//=====================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\update-income-category.dto.ts
+//=====================================================================================
 
 import { IsOptional, IsString, IsBoolean } from "class-validator";
 import { Transform } from "class-transformer";

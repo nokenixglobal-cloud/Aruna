@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\repositories\population.repository.ts
+// apps\api\src\modules\production\population\repositories\population.repository.ts
 //======================================================================
 
 import { Injectable } from '@nestjs/common';

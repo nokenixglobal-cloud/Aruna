@@ -1,4 +1,7 @@
-// D:\aruna\apps\api\src\company\company-supplier\dto\create-supplier.dto.ts
+//=================================================================
+// apps\api\src\company\company-supplier\dto\create-supplier.dto.ts
+//=================================================================
+
 import { IsString, IsOptional, IsBoolean } from "class-validator";
 
 export class CreateSupplierDto {

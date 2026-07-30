@@ -1,5 +1,5 @@
 //=================================================
-// src/approvals/entities/approval.entity.ts
+// apps\api\src\approvals\entities\approval.entity.ts
 //=================================================
 import {
   Entity,

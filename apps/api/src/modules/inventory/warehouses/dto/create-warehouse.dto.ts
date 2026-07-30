@@ -1,5 +1,5 @@
 //========================================================================
-// D:\aruna\apps\api\src\modules\inventory\warehouses\dto\create-warehouse.dto.ts
+// apps\api\src\modules\inventory\warehouses\dto\create-warehouse.dto.ts
 //========================================================================
 
 import {

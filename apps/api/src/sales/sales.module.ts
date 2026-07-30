@@ -1,5 +1,5 @@
 //============================================
-// D:\aruna\apps\api\src\sales\sales.module.ts
+// apps\api\src\sales\sales.module.ts
 //============================================
 
 import { Module } from '@nestjs/common';

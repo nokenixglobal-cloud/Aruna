@@ -1,5 +1,5 @@
 //======================================================
-// src/company/approval-config/approval-config.service.ts
+// apps\api\src\company\approval-config\approval-config.service.ts
 //======================================================
 
 import { Injectable } from "@nestjs/common";

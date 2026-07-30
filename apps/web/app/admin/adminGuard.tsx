@@ -1,6 +1,6 @@
-//=============================================
-// D:\aruna\apps\web\app\admin\adminGuard.tsx
-//=============================================
+//==================================
+// apps\web\app\admin\adminGuard.tsx
+//==================================
 "use client";
 
 import { useEffect, useState } from "react";

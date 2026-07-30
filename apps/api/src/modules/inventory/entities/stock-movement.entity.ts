@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\modules\inventory\entities\stock-movement.entity.ts
+//=================================================================
+// apps\api\src\modules\inventory\entities\stock-movement.entity.ts
+//=================================================================
 
 import {
   Entity,

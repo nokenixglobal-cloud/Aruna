@@ -1,6 +1,7 @@
-//=================================================
-// src/approvals/services/approval.service.ts
-//=================================================
+//===========================================
+// apps\api\src\approvals\approval.service.ts
+//===========================================
+
 import { Injectable } from '@nestjs/common';
 import { Pool } from 'pg';
 import { ApproveDto } from './dto/approve.dto';

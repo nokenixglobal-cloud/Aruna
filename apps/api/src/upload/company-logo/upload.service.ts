@@ -1,5 +1,5 @@
 //=======================================================
-// D:\aruna\apps\api\src\modules\upload\upload.service.ts
+// apps\api\src\upload\company-logo\upload.service.ts
 //=======================================================
 
 import { Injectable } from "@nestjs/common";

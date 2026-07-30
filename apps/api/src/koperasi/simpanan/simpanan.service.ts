@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\api\src\koperasi\simpanan\simpanan.service.ts
-//============================================================
+//===================================================
+// apps\api\src\koperasi\simpanan\simpanan.service.ts
+//===================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\system\auth\register\register.controller.ts
+// apps\api\src\system\auth\register\register.controller.ts
 //==================================================================
 
 import { Controller, Post, Body } from '@nestjs/common';

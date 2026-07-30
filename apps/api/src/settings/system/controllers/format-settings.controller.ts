@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\settings\system\controllers\format-settings.controller.ts
+// apps\api\src\settings\system\controllers\format-settings.controller.ts
 //=================================================================
 
 import {

@@ -1,5 +1,5 @@
 //=======================================================================================
-// D:\aruna\apps\api\src\modules\products\dto\product-variants\bulk-upsert-variant.dto.ts
+// apps\api\src\modules\products\dto\product-variants\bulk-upsert-variant.dto.ts
 //=======================================================================================
 
 import {

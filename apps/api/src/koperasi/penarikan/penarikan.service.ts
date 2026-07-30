@@ -1,6 +1,6 @@
-//==============================================================
-// D:\aruna\apps\api\src\koperasi\penarikan\penarikan.service.ts
-//==============================================================
+//=====================================================
+// apps\api\src\koperasi\penarikan\penarikan.service.ts
+//=====================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
 import { Pool } from "pg";

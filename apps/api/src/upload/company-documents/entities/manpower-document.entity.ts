@@ -1,5 +1,5 @@
 //====================================================================================
-// D:\aruna\apps\api\src\upload\company-documents\entities\manpower-document.entity.ts
+// apps\api\src\upload\company-documents\entities\manpower-document.entity.ts
 //====================================================================================
 
 import { Column, Entity, PrimaryGeneratedColumn, CreateDateColumn, Index } from 'typeorm';

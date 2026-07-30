@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\api\src\modules\inventory\product-outflow-reasons\dto\create-outflow-reason.dto.ts
+// apps\api\src\modules\inventory\product-outflow-reasons\dto\create-outflow-reason.dto.ts
 //=============================================================================
 
 import {

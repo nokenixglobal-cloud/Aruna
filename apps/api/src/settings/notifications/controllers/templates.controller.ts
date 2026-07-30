@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\api\src\settings\notifications\controllers\templates.controller.ts
+// apps\api\src\settings\notifications\controllers\templates.controller.ts
 //=================================================================================
 
 import { Controller, Post, Body, Get } from '@nestjs/common';

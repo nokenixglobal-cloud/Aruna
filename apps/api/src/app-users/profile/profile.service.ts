@@ -1,5 +1,5 @@
 //===================================================
-// app-users/profile/profile.service.ts
+// apps\api\src\app-users\profile\profile.service.ts
 //===================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

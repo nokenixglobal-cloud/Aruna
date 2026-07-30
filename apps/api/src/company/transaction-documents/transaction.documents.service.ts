@@ -1,6 +1,6 @@
-//=====================================================================================
-// D:\aruna\apps\api\src\modules\transaction-documents\transaction-documents.service.ts
-//=====================================================================================
+//============================================================================
+// apps\api\src\company\transaction-documents\transaction.documents.service.ts
+//============================================================================
 
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { Pool } from 'pg';

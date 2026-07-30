@@ -1,6 +1,6 @@
-//==============================================================
-// D:\aruna\apps\api\src\company-hrd\absensi\dto\check-in.dto.ts
-//==============================================================
+//=====================================================
+// apps\api\src\company-hrd\absensi\dto\check-in.dto.ts
+//=====================================================
 
 import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 

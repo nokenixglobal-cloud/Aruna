@@ -1,6 +1,6 @@
-//============================================================
-// D:\aruna\apps\api\src\events\event\enums\visibility.enum.ts
-//============================================================
+//===================================================
+// apps\api\src\events\event\enums\visibility.enum.ts
+//===================================================
 
 export enum Visibility {
   PUBLIC = "public",

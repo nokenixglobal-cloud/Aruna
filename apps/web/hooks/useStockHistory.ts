@@ -1,6 +1,6 @@
-//===========================================
-// D:\aruna\apps\web\hooks\useStockHistory.ts
-//===========================================
+//==================================
+// apps\web\hooks\useStockHistory.ts
+//==================================
 
 import { useEffect, useState } from 'react';
 import { InventoryAPI } from '@/lib/inventory.api';

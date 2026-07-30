@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\notifications\entities\notification.entity.ts
+// apps\api\src\notifications\entities\notification.entity.ts
 //==============================================================
 
 import {

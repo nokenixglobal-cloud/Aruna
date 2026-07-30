@@ -1,5 +1,5 @@
 //==========================================================================
-// D:\aruna\apps\api\src\modules\products\dto\products\create-product.dto.ts
+// apps\api\src\modules\products\dto\products\create-product.dto.ts
 //==========================================================================
 
 import {

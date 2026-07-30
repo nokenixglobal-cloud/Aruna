@@ -1,6 +1,6 @@
-//===============================================================
-// D:\aruna\apps\api\src\koperasi\simpanan\simpanan.controller.ts
-//===============================================================
+//======================================================
+// apps\api\src\koperasi\simpanan\simpanan.controller.ts
+//======================================================
 
 import { Controller, Post, Body, Req, Get, Param } from "@nestjs/common";
 import { SimpananService } from "./simpanan.service";

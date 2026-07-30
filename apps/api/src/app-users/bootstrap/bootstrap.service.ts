@@ -1,6 +1,6 @@
-//===============================================================
-// D:\aruna\apps\api\src\app-users\bootstrap\bootstrap.service.ts
-//===============================================================
+//======================================================
+// apps\api\src\app-users\bootstrap\bootstrap.service.ts
+//======================================================
 
 import { Injectable } from "@nestjs/common";
 import { Pool } from "pg";

@@ -1,6 +1,6 @@
-//===========================================================================
-// D:\aruna\apps\api\src\assets\asset-disposals\asset-disposals.controller.ts
-//===========================================================================
+//==================================================================
+// apps\api\src\assets\asset-disposals\asset-disposals.controller.ts
+//==================================================================
 
 import {
   Controller, Get, Post, Body, Param, Patch

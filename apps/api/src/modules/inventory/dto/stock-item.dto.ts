@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\modules\inventory\dto\stock-item.dto.ts
+// apps\api\src\modules\inventory\dto\stock-item.dto.ts
 //==============================================================
 
 export class StockItemDto {

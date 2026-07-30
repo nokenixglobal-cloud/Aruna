@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\organisasi\pengaturan\metode-produk-keluar\page.tsx
+// apps\web\app\dashboard\[unitId]\organisasi\pengaturan\metode-produk-keluar\page.tsx
 //=================================================================================
 
 "use client";

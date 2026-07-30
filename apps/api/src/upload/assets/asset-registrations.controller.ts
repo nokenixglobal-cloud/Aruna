@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\upload\assets\asset-registrations.controller.ts
+// apps\api\src\upload\assets\asset-registrations.controller.ts
 //======================================================================
 
 import {

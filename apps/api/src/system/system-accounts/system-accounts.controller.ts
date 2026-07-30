@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\system\system-accounts\system-accounts.controller.ts
+// apps\api\src\system\system-accounts\system-accounts.controller.ts
 //===========================================================================
 
 import {

@@ -1,6 +1,6 @@
-//=============================================================================================
-// D:\aruna\apps\api\src\marketplace\brand-configuration\brand-configuration.module.ts
-//=============================================================================================
+//===========================================================================
+// apps\api\src\marketplace\brand-configuration\brand-configuration.module.ts
+//===========================================================================
 
 import { Module } from "@nestjs/common";
 import { BrandConfigurationController } from "./brand-configuration.controller";

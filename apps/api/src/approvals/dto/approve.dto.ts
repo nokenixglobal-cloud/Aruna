@@ -1,6 +1,7 @@
-//=================================================
-// src/approvals/dto/approve.dto.ts
-//=================================================
+//==========================================
+// apps\api\src\approvals\dto\approve.dto.ts
+//==========================================
+
 import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export enum ApprovalEntityType {

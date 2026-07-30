@@ -1,5 +1,5 @@
 //=================================================================================
-// D:\aruna\apps\web\app\dashboard\[unitId]\organisasi\pengaturan\manajemen-stok\page.tsx
+// apps\web\app\dashboard\[unitId]\organisasi\pengaturan\manajemen-stok\page.tsx
 //=================================================================================
 
 "use client";

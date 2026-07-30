@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\assets\asset-categories\dto\create-asset-category.dto.ts
+// apps\api\src\assets\asset-categories\dto\create-asset-category.dto.ts
 //======================================================================
 
 import {

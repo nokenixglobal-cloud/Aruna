@@ -1,5 +1,5 @@
 //====================================================================================
-// D:\aruna\apps\api\src\modules\assembled-products\dto\add-assembled-component.dto.ts
+// apps\api\src\modules\assembled-products\dto\add-assembled-component.dto.ts
 //====================================================================================
 
 import {

@@ -1,5 +1,5 @@
 //==========================================================
-// D:\aruna\apps\api\src\modules\assembled-products\index.ts
+// apps\api\src\modules\assembled-products\index.ts
 //==========================================================
 
 export * from './assembled-products.module';

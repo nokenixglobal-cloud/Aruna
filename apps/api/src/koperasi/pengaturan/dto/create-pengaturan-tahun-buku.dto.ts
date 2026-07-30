@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\dto\create-pengaturan-tahun-buku.dto.ts
+// apps\api\src\koperasi\pengaturan\dto\create-pengaturan-tahun-buku.dto.ts
 //===========================================================================
 
 import { IsBoolean, IsIn, IsString } from 'class-validator';

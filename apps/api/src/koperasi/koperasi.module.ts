@@ -1,6 +1,6 @@
-//==================================================
-// D:\aruna\apps\api\src\koperasi\koperasi-module.ts
-//==================================================
+//=========================================
+// apps\api\src\koperasi\koperasi.module.ts
+//=========================================
 
 import { Module } from "@nestjs/common";
 import { AnggotaModule } from "./anggota/anggota.module";

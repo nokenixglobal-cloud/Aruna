@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Simpanan Berkala (LIST • SUPER TITAN • TABLE COMPONENT)
-// Path: D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\berkala\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\berkala\page.tsx
 //=======================================================================
 
 "use client";
@@ -229,7 +228,7 @@ export default function SimpananBerkalaPage() {
           icon={CheckCircle}
           label="Selesai"
           value="128 Kontrak"
-          accent="green"
+          accent="orange"
         />
       </div>
 

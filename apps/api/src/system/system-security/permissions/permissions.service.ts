@@ -1,5 +1,5 @@
 //================================================================================
-// D:\aruna\apps\api\src\system\system-security\permissions\permissions.service.ts
+// apps\api\src\system\system-security\permissions\permissions.service.ts
 //================================================================================
 
 import {

@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\web\app\dashboard\keuangan\modal-investasi\page.tsx
+// apps\web\app\dashboard\(company)\keuangan\modal-investasi\tambah\page.tsx
 //==================================================================
 
 "use client";
@@ -199,15 +199,15 @@ export default function TambahModalInvestasiPage() {
               checked={mode === "OPENING"}
               onChange={() => setMode("OPENING")}
               icon={<Landmark size={20} />}
-              title="Modal Awal"
-              description="Setoran awal saat perusahaan berdiri. Biasanya hanya satu kali dan menjadi dasar struktur kepemilikan."
+              label="Modal Awal"
+              description="Setoran awal saat perusahaan berdiri. Biasanya hanya satu kali dan menjadi dasar struktur kepemilikan"
             />
 
             <CheckboxFilterItem
               checked={mode === "REGULAR"}
               onChange={() => setMode("REGULAR")}
               icon={<TrendingUp size={20} />}
-              subtitle="Tambahan Modal / Investasi"
+              label="Tambahan Modal / Investasi"
               description="Setoran lanjutan dari pemilik. Dapat mengubah porsi kepemilikan saham."
             />
           </div>

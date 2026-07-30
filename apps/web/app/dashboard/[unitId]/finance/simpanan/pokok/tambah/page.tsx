@@ -1,7 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Tambah Simpanan Anggota
-// D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\pokok\tambah\page.tsx
-// (pola sama untuk wajib / sukarela / berkala)
+// apps\web\app\dashboard\[unitId]\finance\simpanan\pokok\tambah\page.tsx
 //=======================================================================
 
 "use client";

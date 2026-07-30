@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\app\dashboard\assets\laporan\page.tsx
+// apps\web\app\dashboard\(company)\assets\laporan\page.tsx
 //========================================================
 
 "use client";

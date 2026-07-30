@@ -1,5 +1,5 @@
 //=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-condition-history\entities\asset-condition-history.entity.ts
+// apps\api\src\assets\asset-condition-history\entities\asset-condition-history.entity.ts
 //=========================================================================================
 
 import {

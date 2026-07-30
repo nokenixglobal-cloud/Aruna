@@ -1,6 +1,6 @@
-//===========================================================
-// D:\aruna\apps\api\src\events\event\dto\update-event.dto.ts
-//===========================================================
+//==================================================
+// apps\api\src\events\event\dto\update-event.dto.ts
+//==================================================
 
 export class UpdateEventDto {
   name?: string;

@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\settings\system\dto\templates.dto.ts
+// apps\api\src\settings\system\dto\templates.dto.ts
 //===========================================================
 
 export class CreateTemplateDto {

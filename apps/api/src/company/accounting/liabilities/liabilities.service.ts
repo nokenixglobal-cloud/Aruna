@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\api\src\company\accounting\liabilities\liabilities.service.ts
+// apps\api\src\company\accounting\liabilities\liabilities.service.ts
 //============================================================================
 
 import { Injectable } from "@nestjs/common";

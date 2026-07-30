@@ -1,6 +1,6 @@
-//==============================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\create-income-category.dto.ts
-//==============================================================================================
+//=====================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\create-income-category.dto.ts
+//=====================================================================================
 
 import { IsNotEmpty, IsString, IsOptional, MaxLength } from "class-validator";
 import { Transform } from "class-transformer";

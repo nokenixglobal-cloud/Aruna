@@ -1,5 +1,5 @@
 //====================================================================
-//D:\aruna\apps\api\src\tenant\tenant-identity\tenant-identity.module.ts
+// apps\api\src\tenant\tenant-identity\tenant-identity.module.ts
 //====================================================================
 
 import { Module } from '@nestjs/common';

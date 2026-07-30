@@ -1,6 +1,6 @@
-//=================================================
-// src/approvals/approval.module.ts
-//=================================================
+//==========================================
+// apps\api\src\approvals\approval.module.ts
+//==========================================
 
 import { Module } from '@nestjs/common';
 import { ApprovalController } from './approval.controller';

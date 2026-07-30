@@ -1,5 +1,5 @@
 //===========================================================
-// D:\aruna\apps\api\src\settings\security\dto\network.dto.ts
+// apps\api\src\settings\security\dto\network.dto.ts
 //===========================================================
 
 export class CreateIPDto {

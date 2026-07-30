@@ -1,6 +1,6 @@
-//=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-location-history\entities\asset-location-history.entity.ts
-//=========================================================================================
+//=====================================================================================
+// apps\api\src\assets\asset-location-history\entities\asset-location-history.entity.ts
+//=====================================================================================
 
 import {
   Entity, Column, PrimaryGeneratedColumn,

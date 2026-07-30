@@ -1,5 +1,5 @@
 //=================================================================
-// src/system/system-security/permissions/permissions.controller.ts
+// apps\api\src\system\system-security\permissions\permissions.controller.ts
 //=================================================================
 
 import {

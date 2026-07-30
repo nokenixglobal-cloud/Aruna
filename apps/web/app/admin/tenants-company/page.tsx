@@ -1,5 +1,5 @@
 // ============================================
-// D:\aruna\apps\web\app\admin\tenant-company\page.tsx
+// apps\web\app\admin\tenants-company\page.tsx
 // ============================================
 
 "use client";

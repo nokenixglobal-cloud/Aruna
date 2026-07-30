@@ -1,5 +1,5 @@
 //====================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\sistem\templates\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\system\templates\page.tsx
 //====================================================================
 
 "use client";
@@ -126,7 +126,7 @@ export default function TemplateDokumenPage() {
           <FormSection title="Footer Dokumen Default">
             <TextAreaInput
               value={footerDokumen}
-              onChange={(e) => setFooterDokumen(e.target.value)}
+              onChange={(value) => setFooterDokumen(String(value))}
               placeholder="PT Aruna Nusantara • Jl. Contoh No. 123 • 08123456789"
             />
           </FormSection>

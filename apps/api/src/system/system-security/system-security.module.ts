@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\system\system-security\system-security.module.ts
+// apps\api\src\system\system-security\system-security.module.ts
 //======================================================================
 
 import { Module } from "@nestjs/common";

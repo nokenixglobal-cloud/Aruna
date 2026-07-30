@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\api\src\settings\roles\dto\create-role.dto.ts
+// apps\api\src\settings\roles\dto\create-role.dto.ts
 //============================================================
 
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';

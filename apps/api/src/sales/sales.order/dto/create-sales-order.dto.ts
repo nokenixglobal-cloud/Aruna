@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\sales\sales.order\dto\create-sales-order.dto.ts
+//=============================================================
+//apps\api\src\sales\sales.order\dto\create-sales-order.dto.ts
+//=============================================================
 
 import {
   IsArray,

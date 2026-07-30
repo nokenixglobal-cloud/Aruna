@@ -1,7 +1,6 @@
-//====================================================================
-// SUPER TITAN PREMIUM 2026 — Create Daily Project Report (HARIAN)
-// D:\aruna\apps\web\app\employee\report\create-harian\page.tsx
-//====================================================================
+//====================================================
+// apps\web\app\employee\report\create-harian\page.tsx
+//====================================================
 
 "use client";
 

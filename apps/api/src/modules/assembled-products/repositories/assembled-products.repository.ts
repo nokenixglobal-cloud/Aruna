@@ -1,5 +1,5 @@
 //==============================================================================================
-// D:\aruna\apps\api\src\modules\assembled-products\repositories\assembled-product.repository.ts
+// apps\api\src\modules\assembled-products\repositories\assembled-products.repository.ts
 //==============================================================================================
 
 import { Injectable } from '@nestjs/common';

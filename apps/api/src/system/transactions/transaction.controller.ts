@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\system\transactions\transaction.controller.ts
+// apps\api\src\system\transactions\transaction.controller.ts
 //=====================================================================
 
 import {

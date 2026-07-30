@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\public\product\LiveSalesWidget.tsx
+// apps\web\components\public\product\LiveSalesWidget.tsx
 //========================================================
 
 "use client";

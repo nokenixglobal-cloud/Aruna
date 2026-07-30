@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\company\units\invoice\InvoicePreview.tsx
+// apps\web\components\company\units\invoice\InvoicePreview.tsx
 //========================================================
 
 "use client";

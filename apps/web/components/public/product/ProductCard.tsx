@@ -1,6 +1,6 @@
-//==========================================
-// components/public/product/ProductCard.tsx
-//==========================================
+//===================================================
+// apps\web\components\public\product\ProductCard.tsx
+//===================================================
 
 import Link from "next/link";
 import SmartImage from "@/components/ui/common/SmartImage";

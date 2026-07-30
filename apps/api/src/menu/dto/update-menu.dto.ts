@@ -1,5 +1,5 @@
 //==================================================
-// D:\aruna\apps\api\src\menu\dto\update-menu.dto.ts
+// apps\api\src\menu\dto\update-menu.dto.ts
 //==================================================
 
 import { PartialType } from '@nestjs/mapped-types';

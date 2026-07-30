@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\public\product\ShippingEstimator.tsx
+// apps\web\components\public\product\ShippingEstimator.tsx
 //========================================================
 
 "use client";

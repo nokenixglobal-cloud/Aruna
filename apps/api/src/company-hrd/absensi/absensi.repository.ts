@@ -1,6 +1,6 @@
-//================================================================
-// D:\aruna\apps\api\src\company-hrd\absensi\absensi.repository.ts
-//================================================================
+//=======================================================
+// apps\api\src\company-hrd\absensi\absensi.repository.ts
+//=======================================================
 
 import { Injectable } from '@nestjs/common';
 import { Pool } from 'pg';

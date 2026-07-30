@@ -1,6 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\production\population\entities\population-batch.entity.ts
-// SEMPURNAKAN FULL
+// apps\api\src\modules\production\population\entities\population-batch.entity.ts
 //======================================================================
 
 import {

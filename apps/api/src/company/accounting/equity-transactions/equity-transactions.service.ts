@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\api\src\company\accounting\equity-transaction\equity-transactions.service.ts
+// apps\api\src\company\accounting\equity-transactions\equity-transactions.service.ts
 //==============================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

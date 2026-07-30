@@ -1,5 +1,5 @@
 //======================================================================
-// D:\aruna\apps\api\src\modules\inventory\enums\movement-reason.enum.ts
+// apps\api\src\modules\inventory\enums\movement-reason.enum.ts
 //======================================================================
 
 export enum MovementReason {

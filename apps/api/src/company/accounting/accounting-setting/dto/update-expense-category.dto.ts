@@ -1,6 +1,6 @@
-//===============================================================================================
-// D:\aruna\apps\api\src\company\accounting\accounting-setting\dto\update-expense-category.dto.ts
-//===============================================================================================
+//======================================================================================
+// apps\api\src\company\accounting\accounting-setting\dto\update-expense-category.dto.ts
+//======================================================================================
 
 import { PartialType } from "@nestjs/mapped-types";
 import { CreateExpenseCategoryDto } from "./create-expense-category.dto";

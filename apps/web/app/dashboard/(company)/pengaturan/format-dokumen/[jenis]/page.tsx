@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\web\app\dashboard\pengaturan\format-dokumen\[jenis]\page.tsx
+// apps\web\app\dashboard\(company)\pengaturan\format-dokumen\[jenis]\page.tsx
 //=============================================================================
 
 

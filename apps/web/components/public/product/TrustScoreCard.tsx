@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\web\components\public\product\TrustScoreCard.tsx
+// apps\web\components\public\product\TrustScoreCard.tsx
 //========================================================
 
 "use client";

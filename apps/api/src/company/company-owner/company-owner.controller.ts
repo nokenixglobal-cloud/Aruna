@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\company\company-owner\company-owner.controller.ts
+// apps\api\src\company\company-owner\company-owner.controller.ts
 //=====================================================================
 
 import {

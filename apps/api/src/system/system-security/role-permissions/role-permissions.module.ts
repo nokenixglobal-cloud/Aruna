@@ -1,4 +1,6 @@
-// src/system/system-security/role-permissions/role-permissions.module.ts
+//=======================================================================================
+// apps\api\src\system\system-security\role-permissions\role-permissions.module.ts
+//=======================================================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";

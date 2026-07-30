@@ -1,5 +1,5 @@
 //================================================================================
-// D:\aruna\apps\api\src\modules\inventory\controllers\stock-history.controller.ts
+// apps\api\src\modules\inventory\controllers\stock-history.controller.ts
 //================================================================================
 
 import { Controller, Get, Query } from '@nestjs/common';

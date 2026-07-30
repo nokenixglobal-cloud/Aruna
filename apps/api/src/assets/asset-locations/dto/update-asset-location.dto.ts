@@ -1,6 +1,6 @@
-//==============================================================================
-// D:\aruna\apps\api\src\assets\asset-locations\dto\update-asset-location.dto.ts
-//==============================================================================
+//=====================================================================
+// apps\api\src\assets\asset-locations\dto\update-asset-location.dto.ts
+//=====================================================================
 
 import { PartialType } from "@nestjs/mapped-types";
 import { CreateAssetLocationDto } from "./create-asset-location.dto";

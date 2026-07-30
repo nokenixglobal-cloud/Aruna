@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\settings\system\controllers\branding.controller.ts
+// apps\api\src\settings\system\controllers\branding.controller.ts
 //=========================================================================
 
 import { Controller, Get, Post, Body, UseInterceptors, UploadedFile } from '@nestjs/common';

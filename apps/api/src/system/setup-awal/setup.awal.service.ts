@@ -1,5 +1,5 @@
 // ==============================================================
-// D:\aruna\apps\api\src\system\setup-awal\setup.awal.service.ts
+// apps\api\src\system\setup-awal\setup.awal.service.ts
 // ==============================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

@@ -1,6 +1,6 @@
-//=====================================================================
-// D:\aruna\apps\api\src\events\event\entities\event-category.entity.ts
-//=====================================================================
+//============================================================
+// apps\api\src\events\event\entities\event-category.entity.ts
+//============================================================
 
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from "typeorm";
 

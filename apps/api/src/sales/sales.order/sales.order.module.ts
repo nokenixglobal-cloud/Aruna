@@ -1,4 +1,6 @@
-// D:\aruna\apps\api\src\sales\sales.order\sales.order.module.ts
+//=====================================================
+// apps\api\src\sales\sales.order\sales.order.module.ts
+//=====================================================
 
 import { Module } from '@nestjs/common';
 import { SalesOrderController } from './sales.order.controller';

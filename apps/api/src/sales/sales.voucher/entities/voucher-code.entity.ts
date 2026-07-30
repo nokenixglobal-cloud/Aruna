@@ -1,5 +1,5 @@
 //==============================================================================
-// D:\aruna\apps\api\src\sales\sales.voucher\entities\voucher-code.entity.ts
+// apps\api\src\sales\sales.voucher\entities\voucher-code.entity.ts
 //==============================================================================
 
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';

@@ -1,5 +1,5 @@
 //=========================================================================
-// D:\aruna\apps\api\src\modules\tenant-settings\dto\update-tenant-settings.dto.ts
+// apps\api\src\modules\tenant-settings\dto\update-tenant-settings.dto.ts
 //=========================================================================
 
 import {

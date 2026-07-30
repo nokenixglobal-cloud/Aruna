@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\api\src\system\constants\payment-method-types.ts
+// apps\api\src\system\constants\payment-method-types.ts
 //================================================================
 
 

@@ -1,6 +1,6 @@
-//================================================================
-// D:\aruna\apps\web\app\(public)\rfq-center\[id]\pelaksanaan\page.tsx
-//================================================================
+//===========================================================
+// apps\web\app\(public)\rfq-center\[id]\pelaksanaan\page.tsx
+//===========================================================
 
 export default function RFQPelaksanaan() {
   return (

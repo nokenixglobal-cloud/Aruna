@@ -1,5 +1,5 @@
 //============================================================================ 
-// D:\aruna\apps\api\src\modules\products\validators\product-category.guard.ts
+// apps\api\src\modules\products\validators\product-category.guard.ts
 //============================================================================
 
 import {

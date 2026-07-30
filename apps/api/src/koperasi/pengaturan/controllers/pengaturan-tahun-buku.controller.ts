@@ -1,5 +1,5 @@
 //===========================================================================
-// D:\aruna\apps\api\src\koperasi\pengaturan\controllers\pengaturan-tahun-buku.controller.ts
+// apps\api\src\koperasi\pengaturan\controllers\pengaturan-tahun-buku.controller.ts
 //===========================================================================
 
 import { Body, Controller, Get, Post, Req } from '@nestjs/common';

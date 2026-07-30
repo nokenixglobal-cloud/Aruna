@@ -1,5 +1,5 @@
 //======================================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\pengaturan\components\ProfileForm.tsx
+// apps\web\app\dashboard\(company)\company-profile\pengaturan\components\ProfileForm.tsx
 //======================================================================================
 
 "use client";
@@ -97,7 +97,7 @@ export default function ProfileForm({
         <UploadField
           label="Logo Perusahaan"
           previewUrls={form.logo ? [form.logo] : []}
-          onChange={async (files) => {
+          onChange={async (files: File[]) => {
             const file = files?.[0];
             if (!file) return;
 

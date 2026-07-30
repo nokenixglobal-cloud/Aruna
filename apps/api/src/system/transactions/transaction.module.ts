@@ -1,5 +1,5 @@
 //=================================================================
-// D:\aruna\apps\api\src\system\transactions\transaction.module.ts
+// apps\api\src\system\transactions\transaction.module.ts
 //=================================================================
 
 import { Module } from "@nestjs/common";

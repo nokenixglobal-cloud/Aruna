@@ -1,5 +1,5 @@
 //================================================================
-// D:\aruna\apps\api\src\marketplace\chat\gateways\chat.gateway.ts
+// apps\api\src\marketplace\chat\gateways\chat.gateway.ts
 //================================================================
 
 import {

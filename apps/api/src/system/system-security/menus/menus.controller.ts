@@ -1,4 +1,6 @@
-// src/system/system-security/menus/menus.controller.ts
+//==============================================================
+// apps\api\src\system\system-security\menus\menus.controller.ts
+//==============================================================
 
 import { Controller, Get, Post, Delete, Param, Body } from "@nestjs/common";
 import { MenusService } from "./menus.service";

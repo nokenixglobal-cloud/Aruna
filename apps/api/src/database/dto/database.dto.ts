@@ -1,6 +1,6 @@
-//=======================================================================
-// D:\aruna\apps\api\src\modules\pengaturan\database\dto\database.dto.ts
-//=======================================================================
+//==========================================
+// apps\api\src\database\dto\database.dto.ts
+//==========================================
 
 export class UpdateBackupSettingsDto {
   auto_backup_enabled?: boolean;

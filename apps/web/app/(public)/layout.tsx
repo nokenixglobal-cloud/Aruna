@@ -1,6 +1,6 @@
-//==========================================
-// D:\aruna\apps\web\app\(public)\layout.tsx
-//==========================================
+//=================================
+// apps\web\app\(public)\layout.tsx
+//=================================
 
 
 import PublicHeader from "@/components/public/header/PublicHeader";

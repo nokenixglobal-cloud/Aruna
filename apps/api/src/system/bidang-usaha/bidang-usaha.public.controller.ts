@@ -1,5 +1,5 @@
 //============================================================================
-// D:\aruna\apps\api\src\system\bidang-usaha\bidang-usaha.public.controller.ts
+// apps\api\src\system\bidang-usaha\bidang-usaha.public.controller.ts
 //============================================================================
 
 import { Controller, Get } from "@nestjs/common";

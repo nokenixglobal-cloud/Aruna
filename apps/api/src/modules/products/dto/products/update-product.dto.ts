@@ -1,5 +1,5 @@
 //==========================================================================
-// UpdateProductDto (FINAL FIXED VERSION)
+// apps\api\src\modules\products\dto\products\update-product.dto.ts
 //==========================================================================
 
 import {

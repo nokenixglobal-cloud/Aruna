@@ -1,5 +1,5 @@
 //==================================================================================
-// D:\aruna\apps\api\src\modules\products\dto\product-variants\update-variant.dto.ts
+// apps\api\src\modules\products\dto\product-variants\update-variant.dto.ts
 //==================================================================================
 
 import {

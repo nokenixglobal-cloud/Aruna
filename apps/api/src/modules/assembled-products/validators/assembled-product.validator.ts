@@ -1,5 +1,5 @@
 //===========================================================================================
-// D:\aruna\apps\api\src\modules\assembled-products\validators\assembled-product.validator.ts
+// apps\api\src\modules\assembled-products\validators\assembled-product.validator.ts
 //===========================================================================================
 
 import { BadRequestException } from '@nestjs/common';

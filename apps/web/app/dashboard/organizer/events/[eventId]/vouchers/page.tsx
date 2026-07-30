@@ -1,5 +1,5 @@
 //=============================================================================
-// D:\aruna\apps\web\app\dashboard\organizer\events\[eventId]\vouchers\page.tsx
+// apps\web\app\dashboard\organizer\events\[eventId]\vouchers\page.tsx
 //=============================================================================
 
 "use client";

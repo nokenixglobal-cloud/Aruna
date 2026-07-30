@@ -1,6 +1,6 @@
-//===================================================================
-// D:\aruna\apps\api\src\app-users\addresses\user-addresses.module.ts
-//===================================================================
+//==========================================================
+// apps\api\src\app-users\addresses\user-addresses.module.ts
+//==========================================================
 
 import { Module } from "@nestjs/common";
 import { UserAddressesController } from "./user-addresses.controller";

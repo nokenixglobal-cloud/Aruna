@@ -1,5 +1,5 @@
 //==================================================================================
-// D:\aruna\apps\api\src\marketplace\product-classes\dto\create-product-class.dto.ts
+// apps\api\src\marketplace\product-classes\dto\create-product-class.dto.ts
 //==================================================================================
 
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";

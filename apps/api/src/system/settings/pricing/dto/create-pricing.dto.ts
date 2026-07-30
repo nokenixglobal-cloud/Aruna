@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// D:\aruna\apps\api\src\system\settings\pricing\dto\create-pricing.dto.ts
+// apps\api\src\system\settings\pricing\dto\create-pricing.dto.ts
 // -----------------------------------------------------------------------
 
 import {

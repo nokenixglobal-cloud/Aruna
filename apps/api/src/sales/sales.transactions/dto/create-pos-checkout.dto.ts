@@ -1,5 +1,5 @@
 // ====================================================================
-// D:\aruna\apps\api\src\sales\sales.transactions\dto\create-pos-checkout.dto.ts
+// apps\api\src\sales\sales.transactions\dto\create-pos-checkout.dto.ts
 // ====================================================================
 
 import {

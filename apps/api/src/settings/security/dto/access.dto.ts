@@ -1,5 +1,5 @@
 //==========================================================
-// D:\aruna\apps\api\src\settings\security\dto\access.dto.ts
+// apps\api\src\settings\security\dto\access.dto.ts
 //==========================================================
 
 export class CreatePermissionDto {

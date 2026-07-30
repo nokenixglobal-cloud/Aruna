@@ -1,5 +1,5 @@
 //====================================================
-// D:\aruna\apps\api\src\wilayah\wilayah.controller.ts
+// apps\api\src\wilayah\wilayah.controller.ts
 //====================================================
 
 import { Controller, Get, Query } from "@nestjs/common";

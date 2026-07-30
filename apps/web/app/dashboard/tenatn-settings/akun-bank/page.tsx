@@ -1,5 +1,5 @@
 //============================================================
-// D:\aruna\apps\web\app\dashboard\settings\akun-bank\page.tsx
+// apps\web\app\dashboard\tenatn-settings\akun-bank\page.tsx
 //============================================================
 
 "use client";

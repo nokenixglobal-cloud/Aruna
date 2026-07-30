@@ -1,5 +1,5 @@
 //========================================================
-// D:\aruna\apps\api\src\marketplace\marketplace.module.ts
+// apps\api\src\marketplace\marketplace.module.ts
 //========================================================
 
 import { Module } from '@nestjs/common';

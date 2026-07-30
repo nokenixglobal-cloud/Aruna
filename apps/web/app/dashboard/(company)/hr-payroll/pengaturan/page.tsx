@@ -1,5 +1,5 @@
 //===============================================================
-// D:\aruna\apps\web\app\dashboard\hr-payroll\pengaturan\page.tsx
+// apps\web\app\dashboard\(company)\hr-payroll\pengaturan\page.tsx
 //===============================================================
 
 "use client";

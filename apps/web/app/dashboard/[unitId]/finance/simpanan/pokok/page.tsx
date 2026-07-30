@@ -1,6 +1,5 @@
 //=======================================================================
-// ARUNA TITAN – Simpanan Pokok (LIST • SUPER TITAN • TABLE COMPONENT)
-// Path: D:\aruna\apps\web\app\dashboard\bidang-usaha\finance\simpanan\pokok\page.tsx
+// apps\web\app\dashboard\[unitId]\finance\simpanan\pokok\page.tsx
 //=======================================================================
 
 "use client";

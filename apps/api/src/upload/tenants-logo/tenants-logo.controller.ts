@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\upload\tenants-logo\tenants-logo.controller.ts
+// apps\api\src\upload\tenants-logo\tenants-logo.controller.ts
 //=====================================================================
 
 import {

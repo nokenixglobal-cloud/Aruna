@@ -1,6 +1,6 @@
-//===========================================================================
-// D:\aruna\apps\api\src\assets\asset-disposals\asset-disposals.service.ts
-//===========================================================================
+//===============================================================
+// apps\api\src\assets\asset-disposals\asset-disposals.service.ts
+//===============================================================
 
 
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";

@@ -1,5 +1,5 @@
 //==========================================================
-// D:\aruna\apps\api\src\marketplace\chat\chat.controller.ts
+// apps\api\src\marketplace\chat\chat.controller.ts
 //==========================================================
 
 import {

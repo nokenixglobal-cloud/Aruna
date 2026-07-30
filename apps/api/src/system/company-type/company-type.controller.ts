@@ -1,5 +1,5 @@
 //=====================================================================
-// D:\aruna\apps\api\src\system\company-type\company-type.controller.ts
+// apps\api\src\system\company-type\company-type.controller.ts
 //=====================================================================
 
 

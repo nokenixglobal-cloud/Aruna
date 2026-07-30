@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\system\billing\payments\payments.service.ts
+// apps\api\src\system\billing\payments\payments.service.ts
 //==================================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

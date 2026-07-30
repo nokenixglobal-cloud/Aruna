@@ -1,5 +1,5 @@
 // ========================================================================
-// D:\aruna\apps\api\src\system\settings\pricing\entities\pricing.entity.ts
+// apps\api\src\system\settings\pricing\entities\pricing.entity.ts
 // ========================================================================
 
 import {

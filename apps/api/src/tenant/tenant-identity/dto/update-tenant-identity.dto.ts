@@ -1,5 +1,5 @@
 //===============================================================================
-// D:\aruna\apps\api\src\tenant\tenant-identity\dto\update-tenant-identity.dto.ts
+// apps\api\src\tenant\tenant-identity\dto\update-tenant-identity.dto.ts
 //===============================================================================
 
 import {

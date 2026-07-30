@@ -1,6 +1,6 @@
-//=======================================================================================
-// D:\aruna\apps\api\src\company\accounting\expense-records\dto\update-expense.records.ts
-//=======================================================================================
+//==============================================================================
+// apps\api\src\company\accounting\expense-records\dto\update-expense.records.ts
+//==============================================================================
 
 import { IsNumber, IsOptional, IsString, Min } from "class-validator";
 

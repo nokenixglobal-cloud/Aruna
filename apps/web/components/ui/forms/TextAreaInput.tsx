@@ -1,7 +1,6 @@
-//========================================================
-// ARUNA TITAN – TextAreaInput (Ultimate)
-// D:\aruna\apps\web\components\ui\forms\TextAreaInput.tsx
-//========================================================
+//===============================================
+// apps\web\components\ui\forms\TextAreaInput.tsx
+//===============================================
 
 "use client";
 

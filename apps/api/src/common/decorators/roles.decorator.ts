@@ -1,6 +1,6 @@
-//===========================================================
-// D:\aruna\apps\api\src\common\decorators\roles.decorator.ts
-//===========================================================
+//==================================================
+// apps\api\src\common\decorators\roles.decorator.ts
+//==================================================
 
 import { SetMetadata } from "@nestjs/common";
 

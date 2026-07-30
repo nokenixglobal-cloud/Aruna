@@ -1,6 +1,6 @@
-//=======================================================================
-// D:\aruna\apps\api\src\company-hrd\struktur\entities\struktur.entity.ts
-//=======================================================================
+//==============================================================
+// apps\api\src\company-hrd\struktur\entities\struktur.entity.ts
+//==============================================================
 
 import {
   Entity, PrimaryGeneratedColumn, Column,

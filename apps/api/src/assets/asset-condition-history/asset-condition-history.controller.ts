@@ -1,6 +1,6 @@
-//=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-condition-history\asset-condition-history.controller.ts
-//=========================================================================================
+//==================================================================================
+// apps\api\src\assets\asset-condition-history\asset-condition-history.controller.ts
+//==================================================================================
 
 import { Controller, Post, Body, Get, Param } from "@nestjs/common";
 import { AssetConditionHistoryService } from "./asset-condition-history.service";

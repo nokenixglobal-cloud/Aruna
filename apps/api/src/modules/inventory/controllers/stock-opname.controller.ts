@@ -1,5 +1,5 @@
 //===============================================================================
-// D:\aruna\apps\api\src\modules\inventory\controllers\stock-opname.controller.ts
+// apps\api\src\modules\inventory\controllers\stock-opname.controller.ts
 //===============================================================================
 
 import { Controller, Post, Body } from '@nestjs/common';

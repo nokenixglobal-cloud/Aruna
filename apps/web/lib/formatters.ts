@@ -1,8 +1,6 @@
-// =======================================================
-// D:\aruna\apps\web\lib\formatters.ts
-// GLOBAL FORMATTERS
-// Source of truth: System Format Settings
-// =======================================================
+// ==========================
+// apps\web\lib\formatters.ts
+// ==========================
 
 /* ======================= NUMBER ======================= */
 export function formatNumber(

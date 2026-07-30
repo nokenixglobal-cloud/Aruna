@@ -1,6 +1,6 @@
-//=====================================================================
-// D:\aruna\apps\api\src\events\event\services\event-category.service.ts
-//=====================================================================
+//=============================================================
+// apps\api\src\events\event\services\event-category.service.ts
+//=============================================================
 
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

@@ -1,5 +1,5 @@
 //===============================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\unit-usaha\edit\[id]\page.tsx
+// apps\web\app\dashboard\(company)\company-profile\unit-usaha\edit\[id]\page.tsx
 //===============================================================================
 
 "use client";
@@ -290,7 +290,7 @@ export default function EditUnitUsahaPage() {
                 <UploadField
                   label="Logo Unit"
                   previewUrls={form.unit_logo ? [form.unit_logo] : []}
-                  onChange={(files)=>{
+                  onChange={(files: File[]) => {
                     const f = files?.[0];
                     if (!f) return;
                     setLogoFile(f);
@@ -302,7 +302,7 @@ export default function EditUnitUsahaPage() {
                   label="Banner"
                   layout="banner"
                   previewUrls={form.banner ? [form.banner] : []}
-                  onChange={(files) => {
+                  onChange={(files: File[]) => {
                     const f = files?.[0];
                     if (!f) return;
 

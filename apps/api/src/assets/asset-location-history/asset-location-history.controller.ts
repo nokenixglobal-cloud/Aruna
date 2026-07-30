@@ -1,6 +1,6 @@
-//=========================================================================================
-// D:\aruna\apps\api\src\assets\asset-location-history\asset-location-history.controller.ts
-//=========================================================================================
+//================================================================================
+// apps\api\src\assets\asset-location-history\asset-location-history.controller.ts
+//================================================================================
 
 import { Controller, Post, Body, Get, Param } from "@nestjs/common";
 import { AssetLocationHistoryService } from "./asset-location-history.service";

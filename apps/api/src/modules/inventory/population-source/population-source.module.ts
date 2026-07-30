@@ -1,6 +1,7 @@
-// ================================================
-// population-source.module.ts
-// ================================================
+//============================================================================
+// apps\api\src\modules\inventory\population-source\population-source.module.ts
+//============================================================================
+
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { PopulationSource } from "./entities/population-source.entity";

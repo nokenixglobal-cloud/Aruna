@@ -1,5 +1,5 @@
 //==================================================================
-// D:\aruna\apps\api\src\system\auth\auth-user\jwt-user.strategy.ts
+// apps\api\src\system\auth\auth-user\jwt.user.strategy.ts
 //==================================================================
 
 import { Injectable } from "@nestjs/common";

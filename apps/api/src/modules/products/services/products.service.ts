@@ -1,5 +1,5 @@
 //====================================================================
-// D:\aruna\apps\api\src\modules\products\services\products.service.ts
+// apps\api\src\modules\products\services\products.service.ts
 //====================================================================
 
 import {

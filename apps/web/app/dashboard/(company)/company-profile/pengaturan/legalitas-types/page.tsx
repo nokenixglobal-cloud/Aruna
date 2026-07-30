@@ -1,5 +1,5 @@
 //====================================================================================
-// D:\aruna\apps\web\app\dashboard\company-profile\pengaturan\legalitas-types\page.tsx
+// apps\web\app\dashboard\(company)\company-profile\pengaturan\legalitas-types\page.tsx
 //====================================================================================
 
 "use client";

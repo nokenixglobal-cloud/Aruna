@@ -1,5 +1,5 @@
 // =============================================================
-// D:\aruna\apps\api\src\system\admin\core\admin.core.service.ts
+// apps\api\src\system\admin\core\admin.core.service.ts
 // =============================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

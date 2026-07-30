@@ -1,6 +1,6 @@
-// =============================================================
-// src/company/accounting/budgets/budgets.module.ts
-// =============================================================
+// =========================================================
+// apps\api\src\company\accounting\budgets\budgets.module.ts
+// =========================================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
