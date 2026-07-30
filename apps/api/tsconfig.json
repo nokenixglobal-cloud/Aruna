@@ -1,17 +1,13 @@
-//================================
-// D:\aruna\apps\api\tsconfig.json
-//================================
-
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     /* ==========================
        MODULE
     ========================== */
-   "module": "commonjs",
-   "moduleResolution": "node",
-   "moduleDetection": "legacy",
-   "verbatimModuleSyntax": false,
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "moduleDetection": "legacy",
+    "verbatimModuleSyntax": false,
 
     /* ==========================
        TARGET
@@ -25,9 +21,8 @@
     "rootDir": "./src",
     "outDir": "./dist",
 
-    "baseUrl": "./src",
     "paths": {
-      "@/*": ["*"]
+      "@/*": ["./src/*"]
     },
 
     /* ==========================
@@ -72,7 +67,7 @@
        PERFORMANCE
     ========================== */
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
+    "skipLibCheck": true
   },
 
   "include": ["src/**/*"],
