@@ -4,9 +4,8 @@
     /* ==========================
        MODULE
     ========================== */
-    "module": "commonjs",
-    "moduleResolution": "node10",
-    "moduleDetection": "legacy",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "verbatimModuleSyntax": false,
 
     /* ==========================
