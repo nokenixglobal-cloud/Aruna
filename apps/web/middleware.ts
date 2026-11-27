@@ -2,81 +2,116 @@
 // D:\aruna\apps\web\middleware.ts
 // =====================================
 
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import {
+  NextResponse,
+} from "next/server";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+import type {
+  NextRequest,
+} from "next/server";
 
-export async function middleware(req: NextRequest) {
-  const url = req.nextUrl.clone();
-  const path = url.pathname;
-  const cookieHeader = req.headers.get("cookie") || "";
 
-  // =========================
-  // ADMIN ROUTE
-  // =========================
-  if (path.startsWith("/admin")) {
-    const token = cookieHeader.match(/admin_token=([^;]+)/)?.[1] || null;
+// ============================================================
+// MIDDLEWARE
+//
+// Authentication ADMIN dilakukan oleh:
+//
+// apps/web/app/admin/adminGuard.tsx
+//
+// Karena SUPER_ADMIN login melalui:
+//
+// POST /api/auth/user/login
+//
+// maka session yang digunakan adalah:
+//
+// jwt-user
+//
+// AdminGuard memvalidasi melalui:
+//
+// GET /api/auth/user/me
+//
+// Middleware hanya mengizinkan route lewat.
+// ============================================================
 
-    if (!token) {
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
+export function middleware(
+  req: NextRequest,
+) {
+  const path =
+    req.nextUrl.pathname;
 
-    const res = await fetch(`${API_URL}/auth/admin/me`, {
-      method: "GET",
-      headers: { cookie: cookieHeader },
-    }).catch(() => null);
 
-    if (!res || !res.ok) {
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
+  // ============================================================
+  // ADMIN
+  //
+  // /admin
+  // /admin/dashboard
+  // /admin/users
+  // dst.
+  //
+  // Authentication diperiksa oleh AdminGuard.
+  // ============================================================
 
-    const data = await res.json().catch(() => null);
-
-    if (!data?.user || data.user.scope !== "system") {
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
-
-    return NextResponse.next();
-  }
-
-  // =========================
-  // USER ROUTE
-  // =========================
   if (
-    path.startsWith("/user") &&
-    !path.startsWith("/user/setup-awal")
+    path === "/admin" ||
+    path.startsWith("/admin/")
   ) {
-
-    const token =
-      cookieHeader.match(/jwt-user=([^;]+)/)?.[1] || null;
-
-
-    if (!token) {
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
-
     return NextResponse.next();
   }
+
+
+  // ============================================================
+  // DASHBOARD
+  // ============================================================
+
+  if (
+    path === "/dashboard" ||
+    path.startsWith("/dashboard/")
+  ) {
+    return NextResponse.next();
+  }
+
+
+  // ============================================================
+  // USER
+  // ============================================================
+
+  if (
+    path === "/user" ||
+    path.startsWith("/user/")
+  ) {
+    return NextResponse.next();
+  }
+
+
+  // ============================================================
+  // SETUP AWAL
+  // ============================================================
+
+  if (
+    path === "/setup-awal" ||
+    path.startsWith("/setup-awal/")
+  ) {
+    return NextResponse.next();
+  }
+
+
+  // ============================================================
+  // PUBLIC
+  // ============================================================
 
   return NextResponse.next();
 }
 
+
+// ============================================================
+// MATCHER
+// ============================================================
+
 export const config = {
   matcher: [
-    /*
-      JANGAN sentuh:
-      - /_next
-      - /assets
-      - /favicon.ico
-      - file static (.png, .jpg, .css, .js, dll)
-    */
     "/admin/:path*",
+    "/dashboard/:path*",
     "/user/:path*",
+    "/setup-awal/:path*",
   ],
 };

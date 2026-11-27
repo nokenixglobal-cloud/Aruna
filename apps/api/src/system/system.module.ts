@@ -1,55 +1,48 @@
-//=============================================
+//=====================================
 // apps\api\src\system\system.module.ts
-//=============================================
+//=====================================
 
-import { Module } from '@nestjs/common';
+import { Module } from "@nestjs/common";
 
-import { AuthModule } from './auth/auth.module';
-import { AdminModule } from './admin/admin.module';
-import { BillingModule } from './billing/billing.module';
-import { SystemSecurityModule } from './system-security/system-security.module';
-import { SystemApprovalModule } from './system-approval/system-approval.module';
-import { SystemSettingsModule } from './settings/system-settings.module';
-import { SetupAwalModule } from './setup-awal/setup.awal.module';
-import { TenantsModule } from './create-tenants/tenants.module';
-import { TransactionModule } from './transactions/transaction.module';
-import { UnitUsahaInitialModule } from './unit-usaha-initial/unit.usaha.initial.module';
-import { CompanyTypeModule } from "./company-type/company-type.module";
-import { SystemAccountsModule } from "./system-accounts/system-accounts.module";
-import { BidangUsahaModule } from "./bidang-usaha/bidang-usaha.module";
-import { UserModule } from './users/user.module';
+import { AdminModule } from "./admin/admin.module";
 
-/* === SYSTEM CONTROLLERS === */
-import { SystemMasterController } from "./controllers/system-master.controller";
+import { AuthModule } from "./auth/auth.module";
+import { BillingModule } from "./billing/billing.module";
+import { OnboardingModule } from "./onboarding/onboarding.module";
+import { SystemCompanyModule } from "./system-company/system-company.module";
+import { TransactionModule } from "./transactions/transaction.module";
+import { ApprovalConfigModule } from "./approval-config/approval-config.module";
+
+import { SystemSupportersModule } from "./supporters/system-supporters.module";
+import { SystemSponsorsModule } from "./sponsors/system-sponsors.module";
+import { MarketplaceHeaderAnnouncementsModule } from "./marketplace/header-announcements/marketplace-header-announcements.module";
+import { MarketplaceHeroBannersModule } from "./marketplace/hero-banners/marketplace-hero-banners.module";
+
 
 @Module({
-  imports: [
-    AuthModule,
-    AdminModule,
-    BillingModule,
-    SystemSecurityModule,
-    SystemSettingsModule,
-    SetupAwalModule,
-    TenantsModule,
-    TransactionModule,
-    UnitUsahaInitialModule,
-    CompanyTypeModule,
-    BidangUsahaModule,
-    SystemAccountsModule,
-    UserModule,
-    SystemApprovalModule,
-  ],
 
-  /* 🔥 INI YANG KUNCI */
-  controllers: [
-    SystemMasterController,
+  imports: [
+    AdminModule,
+
+    AuthModule,
+    BillingModule,
+    OnboardingModule,
+    TransactionModule,
+    SystemCompanyModule,
+    ApprovalConfigModule,
+    SystemSupportersModule,
+    SystemSponsorsModule,
+    MarketplaceHeaderAnnouncementsModule,
+    MarketplaceHeroBannersModule,
+    
   ],
 
   exports: [
     AuthModule,
     AdminModule,
     TransactionModule,
-    TenantsModule,
   ],
+
 })
+
 export class SystemModule {}

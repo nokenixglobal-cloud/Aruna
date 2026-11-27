@@ -9,41 +9,42 @@ import {
   UploadedFile,
   BadRequestException,
   Body,
+  InternalServerErrorException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname, join } from "path";
-import { readdirSync, unlinkSync, existsSync, mkdirSync } from "fs";
-import { v4 as uuid } from "uuid";
+import { memoryStorage } from "multer";
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { randomUUID } from "crypto";
+import * as path from "path";
 
 @Controller("upload/anggota")
 export class AnggotaDocumentsController {
+  private s3Client: S3Client | null = null;
+
+  private getS3Client() {
+    if (this.s3Client) return this.s3Client;
+
+    const region = process.env.AWS_REGION?.trim();
+    if (!region) {
+      throw new InternalServerErrorException("AWS_REGION wajib diisi.");
+    }
+
+    this.s3Client = new S3Client({ region });
+    return this.s3Client;
+  }
+
+  private getS3Bucket() {
+    const bucket = process.env.AWS_S3_BUCKET?.trim();
+    if (!bucket) {
+      throw new InternalServerErrorException("AWS_S3_BUCKET wajib diisi.");
+    }
+    return bucket;
+  }
 
   @Post("file")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: (req, file, cb) => {
-          const uploadPath = "./uploads/anggota-documents";
-
-          // pastikan folder ada
-          if (!existsSync(uploadPath)) {
-            mkdirSync(uploadPath, { recursive: true });
-          }
-
-          cb(null, uploadPath);
-        },
-
-        filename: (req: any, file, cb) => {
-          const anggotaId = req.body.anggota_id || "temp";
-          const extension = extname(file.originalname);
-          const folderPath = "./uploads/anggota-documents";
-
-          // 🔥 BUAT FILE BARU PAKAI UUID
-          const newFilename = `anggota_${anggotaId}_${uuid()}${extension}`;
-          cb(null, newFilename);
-        },
-      }),
+      storage: memoryStorage(),
 
       fileFilter: (req, file, cb) => {
         const allowed = [
@@ -55,7 +56,7 @@ export class AnggotaDocumentsController {
         ];
 
         if (!allowed.includes(file.mimetype)) {
-          cb(new BadRequestException("Format file tidak didukung"), false);
+          return cb(new BadRequestException("Format file tidak didukung"), false);
         }
 
         cb(null, true);
@@ -64,9 +65,42 @@ export class AnggotaDocumentsController {
       limits: { fileSize: 5 * 1024 * 1024 }, // max 5MB
     }),
   )
-  upload(@UploadedFile() file: Express.Multer.File) {
+  async upload(
+    @UploadedFile() file: Express.Multer.File,
+    @Body("anggota_id") anggotaId?: string,
+  ) {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException("File wajib diupload.");
+    }
+
+    const extension = path.extname(file.originalname).toLowerCase();
+    const allowedTypes: Record<string, string[]> = {
+      ".jpg": ["image/jpeg", "image/jpg"],
+      ".jpeg": ["image/jpeg", "image/jpg"],
+      ".png": ["image/png"],
+      ".webp": ["image/webp"],
+      ".pdf": ["application/pdf"],
+    };
+    if (!allowedTypes[extension]?.includes(file.mimetype)) {
+      throw new BadRequestException("Format file tidak didukung.");
+    }
+
+    const safeAnggotaId = (anggotaId || "temp").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const filename = `anggota_${safeAnggotaId}_${randomUUID()}${extension}`;
+    const contentType = file.mimetype === "image/jpg" ? "image/jpeg" : file.mimetype;
+
+    await this.getS3Client().send(
+      new PutObjectCommand({
+        Bucket: this.getS3Bucket(),
+        Key: `anggota-documents/${filename}`,
+        Body: file.buffer,
+        ContentType: contentType,
+        CacheControl: "private, max-age=3600",
+      }),
+    );
+
     return {
-      url: `/uploads/anggota-documents/${file.filename}`,
+      url: `/uploads/anggota-documents/${filename}`,
     };
   }
 }

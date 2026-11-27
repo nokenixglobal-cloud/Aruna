@@ -1,5 +1,5 @@
 //=================================================
-// D:\aruna\apps\api\src\koperasi\rat\rat.module.ts
+// apps\api\src\koperasi\rat\rat.module.ts
 //=================================================
 
 import { Module } from "@nestjs/common";

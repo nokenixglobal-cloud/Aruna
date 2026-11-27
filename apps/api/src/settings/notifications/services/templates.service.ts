@@ -2,20 +2,25 @@
 // apps\api\src\settings\notifications\services\templates.service.ts
 //===========================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+import { Pool } from "pg";
+
 import {
   CreateNotificationTemplateDto,
   UpdateNotificationTemplateDto,
   DeleteNotificationTemplateDto,
 } from '../dto/notifications.dto';
 
+
 @Injectable()
 export class NotificationTemplatesService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
   // ==========================================================
   // CREATE TEMPLATE
   // ==========================================================

@@ -4,40 +4,32 @@
 
 "use client";
 
-import { useState } from "react";
-
-
 import HeroBanner from "@/components/public/hero/HeroBanner";
-import CategoryQuickAccess from "@/components/public/product/CategoryQuickAccess";
 import ProductGrid from "@/components/public/product/ProductGrid";
+import ProductsDiscoverySections from "@/components/public/product/ProductsDiscoverySections";
+import ProductSectionHeading from "@/components/public/product/ProductSectionHeading";
 
 export default function ProductsClient() {
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-300">
-      {/* ================= HEADER ================= */}
-
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--fg)] transition-colors duration-300">
 
       {/* ================= HERO ================= */}
-      <section className="bg-white dark:bg-neutral-900 border-b dark:border-neutral-800 transition-colors">
+      <section className="border-b border-[var(--border-soft)] bg-[var(--card)] transition-colors">
         <HeroBanner />
       </section>
 
-      {/* ================= CATEGORY ================= */}
-      <section className="bg-gray-50 dark:bg-neutral-950 transition-colors -mt-3">
-        <CategoryQuickAccess />
-      </section>
-
       {/* ================= MAIN ================= */}
-      <main className="max-w-[1440px] mx-auto px-6 py-8 space-y-6">
-        {/* INFO BAR */}
-        <div className="flex items-center justify-between">
-        </div>
-
-        {/* PRODUCT GRID */}
-        <div className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 transition-colors">
+      <main className="mx-auto w-full max-w-[1600px] space-y-5 px-2 pb-24 pt-2 text-[var(--fg)] sm:px-4 lg:px-6">
+        <ProductsDiscoverySections />
+        <section className="space-y-3">
+          <ProductSectionHeading
+            kind="all"
+            title="Semua Produk"
+            subtitle="Jelajahi seluruh produk yang tersedia di marketplace."
+          />
           <ProductGrid />
-        </div>
+        </section>
       </main>
     </div>
   );

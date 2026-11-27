@@ -8,7 +8,10 @@ import {
   Param,
   Req,
   BadRequestException,
+  UseGuards,
 } from "@nestjs/common";
+import { AuthGuard } from "@nestjs/passport";
+import { CompanyGuard } from "../../system/guards/company.guard";
 import { CompanyCoreService } from "./company.core.service";
 import { Put, Body } from "@nestjs/common";
 import { UpdateCompanyDto } from "./dto/update-company.dto";
@@ -68,6 +71,22 @@ export class CompanyCoreController {
     return {
       data: await this.service.getByUser(userId),
     };
+  }
+
+  @UseGuards(AuthGuard("jwt-user"), CompanyGuard)
+  @Get("identity/me")
+  async getMyIdentity(@Req() req: any) {
+    const companyId = req.companyId ?? req.user?.company_id;
+    if (!companyId) throw new BadRequestException("Company tidak ditemukan pada akun ini.");
+    return { data: await this.service.getIdentity(String(companyId)) };
+  }
+
+  @UseGuards(AuthGuard("jwt-user"), CompanyGuard)
+  @Put("identity/me")
+  async updateMyIdentity(@Req() req: any, @Body() dto: UpdateCompanyDto) {
+    const companyId = req.companyId ?? req.user?.company_id;
+    if (!companyId) throw new BadRequestException("Company tidak ditemukan pada akun ini.");
+    return { data: await this.service.updateIdentity(String(companyId), dto) };
   }
 
   // ==========================================================

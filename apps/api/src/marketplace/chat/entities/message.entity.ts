@@ -1,6 +1,6 @@
-//==================================================================
-// apps\api\src\marketplace\chat\entities\message.entity.ts
-//==================================================================
+//========================================================
+//apps\api\src\marketplace\chat\entities\message.entity.ts
+//========================================================
 
 import {
   Entity, PrimaryGeneratedColumn, Column,
@@ -13,7 +13,7 @@ export class Message {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column()
+  @Column("uuid")
   conversation_id: string;
 
   @ManyToOne(() => Conversation, (c) => c.messages, { onDelete: "CASCADE" })
@@ -37,4 +37,5 @@ export class Message {
 
   @Column({ default: false })
   is_read: boolean;  
+
 }

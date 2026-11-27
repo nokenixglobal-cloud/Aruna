@@ -1,10 +1,20 @@
 //====================================================================================
-// apps\api\src\company\accounting\accounting-setting\dto\update-limit-approval.dto.ts
+// apps/api/src/company/accounting/accounting-setting/dto/update-limit-approval.dto.ts
 //====================================================================================
 
-import { IsOptional, IsNumber, IsString, IsBoolean } from "class-validator";
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class UpdateLimitApprovalDto {
+  @IsOptional()
+  @IsUUID()
+  role_id?: string;
+
   @IsOptional()
   @IsNumber()
   nominal?: number;

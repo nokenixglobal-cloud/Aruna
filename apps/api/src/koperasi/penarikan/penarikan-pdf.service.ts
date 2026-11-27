@@ -2,29 +2,29 @@
 // apps\api\src\koperasi\penarikan\penarikan-pdf.service.ts
 //=================================================================
 
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+} from "@nestjs/common";
+
 import { Pool } from "pg";
-import * as fs from "fs";
-import * as path from "path";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { randomUUID } from "crypto";
+
+import { S3ObjectStorageService } from "../../upload/s3-object-storage.service";
+
+import {
+  PDFDocument,
+  StandardFonts,
+} from "pdf-lib";
 
 @Injectable()
 export class PenarikanPdfService {
-  private db = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
-
-  private baseDir = path.join(
-    process.cwd(),
-    "storage",
-    "penarikan-pdf"
-  );
-
-  constructor() {
-    if (!fs.existsSync(this.baseDir)) {
-      fs.mkdirSync(this.baseDir, { recursive: true });
-    }
-  }
+  constructor(
+    @Inject("PG_POOL")
+    private readonly db: Pool,
+    private readonly s3Storage: S3ObjectStorageService,
+  ) {}
 
   async generatePdfPenarikan(auditId: string) {
     const audit = await this.db.query(
@@ -76,10 +76,9 @@ export class PenarikanPdfService {
 
     const pdfBytes = await pdf.save();
 
-    const fileName = `penarikan-${auditId}.pdf`;
-    const filePath = path.join(this.baseDir, fileName);
-
-    fs.writeFileSync(filePath, pdfBytes);
+    const fileName = `penarikan-${randomUUID()}.pdf`;
+    const filePath = `penarikan-pdf/${fileName}`;
+    await this.s3Storage.put(filePath, Buffer.from(pdfBytes), "application/pdf");
 
     await this.db.query(
       `

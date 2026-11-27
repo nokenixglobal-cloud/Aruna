@@ -1,296 +1,346 @@
-//===============================================================
-// apps\web\app\dashboard\(company)\keuangan\pengeluaran\page.tsx
-//===============================================================
-
 "use client";
 
-import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  Wallet,
-  TrendingDown,
-  CardSimIcon,
   ArrowDownCircle,
-  List,
+  CalendarDays,
+  CircleDollarSign,
+  ReceiptText,
   Repeat,
-  CheckCircle2,
-  Plus,
-  Eye,
-  Pencil,
+  Tags,
   Trash2,
+  TrendingDown,
 } from "lucide-react";
 
-import { useEffect, useState } from "react";
 import axios from "@/lib/axios";
-
-import PageHeader from "@/components/ui/common/PageHeader";
-import StatCard from "@/components/ui/cards/StatCard";
-import ActionButton from "@/components/ui/buttons/ActionButton";
-import GlassCard from "@/components/ui/cards/GlassCard";
-import CartTable, { TableColumn } from "@/components/ui/tables/CartTable";
 import BaseModal from "@/components/modals/BaseModal";
-import TextInput from "@/components/ui/forms/TextInput";
+import ActionButton from "@/components/ui/buttons/ActionButton";
+import StickyActionCard from "@/components/ui/cards/StickyActionCard";
+import SummaryCard from "@/components/ui/cards/SummaryCard";
+import GlassCard from "@/components/ui/cards/GlassCard";
+import EmptyState from "@/components/ui/common/EmptyState";
+import PageHeader from "@/components/ui/common/PageHeader";
+import DataTable, { type DataTableColumn } from "@/components/ui/forms/DataTable";
 
-type RowKasKeluar = {
+type ExpenseRecord = {
   id: string;
-  tanggal: string;
-  jenis: string;
-  keterangan: string;
-  bukti: string;
-  nominal: number;
-  akun_kas: string;
-  metode: string;
-  danaTersedia: number;
+  date: string;
+  expense_type_name?: string | null;
+  description?: string | null;
+  reference_no?: string | null;
+  amount: number;
+  approval_status?: "pending" | "approved" | "rejected";
+  cash_account_name?: string | null;
+  payment_method_name?: string | null;
+  remaining_budget?: number | null;
+};
+
+type ExpenseCategorySummary = {
+  name: string;
+  total: number;
+};
+
+type ExpenseRow = ExpenseRecord & {
+  no: number;
+  dateLabel: string;
+  amountLabel: string;
+  remainingBudgetLabel: string;
+};
+
+type DialogState = "confirm-delete" | "success" | "error" | null;
+
+const asRows = <T,>(value: unknown): T[] => {
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === "object" && Array.isArray((value as { data?: unknown }).data)) {
+    return (value as { data: T[] }).data;
+  }
+  return [];
+};
+
+const formatRupiah = (value: number) => `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
+
+const formatDate = (value: string) => {
+  if (!value) return "-";
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? "-"
+    : date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const currentMonthKey = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 };
 
 export default function DashboardPengeluaran() {
-  const base = "/dashboard/keuangan/pengeluaran";
+  const router = useRouter();
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
+  const [monthlyTotal, setMonthlyTotal] = useState(0);
+  const [categories, setCategories] = useState<ExpenseCategorySummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [targetDelete, setTargetDelete] = useState<ExpenseRecord | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [dialogMessage, setDialogMessage] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
-  const [total, setTotal] = useState(0);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [rows, setRows] = useState<RowKasKeluar[]>([]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const [summaryResponse, expensesResponse] = await Promise.all([
+        axios.get("/company/accounting/expense-records/summary"),
+        axios.get("/company/accounting/expense-records"),
+      ]);
 
-  const [openModal, setOpenModal] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [targetDeleteId, setTargetDeleteId] = useState<string | null>(null);
+      const summary = summaryResponse.data?.data ?? summaryResponse.data ?? {};
+      const nextExpenses = asRows<ExpenseRecord>(expensesResponse.data?.data ?? expensesResponse.data);
+      const nextCategories = Array.isArray(summary.categories)
+        ? summary.categories.map((category: { name?: string; total?: number }) => ({
+            name: String(category.name || "Tanpa Kategori"),
+            total: Number(category.total || 0),
+          }))
+        : [];
 
-  /* ================= FETCH ================= */
-
-  const loadExpenses = async () => {
-    const res = await axios.get("/company/accounting/expense-records");
-
-    const expenses = res.data?.data || res.data || [];
-
-    setRows(
-      expenses.map((e: any) => ({
-        id: e.id,
-        tanggal: e.date,
-        jenis: e.expense_type_name,
-        keterangan: e.description,
-        bukti: e.reference_no,
-        nominal: Number(e.amount),
-        akun_kas: e.cash_account_name,
-        metode: e.payment_method_name,
-        danaTersedia: Number(e.remaining_budget || 0),
-      }))
-    );
-  };
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await axios.get(
-          "/company/accounting/expense-records/summary"
-        );
-
-        setTotal(Number(res.data.total || 0));
-        setCategories(res.data.categories || []);
-
-        await loadExpenses();
-      } catch (e: any) {
-        console.log("API ERROR:", e?.response?.data);
-      }
-    })();
+      setMonthlyTotal(Number(summary.total || 0));
+      setCategories(nextCategories);
+      setExpenses(nextExpenses);
+    } catch (error) {
+      console.error("LOAD EXPENSES ERROR", error);
+      setLoadError("Data pengeluaran belum dapat dimuat. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  /* ================= DELETE ================= */
+  useEffect(() => {
+    void loadData();
+  }, [loadData, reloadKey]);
 
-  const handleConfirmDelete = async () => {
-    if (!targetDeleteId) return;
+  const monthlyExpenses = useMemo(
+    () => expenses.filter((expense) => String(expense.date || "").slice(0, 7) === currentMonthKey()),
+    [expenses],
+  );
+  const postedMonthlyExpenses = monthlyExpenses.filter((expense) => (expense.approval_status ?? "approved") === "approved");
+  const averageExpense = postedMonthlyExpenses.length ? monthlyTotal / postedMonthlyExpenses.length : 0;
+  const tableData: ExpenseRow[] = expenses.map((expense, index) => ({
+    ...expense,
+    no: index + 1,
+    dateLabel: formatDate(expense.date),
+    amountLabel: formatRupiah(Number(expense.amount || 0)),
+    remainingBudgetLabel: expense.remaining_budget == null
+      ? "-"
+      : formatRupiah(Number(expense.remaining_budget)),
+  }));
 
+  const closeDialog = () => {
+    if (deleting) return;
+    setDialog(null);
+    setDialogMessage("");
+    setTargetDelete(null);
+  };
+
+  const handleDelete = async () => {
+    if (!targetDelete || deleting) return;
+    setDeleting(true);
     try {
-      await fetch(
-        `/api/company/accounting/expense-records/${targetDeleteId}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-          headers: {
-            Authorization: `Tenant ${passwordInput.trim()}`,
-          },
-        }
-      );
-
-      setPasswordInput("");
-      setTargetDeleteId(null);
-      setOpenModal(false);
-
-      await loadExpenses();
-    } catch (err) {
-      console.error("DELETE FAILED", err);
-      alert("Gagal menghapus data");
+      await axios.delete(`/company/accounting/expense-records/${targetDelete.id}`);
+      setDialog("success");
+      setDialogMessage(`Transaksi ${targetDelete.reference_no || targetDelete.description || "pengeluaran"} berhasil dihapus.`);
+      setTargetDelete(null);
+      await loadData();
+    } catch (error: unknown) {
+      console.error("DELETE EXPENSE ERROR", error);
+      const responseMessage = (error as { response?: { data?: { message?: string | string[] } } })
+        ?.response?.data?.message;
+      setDialog("error");
+      setDialogMessage(Array.isArray(responseMessage)
+        ? responseMessage.join(", ")
+        : responseMessage || "Pengeluaran gagal dihapus. Muat ulang data lalu coba lagi.");
+    } finally {
+      setDeleting(false);
     }
   };
 
-  /* ================= TABLE ================= */
-
-  const columns: TableColumn<RowKasKeluar>[] = [
-    { key: "no", label: "No", className: "w-15" },
-    { key: "tanggal", label: "Tanggal", className: "w-32" },
-    { key: "jenis", label: "Jenis Pengeluaran", className: "w-50" },
-    { key: "keterangan", label: "Keterangan", className: "w-60" },
-    { key: "bukti", label: "No. Bukti", className: "w-32" },
-    { key: "danaTersediaFormatted", label: "Dana Tersedia", align: "right" },
-    { key: "nominalFormatted", label: "Nominal", align: "right" },
-    { key: "akun_kas", label: "Akun Kas" },
-    { key: "metode", label: "Metode" },
+  const columns: DataTableColumn<ExpenseRow>[] = [
+    { key: "no", label: "No", width: 56, align: "center" },
+    { key: "dateLabel", label: "Tanggal", width: 130 },
     {
-      key: "aksi",
+      key: "expense_type_name",
+      label: "Jenis Pengeluaran",
+      width: 180,
+      render: (row) => <span className="font-semibold text-[var(--fg)]">{row.expense_type_name || "-"}</span>,
+    },
+    {
+      key: "description",
+      label: "Keterangan",
+      width: 220,
+      render: (row) => <span className="line-clamp-2">{row.description || "-"}</span>,
+    },
+    { key: "reference_no", label: "No. Bukti", width: 140, render: (row) => row.reference_no || "-" },
+    { key: "remainingBudgetLabel", label: "Dana Tersedia", width: 170, align: "right" },
+    { key: "amountLabel", label: "Nominal", width: 160, align: "right", cellClassName: "font-bold text-[var(--primary)]" },
+    { key: "cash_account_name", label: "Akun Kas", width: 160, render: (row) => row.cash_account_name || "-" },
+    { key: "payment_method_name", label: "Metode", width: 130, render: (row) => row.payment_method_name || "-" },
+    {
+      key: "approval_status",
+      label: "Status",
+      width: 120,
+      render: (row) => {
+        const status = row.approval_status ?? "approved";
+        const label = status === "pending" ? "Menunggu" : status === "rejected" ? "Ditolak" : "Disetujui";
+        const tone = status === "pending" ? "text-[var(--warning)] bg-[var(--warning)]/10" : status === "rejected" ? "text-[var(--danger)] bg-[var(--danger)]/10" : "text-[var(--success)] bg-[var(--success)]/10";
+        return <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${tone}`}>{label}</span>;
+      },
+    },
+    {
+      key: "actions",
       label: "Aksi",
-      align: "right",
-      className: "w-32",
-      render: (row, index) => (
-        <div className="flex items-center justify-end gap-2">
-
-          <ActionButton
-            icon={Eye}
-            variant="ghost"
-            size="sm"
-            title="Detail"
-            onClick={() => alert(`Detail baris ${index + 1}`)}
-            className="!p-2 !rounded-lg hover:!bg-gray-200/60 dark:hover:!bg-white/20"
-          />
-
-          <ActionButton
-            icon={Pencil}
-            variant="ghost"
-            size="sm"
-            title="Edit"
-            onClick={() => alert(`Edit baris ${index + 1}`)}
-            className="!p-2 !rounded-lg hover:!bg-gray-200/60 dark:hover:!bg-white/20"
-          />
-
-          <ActionButton
-            type="button"
-            icon={<Trash2 size={16} />}
-            variant="ghost"
-            size="sm"
-            title="Hapus"
+      width: 74,
+      align: "center",
+      render: (row) => (
+        <ActionButton
+          type="button"
+          icon={Trash2}
+          variant="ghost"
+          size="sm"
+          title="Hapus pengeluaran"
+          aria-label="Hapus pengeluaran"
+          disabled={deleting || row.approval_status === "pending" || row.approval_status === "rejected"}
             onClick={() => {
-              setTargetDeleteId(row.id);
-              setOpenModal(true);
-            }}
-            className="!p-2 !rounded-lg !text-red-500 hover:!bg-red-100/60 dark:hover:!bg-red-900/30"
-          />
-        </div>
+            setTargetDelete(row);
+            setDialog("confirm-delete");
+          }}
+          className="!rounded-lg !p-2 !text-[var(--danger)] hover:!bg-[var(--danger)]/10"
+        />
       ),
     },
   ];
 
-  const tableData = rows.map((r, i) => ({
-    ...r,
-    no: i + 1,
-    tanggal: new Date(r.tanggal).toLocaleDateString("id-ID"),
-    nominalFormatted: r.nominal.toLocaleString("id-ID"),
-    danaTersediaFormatted: r.danaTersedia.toLocaleString("id-ID"),
-  }));
-
   return (
-    <div className="px-2 pb-24 space-y-6">
-
+    <div className="space-y-6 px-2 pb-28 text-[var(--fg)]">
       <PageHeader
-        title="Dashboard Pengeluaran"
-        subtitle="Ringkasan beban & kontrol biaya perusahaan"
-        icon={<CardSimIcon size={24} />}
-        className="mt-8"
+        title="Pengeluaran"
+        subtitle="Catat dan pantau transaksi biaya perusahaan."
+        icon={<TrendingDown size={24} />}
+        className="mt-6"
       />
 
-      {/* STAT RINGKASAN */}
-      <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-4">
-
-        <StatCard
-          title="Total Bulan Ini"
-          value={`Rp ${total.toLocaleString("id-ID")}`}
-          icon={<TrendingDown size={18} />}
-          color="red"
-        />
-
-        {categories.map((c: any) => (
-          <StatCard
-            key={c.name}
-            title={c.name}
-            value={`Rp ${Number(c.total).toLocaleString("id-ID")}`}
-            icon={<Wallet size={18} />}
-          />
-        ))}
-
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard title="Total Bulan Ini" value={formatRupiah(monthlyTotal)} icon={CircleDollarSign} accent="red" />
+        <SummaryCard title="Transaksi Bulan Ini" value={String(postedMonthlyExpenses.length)} icon={ReceiptText} accent="blue" />
+        <SummaryCard title="Kategori Bulan Ini" value={String(categories.length)} icon={Tags} accent="indigo" />
+        <SummaryCard title="Rata-rata Transaksi" value={formatRupiah(averageExpense)} icon={CalendarDays} accent="amber" />
       </div>
 
-      {/* LIST PENGELUARAN */}
-      <GlassCard className="p-4">
-        <div className="flex items-center justify-between mb-4">
-
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <ArrowDownCircle size={18} />
-            Daftar Pengeluaran
+      <GlassCard className="space-y-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--primary)]">
+              <ArrowDownCircle size={18} />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-[var(--fg)]">Daftar Pengeluaran</h2>
+              <p className="mt-0.5 text-[10px] text-[var(--text-soft)]">Transaksi terbaru ditampilkan lebih dahulu.</p>
+            </div>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <Link href={`${base}/tambah`}>
-              <ActionButton
-                label="Pengeluaran"
-                icon={<Plus size={20} />}
-                variant="secondary"
-              />
-            </Link>
-            <Link href={`${base}/recurring`}>
-              <ActionButton
-                label="Berulang"
-                variant="outline"
-                icon={<Repeat size={16} />}
-              />
-            </Link>
-          </div>
+          {!loading && <span className="rounded-full border border-[var(--border-soft)] bg-[var(--surface-soft)] px-3 py-1.5 text-[10px] font-semibold text-[var(--text-soft)]">{expenses.length} transaksi</span>}
         </div>
-        <CartTable
-          columns={columns}
-          data={tableData}
-          striped
-          hoverable
-        />
 
+        {loadError && !loading ? (
+          <EmptyState
+            title="Pengeluaran belum dapat dimuat"
+            description={loadError}
+            actionLabel="Muat Ulang"
+            onAction={() => setReloadKey((current) => current + 1)}
+          />
+        ) : !loading && expenses.length === 0 ? (
+          <EmptyState
+            title="Belum ada transaksi pengeluaran"
+            description="Mulai dengan mencatat biaya perusahaan. Ringkasan dan riwayat akan tampil di sini."
+          />
+        ) : (
+          <DataTable
+            columns={columns}
+            data={tableData}
+            loading={loading}
+            getRowKey={(row) => row.id}
+            minWidth={1320}
+            headerVariant="theme"
+            emptyText="Belum ada transaksi pengeluaran."
+          />
+        )}
       </GlassCard>
 
-      {/* MODAL DELETE */}
-      <BaseModal
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        title="Konfirmasi Hapus"
-      >
-
-        <div className="space-y-4">
-
-          <p className="text-sm">
-            Masukkan password <strong>owner</strong> untuk menghapus transaksi ini.
-          </p>
-
-          <TextInput
-            type="password"
-            label="Password Owner"
-            placeholder="********"
-            value={passwordInput}
-            onChange={(v) => setPasswordInput(String(v))}
-          />
-
-          <div className="flex justify-end gap-2 pt-2">
-
-            <ActionButton
-              variant="outline"
-              onClick={() => setOpenModal(false)}
-            >
-              Batal
+      <StickyActionCard
+        icon={<ReceiptText size={18} />}
+        title="Pencatatan Pengeluaran"
+        description="Catat transaksi baru atau buka daftar jadwal pengeluaran berulang."
+        actionsClassName="w-full sm:w-auto"
+        actions={
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <ActionButton variant="outline" icon={Repeat} className="w-full sm:w-auto" onClick={() => router.push("/dashboard/keuangan/pengeluaran/recurring")}>
+              Pengeluaran Berulang
             </ActionButton>
-
-            <ActionButton
-              variant="destructive"
-              onClick={handleConfirmDelete}
-            >
-              Hapus Transaksi
+            <ActionButton variant="primary" icon={ReceiptText} className="w-full sm:w-auto" onClick={() => router.push("/dashboard/keuangan/pengeluaran/tambah")}>
+              Catat Pengeluaran
             </ActionButton>
-
           </div>
+        }
+      />
 
+      <BaseModal
+        open={dialog === "confirm-delete"}
+        onClose={closeDialog}
+        title="Hapus Transaksi Pengeluaran?"
+        subtitle="Tindakan ini akan menghapus transaksi beserta pencatatan kas dan realisasi anggarannya."
+        icon={<Trash2 size={19} />}
+        size="sm"
+        role="alertdialog"
+        closeOnEsc={!deleting}
+        closeOnOverlay={!deleting}
+        footer={
+          <>
+            <ActionButton variant="outline" disabled={deleting} onClick={closeDialog}>Batal</ActionButton>
+            <ActionButton variant="destructive" loading={deleting} onClick={() => void handleDelete()}>Hapus Transaksi</ActionButton>
+          </>
+        }
+      >
+        <div className="space-y-3 text-sm text-[var(--text-soft)]">
+          <p>Pastikan transaksi yang dipilih memang perlu dihapus.</p>
+          <p>Jika transaksi ini berasal dari Permintaan Dana, permintaan tersebut akan kembali ke status Disetujui agar dapat dibayar kembali.</p>
+          <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)] p-3">
+            <p className="font-semibold text-[var(--fg)]">{targetDelete?.expense_type_name || "Pengeluaran"}</p>
+            <p className="mt-1">{targetDelete?.description || "Tanpa keterangan"}</p>
+            <p className="mt-1 text-xs">{formatDate(targetDelete?.date || "")} · {formatRupiah(Number(targetDelete?.amount || 0))}</p>
+          </div>
         </div>
-
       </BaseModal>
 
+      <BaseModal
+        open={dialog === "success"}
+        onClose={closeDialog}
+        title="Transaksi Dihapus"
+        subtitle="Pencatatan terkait sudah diperbarui."
+        icon={<Trash2 size={19} />}
+        size="sm"
+        footer={<ActionButton variant="primary" onClick={closeDialog}>Selesai</ActionButton>}
+      >
+        <p className="text-sm leading-6 text-[var(--text-soft)]">{dialogMessage}</p>
+      </BaseModal>
+
+      <BaseModal
+        open={dialog === "error"}
+        onClose={closeDialog}
+        title="Penghapusan Gagal"
+        icon={<Trash2 size={19} />}
+        size="sm"
+        footer={<ActionButton variant="primary" onClick={closeDialog}>Tutup</ActionButton>}
+      >
+        <p className="text-sm leading-6 text-[var(--text-soft)]">{dialogMessage}</p>
+      </BaseModal>
     </div>
   );
 }

@@ -2,8 +2,9 @@
 // apps\api\src\database\database.module.ts
 //=========================================
 
-import { Module, Global } from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { DatabaseProvider } from "./database.provider";
 
 @Global()
 @Module({
@@ -21,6 +22,14 @@ import { TypeOrmModule } from "@nestjs/typeorm";
       logging: true,
     }),
   ],
-  exports: [TypeOrmModule],
+
+  providers: [
+    DatabaseProvider,
+  ],
+
+  exports: [
+    TypeOrmModule,
+    DatabaseProvider,
+  ],
 })
 export class DatabaseModule {}

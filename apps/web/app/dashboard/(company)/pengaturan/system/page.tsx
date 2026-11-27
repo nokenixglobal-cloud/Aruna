@@ -11,7 +11,6 @@ import {
   Palette,
   FileText,
   Hash,
-  CalendarRange,
 } from "lucide-react";
 
 import PageHeader from "@/components/ui/common/PageHeader";
@@ -21,8 +20,8 @@ export default function SistemSettingsPage() {
     <div className="px-2 pb-24 space-y-6">
       {/* HEADER */}
       <PageHeader
-        title="Pengaturan Sistem"
-        subtitle="Kelola konfigurasi inti dan aturan global sistem"
+        title="Preferensi Perusahaan"
+        subtitle="Kelola preferensi dan identitas yang digunakan oleh perusahaan"
         icon={<Settings size={24} />}
         className="mt-8" 
       />
@@ -31,8 +30,8 @@ export default function SistemSettingsPage() {
       <div className="grid grid-cols-3 gap-6 mt-6 w-full">
         {/* SISTEM */}
         <MenuCard
-          title="Pengaturan Sistem"
-          desc="Timezone, bahasa, format tanggal, tema tampilan, dan mode maintenance."
+          title="Preferensi Perusahaan"
+          desc="Zona waktu, bahasa, format tanggal, dan tema tampilan perusahaan."
           icon={<Settings size={22} />}
           iconColor="text-teal-500"
           link="/dashboard/pengaturan/system/edit"
@@ -40,8 +39,8 @@ export default function SistemSettingsPage() {
 
         {/* BRANDING */}
         <MenuCard
-          title="Branding Sistem"
-          desc="Logo, warna identitas, favicon, dan gaya visual aplikasi."
+          title="Branding Perusahaan"
+          desc="Logo dan warna identitas visual perusahaan."
           icon={<Palette size={22} />}
           iconColor="text-cyan-500"
           link="/dashboard/pengaturan/system/branding"
@@ -50,7 +49,7 @@ export default function SistemSettingsPage() {
         {/* TEMPLATE DOKUMEN */}
         <MenuCard
           title="Template Dokumen"
-          desc="Template invoice, kwitansi, PO/DO, BAST, kontrak, dan dokumen penting lainnya."
+          desc="Template invoice, kwitansi, PO/DO, BAST, kontrak, dan dokumen perusahaan lainnya."
           icon={<FileText size={22} />}
           iconColor="text-blue-500"
           link="/dashboard/pengaturan/system/templates"
@@ -65,16 +64,6 @@ export default function SistemSettingsPage() {
           link="/dashboard/pengaturan/system/format"
         />
 
-        {/* ===========================
-            PERIODE AKUNTANSI (BARU)
-            =========================== */}
-        <MenuCard
-          title="Periode Akuntansi"
-          desc="Kelola periode akuntansi, buka/tutup buku, dan kontrol aktivitas keuangan per periode."
-          icon={<CalendarRange size={22} />}
-          iconColor="text-amber-500"
-          link="/dashboard/pengaturan/system/periode"
-        />
       </div>
     </div>
   );

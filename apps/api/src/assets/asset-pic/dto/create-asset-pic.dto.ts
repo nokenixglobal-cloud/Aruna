@@ -1,17 +1,12 @@
-//==========================================================
-// apps\api\src\assets\asset-pic\dto\create-asset-pic.dto.ts
-//==========================================================
-
 import {
-  IsUUID,
-  IsString,
-  IsOptional,
-  IsDateString,
   IsArray,
+  IsDateString,
+  IsOptional,
+  IsString,
+  IsUUID,
 } from "class-validator";
 
 export class CreateAssetPicDto {
-
   @IsUUID()
   asset_id: string;
 
@@ -29,13 +24,13 @@ export class CreateAssetPicDto {
   @IsString()
   keterangan?: string;
 
-  /* dokumentasi */
-
   @IsOptional()
   @IsArray()
+  @IsString({ each: true })
   foto?: string[];
 
   @IsOptional()
   @IsArray()
+  @IsString({ each: true })
   dokumen?: string[];
 }

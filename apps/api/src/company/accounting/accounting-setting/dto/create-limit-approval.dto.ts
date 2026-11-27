@@ -1,10 +1,20 @@
 //====================================================================================
-// apps\api\src\company\accounting\accounting-setting\dto\create-limit-approval.dto.ts
+// apps/api/src/company/accounting/accounting-setting/dto/create-limit-approval.dto.ts
 //====================================================================================
 
-import { IsNumber, IsOptional, IsString } from "class-validator";
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class CreateLimitApprovalDto {
+  @IsUUID()
+  @IsNotEmpty()
+  role_id: string;
+
   @IsNumber()
   nominal: number;
 

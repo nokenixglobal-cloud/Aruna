@@ -1,424 +1,262 @@
-//===================================================================
-// apps\web\app\dashboard\(company)\keuangan\pemasukan\tambah\page.tsx
-//===================================================================
-
-
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowLeft, Plus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "@/lib/axios";
-
+import { ArrowLeft, CircleDollarSign, FileText, Save, WalletCards } from "lucide-react";
 import PageHeader from "@/components/ui/common/PageHeader";
-import SummaryCard from "@/components/ui/cards/SummaryCard";
+import GlassCard from "@/components/ui/cards/GlassCard";
+import StickyActionCard from "@/components/ui/cards/StickyActionCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import CartTable, { TableColumn } from "@/components/ui/tables/CartTable";
-
 import DatePicker from "@/components/ui/forms/DatePicker";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import TextInput from "@/components/ui/forms/TextInput";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import BaseModal from "@/components/modals/BaseModal";
+import { createManualIncome, getIncomeMasters } from "../services/income.service";
+import type { IncomeCategory, IncomeOption } from "../types/income";
 
-// ============================
-// TYPES
-// ============================
-type IncomeRow = {
-  id: string;
-  income_date: string;
-  type_name: string;
+type DialogState = {
+  kind: "confirm" | "success" | "error";
+  title: string;
   description: string;
-  reference_no?: string;
-  amount: number;
-  account_name: string;
-  payment_method?: string;
 };
 
-// ============================
-// PAGE
-// ============================
-export default function TambahPemasukanPage() {
+function localToday() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function errorMessage(error: any) {
+  const message = error?.response?.data?.message;
+  return Array.isArray(message) ? message.join(", ") : message || "Transaksi belum dapat disimpan. Periksa data dan coba lagi.";
+}
+
+export default function AddManualIncomePage() {
   const router = useRouter();
+  const [masterLoading, setMasterLoading] = useState(true);
+  const [masterReloadKey, setMasterReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [masterError, setMasterError] = useState("");
+  const [accounts, setAccounts] = useState<IncomeOption[]>([]);
+  const [categories, setCategories] = useState<IncomeCategory[]>([]);
+  const [methods, setMethods] = useState<IncomeOption[]>([]);
+  const [dialog, setDialog] = useState<DialogState | null>(null);
 
-  // ===== UI =====
-  const [openForm, setOpenForm] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [allBalances, setAllBalances] = useState<Record<string, number>>({});
-
-  // ===== FORM STATE =====
-  const [tanggal, setTanggal] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
-  const [akunKas, setAkunKas] = useState("");
-  const [saldoKas, setSaldoKas] = useState<number>(0);
-
-  const [kategori, setKategori] = useState("");
-  const [jenis, setJenis] = useState("");
-
+  const [date, setDate] = useState(localToday);
+  const [accountId, setAccountId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [typeId, setTypeId] = useState("");
+  const [amount, setAmount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
-  const [keterangan, setKeterangan] = useState("");
+  const [description, setDescription] = useState("");
 
-  const [nominal, setNominal] = useState<number>(0);
-  const [nominalDisplay, setNominalDisplay] = useState("");
-
-  // ===== MASTER DATA =====
-  const [akunKasOptions, setAkunKasOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-
-  const [kategoriRaw, setKategoriRaw] = useState<any[]>([]);
-  const [kategoriOptions, setKategoriOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-  const [jenisOptions, setJenisOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
-
-  const [paymentMethods, setPaymentMethods] = useState<
-    { value: string; label: string }[]
-  >([]);
-
-  // ===== LIST =====
-  const [rows, setRows] = useState<IncomeRow[]>([]);
-
-  // ================= FETCH MASTER =================
   useEffect(() => {
-    (async () => {
-      try {
-        const [akunRes, kategoriRes, methodRes] = await Promise.all([
-          axios.get("/company/accounting/accounts"),
-          axios.get("/company/accounting/income-categories"),
-          axios.get("/company/accounting/payment-methods"),
-        ]);
+    let active = true;
+    setMasterLoading(true);
+    setMasterError("");
+    void getIncomeMasters()
+      .then((result) => {
+        if (!active) return;
+        setAccounts(result.accounts);
+        setCategories(result.categories);
+        setMethods(result.methods);
+      })
+      .catch((error) => {
+        if (active) setMasterError(errorMessage(error));
+      })
+      .finally(() => { if (active) setMasterLoading(false); });
+    return () => { active = false; };
+  }, [masterReloadKey]);
 
-        setAkunKasOptions(
-          akunRes.data
-            .filter((a: any) => a.isActive)
-            .map((a: any) => ({
-              value: a.id,
-              label: a.accountName,
-            }))
-        );
-        const methods = methodRes.data?.data || methodRes.data || [];
+  const selectedCategory = categories.find((category) => category.id === categoryId);
+  const types = useMemo(() => (selectedCategory?.types ?? [])
+    .filter((type) => type.is_active ?? type.isActive ?? true)
+    .map((type) => ({ value: type.id, label: type.name })), [selectedCategory]);
 
-        setPaymentMethods(
-          methods.map((m: any) => ({
-            label: m.name,
-            value: m.code,
-          }))
-        );
+  const dirty = date !== localToday() || Boolean(accountId || categoryId || typeId || amount || paymentMethod || referenceNo || description);
+  const valid = Boolean(date && accountId && categoryId && typeId && amount > 0) && !masterLoading && !masterError;
 
-        setKategoriRaw(kategoriRes.data);
-        setKategoriOptions(
-          kategoriRes.data.map((c: any) => ({
-            value: c.id,
-            label: c.name,
-          }))
-        );
-      } catch (e) {
-        console.error("FETCH MASTER ERROR", e);
-      }
-    })();
-  }, []);
-
-  // ================= SALDO CARD =================  
-  useEffect(() => {
-    if (akunKasOptions.length === 0) return;
-
-    (async () => {
-      const balances: Record<string, number> = {};
-
-      await Promise.all(
-        akunKasOptions.map(async (acc) => {
-          try {
-            const res = await axios.get(
-              `/company/accounting/cash-accounts/${acc.value}/balance`
-            );
-            balances[acc.label] = Number(res.data.balance || 0);
-          } catch {
-            balances[acc.label] = 0;
-          }
-        })
-      );
-
-      setAllBalances(balances);
-    })();
-  }, [akunKasOptions]);
-
-
-  // ================= DEPENDENT JENIS =================
-  useEffect(() => {
-    if (!kategori) {
-      setJenis("");
-      setJenisOptions([]);
+  const goBack = () => router.push("/dashboard/keuangan/pemasukan");
+  const requestCancel = () => {
+    if (dirty) {
+      setDialog({ kind: "confirm", title: "Batalkan pencatatan?", description: "Data yang sudah diisi akan dibuang." });
       return;
     }
+    goBack();
+  };
 
-    const selected = kategoriRaw.find((c) => c.id === kategori);
-    if (!selected) return;
-
-    setJenisOptions(
-      (selected.types || []).map((t: any) => ({
-        value: t.id,
-        label: t.name,
-      }))
-    );
-  }, [kategori, kategoriRaw]);
-
-  // ================= SALDO REALTIME =================
-useEffect(() => {
-  if (!akunKas) {
-    setSaldoKas(0);
-    return;
-  }
-
-  (async () => {
+  const submit = async () => {
+    if (!valid) return;
+    setSaving(true);
     try {
-      const res = await axios.get(
-        `/company/accounting/cash-accounts/${akunKas}/balance`
-      );
-      setSaldoKas(Number(res.data.balance || 0));
-    } catch {
-      setSaldoKas(0);
-    }
-  })();
-}, [akunKas]);
-
-  // ================= FETCH LIST =================
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await axios.get(
-          "/company/accounting/income-records"
-        );
-        setRows(res.data);
-      } catch (e) {
-        console.error("FETCH LIST ERROR", e);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
-  // ================= SUBMIT =================
-  const handleSubmit = async () => {
-    if (!akunKas || !kategori || !jenis || !nominal) return;
-
-    try {
-      await axios.post("/company/accounting/income-records", {
-        income_date: tanggal,
-        cash_account_id: akunKas,
-        category_id: kategori,
-        type_id: jenis,
-        amount: nominal,
-        payment_method: paymentMethod,
-        reference_no: referenceNo,
-        description: keterangan,
+      await createManualIncome({
+        income_date: date,
+        cash_account_id: accountId,
+        category_id: categoryId,
+        type_id: typeId,
+        amount,
+        payment_method: paymentMethod || undefined,
+        reference_no: referenceNo.trim() || undefined,
+        description: description.trim() || undefined,
       });
-
-      setOpenForm(false);
-      setReferenceNo("");
-      setPaymentMethod("");
-      setKeterangan("");
-      setNominal(0);
-      setNominalDisplay("");
-
-      // reload list
-      const res = await axios.get(
-        "/company/accounting/income-records"
-      );
-      setRows(res.data);
-    } catch (e) {
-      console.error("SAVE ERROR", e);
+      setDialog({ kind: "success", title: "Pemasukan tersimpan", description: "Penerimaan manual sudah dicatat dan diposting ke ledger kas." });
+    } catch (error) {
+      setDialog({ kind: "error", title: "Pemasukan gagal disimpan", description: errorMessage(error) });
+    } finally {
+      setSaving(false);
     }
   };
 
-  // ================= TABLE =================
-  const columns: TableColumn<any>[] = [
-    { key: "no", label: "No" },
-    { key: "income_date", label: "Tanggal" },
-    { key: "type_name", label: "Jenis Pemasukan" },
-    { key: "description", label: "Keterangan" },
-    { key: "reference_no", label: "No. Bukti" },
-    { key: "amountFormatted", label: "Nominal", align: "right" },
-    { key: "account_name", label: "Akun Kas" },
-    { key: "payment_method", label: "Metode" },
-  ];
+  const closeDialog = () => {
+    if (dialog?.kind === "success") {
+      router.push("/dashboard/keuangan/pemasukan/list");
+      return;
+    }
+    setDialog(null);
+  };
 
-  const tableData = rows.map((r, i) => ({
-    ...r,
-    no: i + 1,
-    amountFormatted: Number(r.amount).toLocaleString("id-ID"),
-  }));
-
-  const isFormValid =
-    tanggal &&
-    akunKas &&
-    kategori &&
-    jenis &&
-    nominal > 0;  
-
-  // ============================ UI ============================
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div className="space-y-6 px-2 pb-32 text-[var(--fg)]">
       <PageHeader
-        title="Kas Masuk"
-        subtitle="Pencatatan pemasukan kas perusahaan"
-        className="mt-8"
-        actions={
-          <ActionButton
-            variant="outline"
-            icon={ArrowLeft}
-            onClick={() => router.back()}
-          >
-            Kembali
-          </ActionButton>
-        }
+        title="Catat Pemasukan Manual"
+        subtitle="Catat penerimaan yang tidak berasal dari penjualan unit atau pelunasan piutang."
+        icon={<CircleDollarSign size={24} />}
+        gradient
+        className="mt-6"
+        actions={<ActionButton variant="outline" icon={ArrowLeft} onClick={requestCancel}>Kembali</ActionButton>}
       />
 
-      {/* ===== RINGKASAN SALDO KAS ===== */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {akunKasOptions.map((acc) => (
-          <SummaryCard
-            key={acc.value}
-            title={acc.label}
-            value={`Rp ${(allBalances[acc.label] || 0).toLocaleString("id-ID")}`}
-          />
-        ))}
-      </div>
+      {masterError ? (
+        <GlassCard className="p-5">
+          <p className="text-sm font-semibold text-[var(--danger)]">Data pilihan belum dapat dimuat</p>
+          <p className="mt-1 text-xs text-[var(--text-soft)]">{masterError}</p>
+          <div className="mt-4">
+            <ActionButton variant="outline" onClick={() => setMasterReloadKey((key) => key + 1)}>Muat Ulang</ActionButton>
+          </div>
+        </GlassCard>
+      ) : (
+        <GlassCard className="space-y-5 p-4 sm:p-6">
+          <div className="flex items-start gap-3 border-b border-[var(--border-soft)] pb-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--primary)]">
+              <WalletCards size={19} />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold">Informasi Penerimaan</h2>
+              <p className="mt-1 text-xs leading-5 text-[var(--text-soft)]">
+                Penjualan unit dan pelunasan piutang masuk otomatis. Gunakan form ini untuk penerimaan lain agar tidak terjadi pencatatan ganda.
+              </p>
+            </div>
+          </div>
 
-      {!openForm && (
-        <ActionButton
-          variant="primary"
-          icon={<Plus size={20} />}
-          onClick={() => setOpenForm(true)}
+          {masterLoading ? (
+            <div className="flex items-center gap-3 py-8 text-sm text-[var(--text-soft)]">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border-soft)] border-t-[var(--primary)]" />
+              Memuat akun dan kategori pemasukan…
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              <DatePicker
+                label="Tanggal Penerimaan"
+                value={date}
+                onChange={(value) => setDate(value ?? "")}
+                required
+              />
+              <SearchableSelect
+                label="Akun Kas/Rekening"
+                options={accounts}
+                value={accountId}
+                onChange={setAccountId}
+                placeholder="Pilih akun penerima"
+                helperText={accounts.length ? undefined : "Tambahkan akun kas/rekening aktif di pengaturan keuangan."}
+                required
+              />
+              <SearchableSelect
+                label="Kategori Pemasukan"
+                options={categories.map((category) => ({ value: category.id, label: category.name }))}
+                value={categoryId}
+                onChange={(value) => { setCategoryId(value); setTypeId(""); }}
+                placeholder="Pilih kategori"
+                helperText={categories.length ? undefined : "Tambahkan kategori dan jenis pemasukan di pengaturan keuangan."}
+                required
+              />
+              <SearchableSelect
+                label="Jenis Pemasukan"
+                options={types}
+                value={typeId}
+                onChange={setTypeId}
+                placeholder={categoryId ? "Pilih jenis" : "Pilih kategori dahulu"}
+                disabled={!categoryId}
+                required
+              />
+              <TextInput
+                label="Nominal Penerimaan"
+                value={amount || ""}
+                onValueChange={(value) => setAmount(Number(value) || 0)}
+                format="thousand"
+                prefix="Rp"
+                placeholder="0"
+                inputMode="numeric"
+                required
+              />
+              <SearchableSelect
+                label="Metode Pembayaran"
+                options={methods}
+                value={paymentMethod}
+                onChange={setPaymentMethod}
+                placeholder="Pilih metode (opsional)"
+              />
+              <TextInput
+                label="No. Bukti / Referensi"
+                value={referenceNo}
+                onChange={setReferenceNo}
+                placeholder="Nomor bukti transaksi (opsional)"
+                iconLeft={<FileText size={15} />}
+              />
+              <TextInput
+                label="Keterangan"
+                value={description}
+                onChange={setDescription}
+                placeholder="Contoh: bunga bank atau pendapatan lain-lain"
+              />
+            </div>
+          )}
+        </GlassCard>
+      )}
+
+      <StickyActionCard
+        icon={<CircleDollarSign size={17} />}
+        title="Simpan Pemasukan"
+        description="Pastikan penerimaan ini belum tercatat dari transaksi operasional lain."
+        actionsClassName="w-full sm:w-auto"
+        actions={(
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <ActionButton variant="outline" className="min-w-[104px] sm:min-w-28" onClick={requestCancel} disabled={saving}>Batal</ActionButton>
+            <ActionButton icon={Save} className="min-w-[144px] sm:min-w-36" onClick={submit} loading={saving} disabled={!valid || saving}>Simpan Pemasukan</ActionButton>
+          </div>
+        )}
+      />
+
+      {dialog && (
+        <BaseModal
+          open
+          onClose={closeDialog}
+          title={dialog.title}
+          subtitle={dialog.kind === "confirm" ? "Periksa kembali sebelum melanjutkan." : undefined}
+          icon={<CircleDollarSign size={19} />}
+          size="sm"
+          role={dialog.kind === "confirm" ? "alertdialog" : "dialog"}
+          footer={(
+            <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              {dialog.kind === "confirm" && <ActionButton variant="outline" onClick={() => setDialog(null)} className="w-full sm:w-auto sm:min-w-28">Lanjut Mengisi</ActionButton>}
+              <ActionButton variant={dialog.kind === "confirm" ? "danger" : "primary"} onClick={dialog.kind === "confirm" ? goBack : closeDialog} className="w-full sm:w-auto sm:min-w-32">
+                {dialog.kind === "confirm" ? "Buang Data" : dialog.kind === "success" ? "Lihat Riwayat" : "Mengerti"}
+              </ActionButton>
+            </div>
+          )}
         >
-          Pemasukan
-        </ActionButton>
+          <p className="text-sm leading-6 text-[var(--text-soft)]">{dialog.description}</p>
+        </BaseModal>
       )}
-
-      {openForm && (
-        <div className="rounded-xl border p-6 bg-white dark:bg-black/20 space-y-6">
-
-          {/* BARIS 1 */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <DatePicker
-              label="Tanggal"
-              value={tanggal}
-              onChange={(val:any)=>{
-                if (val instanceof Date) {
-                  setTanggal(val.toISOString().slice(0,10));
-                } else {
-                  setTanggal(val ?? "");
-                }
-              }}
-            />
-
-            <SelectDropdown
-              label="Akun Kas"
-              value={akunKas}
-              onChange={(val:any)=>{
-                const id = typeof val === "object" ? val.value : val;
-                setAkunKas(id);
-              }}
-              options={akunKasOptions}
-            />
-
-
-            <TextInput
-              label="Saldo Kas"
-              value={`Rp ${saldoKas.toLocaleString("id-ID")}`}
-              disabled
-            />
-          </div>
-
-          {/* BARIS 2 */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <SelectDropdown
-              label="Kategori"
-              value={kategori}
-              onChange={(val:any)=>setKategori(val?.value ?? val)}
-              options={kategoriOptions}
-            />
-            <SelectDropdown
-              label="Jenis"
-              value={jenis}
-              onChange={(val:any)=>setJenis(val?.value ?? val)}
-              options={jenisOptions}
-              disabled={!kategori}
-            />
-
-            <TextInput
-              label="Nominal"
-              prefix="Rp"
-              value={nominalDisplay}
-              onChange={(val:any) => {
-                const raw =
-                  typeof val === "string"
-                    ? val
-                    : val?.target?.value ?? "";
-
-                const angka = raw.replace(/[^0-9]/g, "");
-
-                if (!angka) {
-                  setNominal(0);
-                  setNominalDisplay("");
-                  return;
-                }
-
-                const num = Number(angka);
-                setNominal(num);
-                setNominalDisplay(num.toLocaleString("id-ID"));
-              }}
-            />
-
-          </div>
-
-          {/* BARIS 3 */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <SelectDropdown
-              label="Metode Pembayaran"
-              value={paymentMethod}
-              onChange={(val:any)=>setPaymentMethod(val?.value ?? val)}
-              options={paymentMethods}
-              placeholder="Pilih Metode"
-            />
-
-            <TextInput
-              label="No. Bukti / Referensi"
-              value={referenceNo}
-              onChange={(val:any)=>setReferenceNo(val?.target?.value ?? val ?? "")}
-            />
-
-            <TextInput
-              label="Keterangan"
-              value={keterangan}
-              onChange={(val:any)=>setKeterangan(val?.target?.value ?? val ?? "")}
-            />
-          </div>
-
-          <div className="flex gap-2 pt-4">
-            <ActionButton
-              variant="outline"
-              className="w-40 justify-center"
-              onClick={() => setOpenForm(false)}
-            >
-              Tutup
-            </ActionButton>
-
-            <ActionButton
-              variant="primary"
-              className="w-40 justify-center"
-              onClick={handleSubmit}
-              disabled={!isFormValid}
-            >
-              Simpan Pemasukan
-            </ActionButton>
-          </div>
-        </div>
-      )}
-
-      <CartTable columns={columns} data={tableData} striped hoverable />
     </div>
   );
 }

@@ -6,7 +6,6 @@ import {
   Controller,
   Post,
   Get,
-  Put,
   Param,
   Body,
   Req,
@@ -54,13 +53,4 @@ export class MutasiController {
 		return this.service.detail(this.getCompanyId(req), id);
 	}  
 
-  @Put(':id/approve')
-  approve(@Req() req: any, @Param('id') id: string) {
-    return this.service.approve(this.getCompanyId(req), id);
-  }
-
-  @Put(':id/reject')
-  reject(@Req() req: any, @Param('id') id: string) {
-    return this.service.reject(this.getCompanyId(req), id);
-  }
 }

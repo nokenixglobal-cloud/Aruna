@@ -1,45 +1,26 @@
-//===========================================
-// apps\web\app\dashboard\layout.tsx // psql -U postgres -d aruna_db //
-//===========================================
+//==================================
+// apps/web/app/dashboard/layout.tsx
+//==================================
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import {
+  useState,
+  useCallback,
+} from "react";
 import { usePathname } from "next/navigation";
 
-// UI & Layout
 import { ThemeProvider } from "../../components/ui/theme/ThemeProvider";
-import Sidebar from "../../components/Sidebar";
+import Sidebar from "../../components/sidebar/Sidebar";
 import Header from "../../components/Header";
 
-// Contexts
-import { DashboardModeProvider } from "@/app/dashboard/DashboardModeContext";
-import { DashboardDataProvider } from "@/app/dashboard/DashboardDataContext";
+import { DashboardModeProvider } from "@/app/dashboard/_core/DashboardModeContext";
+import DashboardProvider from "@/app/dashboard/_core/DashboardProvider";
+import DashboardAccessGuard from "@/app/dashboard/_core/DashboardAccessGuard";
 import { SystemFormatProvider } from "@/contexts/SystemFormatContext";
 
-// Constants (dipertahankan)
-import { BIDANG_USAHA_MASTER } from "@/constants/bidangUsaha";
-import SubHeaderApotik from "@/components/subheader/SubHeaderApotik";
-import SubHeaderFinance from "@/components/subheader/SubHeaderFinance";
-import SubHeaderHospitality from "@/components/subheader/SubHeaderHospitality";
-import SubHeaderKesehatan from "@/components/subheader/SubHeaderKesehatan";
-import SubHeaderKonstruksi from "@/components/subheader/SubHeaderKonstruksi";
-import SubHeaderMediaKreatif from "@/components/subheader/SubHeaderMediaKreatif";
-import SubHeaderLogistik from "@/components/subheader/SubHeaderLogistik";
-import SubHeaderOrganisasi from "@/components/subheader/SubHeaderOrganisasi";
-import SubHeaderCafeResto from "@/components/subheader/SubHeaderCafeResto";
-import SubHeaderJasaProduksi from "@/components/subheader/SubHeaderJasaProduksi";
-import SubHeaderPerdaganganRetail from "@/components/subheader/SubHeaderPerdaganganRetail";
-import SubHeaderAsetFasilitas from "@/components/subheader/SubHeaderAsetFasilitas";
-import SubHeaderHRPayroll from "@/components/subheader/SubHeaderHRPayroll";
-import SubHeaderKeuangan from "@/components/subheader/SubHeaderKeuangan";
-import SubHeaderLaporan from "@/components/subheader/SubHeaderLaporan";
-import SubHeaderCompanyProfile from "@/components/subheader/SubHeaderCompanyProfile";
-
-import SubHeaderAnggotaSHU from "@/components/subheader/SubHeaderAnggotaSHU";
-import SubHeaderPengaturan from "@/components/subheader/SubHeaderPengaturan";
-import SubHeaderRentalService from "@/components/subheader/SubHeaderRentalService";
-
+import SubHeader from "@/components/subheader/SubHeader";
+import { NotificationSoundProvider } from "@/shared/base-features/pengaturan/notification-settings";
 
 export default function DashboardLayout({
   children,
@@ -49,10 +30,17 @@ export default function DashboardLayout({
   modal?: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isEmployeeDashboard = pathname.startsWith("/dashboard/employee");
+  const isContextDashboard = /^\/dashboard\/[0-9a-f-]{36}(?:\/|$)/i.test(pathname);
+  /*
+   * =====================================================
+   * SIDEBAR STATE
+   *
+   * true  = expanded
+   * false = collapsed / icon rail
+   * =====================================================
+   */
 
-  // =====================================================
-  // SIDEBAR STATE
-  // =====================================================
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleSidebar = useCallback(() => {
@@ -63,173 +51,106 @@ export default function DashboardLayout({
     setIsOpen(false);
   }, []);
 
-  // =====================================================
-  // AUTO HIDE SIDEBAR SAAT ROUTE BERUBAH
-  // =====================================================
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  /*
+   * =====================================================
+   * SIDEBAR WIDTH
+   * =====================================================
+   */
 
-  // =====================================================
-  // GLOBAL STATES
-  // =====================================================
-  const [user, setUser] = useState<any>(null);
-  const [company, setCompany] = useState<any>(null);
-  const [units, setUnits] = useState<any[]>([]);
-  const [companyLogo, setCompanyLogo] = useState<any>(null);
+  const sidebarWidth = isOpen
+    ? "300px"
+    : "72px";
 
-  // =====================================================
-  // HELPER: NORMALISASI KODE BIDANG USAHA
-  // (DIPERTAHANKAN — JANGAN DIHAPUS)
-  // =====================================================
-  const resolveBidangKode = (unit: any): string | null => {
-    return (
-      unit?.bidang_usaha?.[0]?.kode ||
-      unit?.bidang_usaha?.[0]?.slug ||
-      unit?.bidang_kode ||
-      unit?.kode ||
-      null
-    );
-  };
+  /*
+   * =====================================================
+   * RENDER
+   * =====================================================
+   */
 
-  // =====================================================
-  // FETCH USER — FINAL FIX
-  // company & units ikut kembali
-  // =====================================================
-  async function getUserData() {
-    try {
-      const API =
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-
-      const res = await fetch(`${API}/auth/user/me`, {
-        cache: "no-store",
-        credentials: "include",
-      });
-
-      if (!res.ok) return null;
-
-      const json = await res.json();
-      const user = json?.user ?? null;
-
-      if (!user) return null;
-
-      return {
-        user,
-        company: user.company ?? null,
-        units: Array.isArray(user.units) ? user.units : [],
-      };
-    } catch (err) {
-      console.error("Gagal fetch user:", err);
-      return null;
-    }
-  }
-
-  // =====================================================
-  // INIT LOAD — FINAL
-  // RAW company & units dari backend
-  // =====================================================
-  useEffect(() => {
-    getUserData()
-      .then((u) => {
-        if (!u) return;
-
-        setUser(u.user);
-        setCompany(u.company ?? null);
-        setUnits(Array.isArray(u.units) ? u.units : []);
-
-        // company RAW (tenant-based)
-        const comp = u.company ?? null;
-        setCompany(comp);
-        setCompanyLogo(comp?.company_logo ?? null);
-
-        // units RAW — tidak di-remap
-        const rawUnits = Array.isArray(u?.units) ? u.units : [];
-        setUnits(rawUnits);
-      })
-      .catch(() => {
-        setUser(null);
-        setCompany(null);
-        setUnits([]);
-        setCompanyLogo(null);
-      });
-  }, []);
-
-  // =====================================================
-  // RENDER
-  // =====================================================
   return (
     <SystemFormatProvider>
       <ThemeProvider>
         <DashboardModeProvider>
-          <DashboardDataProvider
-            value={{
-              user,
-              company,
-              units,
-              companyLogo,
-              isLoading: false,
-            }}
-          >
-            <div className="relative min-h-screen overflow-visible bg-transparent dark:bg-[#020617]">
-              {/* OVERLAY SIDEBAR */}
-              {isOpen && (
-                <div
-                  onClick={closeSidebar}
-                  className="fixed inset-0 bg-black/40 z-40"
+          <DashboardProvider>
+
+            <DashboardAccessGuard isEmployeeDashboard={isEmployeeDashboard}>
+            <NotificationSoundProvider>
+            <div
+              className="
+                relative
+                min-h-screen
+                overflow-visible
+                bg-transparent
+                dark:bg-[#020617]
+              "
+              style={{
+                "--sidebar-width":
+                  sidebarWidth,
+              } as React.CSSProperties}
+            >
+
+              {/* =================================================
+                  SIDEBAR
+              ================================================= */}
+
+              {!isEmployeeDashboard && (
+                <Sidebar
+                  isOpen={isOpen}
+                  onClose={closeSidebar}
                 />
               )}
 
-              <Sidebar
-                isOpen={isOpen}
-                onClose={closeSidebar}
-                user={user}
-                company={company}
-                units={units}
-              />
-              
-              {/* SUB HEADER BIDANG USAHA */}
-              {pathname.includes("/apotik") && <SubHeaderApotik />}
-              {pathname.includes("/finance") && <SubHeaderFinance />}
-              {pathname.includes("/hospitality") && <SubHeaderHospitality />}
-              {pathname.includes("/kesehatan") && <SubHeaderKesehatan />}
-              {pathname.includes("/konstruksi") && <SubHeaderKonstruksi />}
-              {pathname.includes("/kreatif") && <SubHeaderMediaKreatif />}
-              {pathname.includes("/logistik") && <SubHeaderLogistik />}
-              {pathname.includes("/organisasi") && <SubHeaderOrganisasi />}
-              {pathname.includes("/cafe-resto") && <SubHeaderCafeResto />}
-              {pathname.includes("/jasa-produksi") && <SubHeaderJasaProduksi />}
-              {pathname.includes("/perdagangan-retail") && <SubHeaderPerdaganganRetail />}
-              {pathname.includes("/rental-service") && <SubHeaderRentalService />}
+              {/* =================================================
+                  HEADER
+              ================================================= */}
 
-              {pathname.startsWith("/dashboard/assets") && <SubHeaderAsetFasilitas />}
-              {pathname.startsWith("/dashboard/hr-payroll") && <SubHeaderHRPayroll />}
-              {pathname.startsWith("/dashboard/keuangan") && <SubHeaderKeuangan />}
-              {pathname.startsWith("/dashboard/reports") && <SubHeaderLaporan />}
-              {pathname.startsWith("/dashboard/pengaturan") && <SubHeaderPengaturan />}  
-
-              {pathname.startsWith("/dashboard/company-profile") && <SubHeaderCompanyProfile />}  
-              {pathname.startsWith("/dashboard/anggota-shu") && <SubHeaderAnggotaSHU />}  
-
-              {/* CONTENT AREA */}
-              <div className="relative z-20 flex flex-col h-full w-full">
+              {!isEmployeeDashboard && (
                 <Header
                   onToggleSidebar={toggleSidebar}
-                  user={user}
-                  company={company}
-                  companyLogo={companyLogo}
-                  units={units}
+                  sidebarWidth={sidebarWidth}
                 />
+              )}
 
-                {/* MAIN CONTENT */}
-                <main className="flex-1 overflow-visible pt-[92px] px-4 lg:px-6 pb-20">
-                  {children}
-                </main>
-              </div>
+              {/* =================================================
+                  SUB HEADER
+              ================================================= */}
+
+              {!isEmployeeDashboard && !isContextDashboard && (
+                <SubHeader sidebarWidth={sidebarWidth} />
+              )}
+
+              {/* =================================================
+                  CONTENT
+              ================================================= */}
+
+              <main
+                className={`
+                  relative
+                  z-20
+                  min-h-screen
+                  overflow-visible
+                  pb-20
+                  px-4
+                  transition-[margin]
+                  duration-300
+                  ease-in-out
+                  lg:px-6
+                  ${isEmployeeDashboard ? "pt-0" : "pt-[92px]"}
+                `}
+                style={{
+                  marginLeft: isEmployeeDashboard ? "0px" : sidebarWidth,
+                }}
+              >
+                {children}
+              </main>
+
             </div>
 
-            {/* MODAL SLOT */}
             {modal}
-          </DashboardDataProvider>
+            </NotificationSoundProvider>
+            </DashboardAccessGuard>
+
+          </DashboardProvider>
         </DashboardModeProvider>
       </ThemeProvider>
     </SystemFormatProvider>

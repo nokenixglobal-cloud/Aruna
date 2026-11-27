@@ -3,17 +3,19 @@
 // ====================================================================
 
 import {
-  IsNumber,
-  IsString,
   IsIn,
-} from 'class-validator';
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class PaymentDto {
   @IsString()
   method: string;
 
-  @IsIn(['full', 'dp'])
-  payMode: 'full' | 'dp';
+  @IsIn(["full", "dp"])
+  payMode: "full" | "dp";
 
   @IsNumber()
   paid: number;
@@ -23,4 +25,12 @@ export class PaymentDto {
 
   @IsNumber()
   remaining: number;
+
+  @IsOptional()
+  @IsUUID()
+  cash_account_id?: string | null;
+
+  @IsOptional()
+  @IsString()
+  payment_channel?: string | null;
 }

@@ -8,7 +8,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { CompanyUnitEntity } from "./entities/company-units.entity";
 import { PosPricingSettingsEntity } from './unit-settings/entities/pos-pricing-settings.entity';
 import { UnitSettingsEntity } from "./unit-settings/entities/unit-settings.entity";
-import { Account } from "../company/accounting/accounting-setting/entities/accounts.entity";
+import { CashAccountEntity } from "../company/accounting/cash-accounts/entities/cash-account.entity";
 import { PaymentMethod } from "../company/accounting/accounting-setting/entities/payment-method.entity";
 
 import { CompanyUnitsController } from "./company-units.controller";
@@ -25,7 +25,7 @@ import { UnitIdentityModule } from "./unit-identity/unit-identity.module";
       CompanyUnitEntity,
       UnitSettingsEntity,
       PosPricingSettingsEntity,
-      Account,
+      CashAccountEntity,
       PaymentMethod,
     ]),
     UnitIdentityModule,

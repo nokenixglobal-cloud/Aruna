@@ -17,16 +17,32 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import { AuthGuard } from "@nestjs/passport";
 import { EventService } from "../services/event.service";
-import { diskStorage } from "multer";
-import { extname, join } from "path";
-import * as fs from "fs";
+import { memoryStorage } from "multer";
+import { extname } from "path";
+import { randomUUID } from "crypto";
+import { BadRequestException } from "@nestjs/common";
+import { S3ObjectStorageService } from "../../../upload/s3-object-storage.service";
 
-const uploadDir = join(process.cwd(), "uploads/event-banner");
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+const allowedImageTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 @Controller("events")
 export class EventController {
-  constructor(private service: EventService) {}
+  constructor(
+    private service: EventService,
+    private readonly s3Storage: S3ObjectStorageService,
+  ) {}
+
+  private async saveBanner(file?: Express.Multer.File) {
+    if (!file) return undefined;
+    const extension = extname(file.originalname).toLowerCase();
+    if (!file.buffer?.length || !allowedImageTypes.has(file.mimetype) || ![".png", ".jpg", ".jpeg", ".webp"].includes(extension)) {
+      throw new BadRequestException("Format banner harus PNG, JPG, atau WebP.");
+    }
+    const filename = `event-${randomUUID()}${extension}`;
+    await this.s3Storage.put(`event-banner/${filename}`, file.buffer, file.mimetype);
+    file.filename = filename;
+    return file;
+  }
 
   // PUBLIC
   @Get("public")
@@ -51,13 +67,7 @@ export class EventController {
   @UseGuards(AuthGuard("jwt-user"))
   @UseInterceptors(
     FileInterceptor("banner", {
-      storage: diskStorage({
-        destination: uploadDir,
-        filename: (_, file, cb) => {
-          const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-          cb(null, `event-${unique}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 2 * 1024 * 1024 },
     }),
   )
@@ -66,7 +76,7 @@ export class EventController {
     @Req() req,
     @Body() body,
   ) {
-    return this.service.createFromForm(body, file, req.user);
+    return this.saveBanner(file).then((saved) => this.service.createFromForm(body, saved, req.user));
   }
 
   // ================= UPDATE EVENT =================
@@ -74,13 +84,7 @@ export class EventController {
   @UseGuards(AuthGuard("jwt-user"))
   @UseInterceptors(
     FileInterceptor("banner", {
-      storage: diskStorage({
-        destination: uploadDir,
-        filename: (_, file, cb) => {
-          const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-          cb(null, `event-${unique}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 2 * 1024 * 1024 },
     }),
   )
@@ -89,7 +93,7 @@ export class EventController {
     @UploadedFile() file: Express.Multer.File,
     @Body() body,
   ) {
-    return this.service.update(id, body, file);
+    return this.saveBanner(file).then((saved) => this.service.update(id, body, saved));
   }
 
   @Put(":id/delete")

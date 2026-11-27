@@ -5,14 +5,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  CalendarCheck2,
+  Clock3,
+  UserCheck,
+  UserMinus,
+  UsersRound,
+} from "lucide-react";
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
 import SummaryCard from "@/components/ui/cards/SummaryCard";
 import DatePicker from "@/components/ui/forms/DatePicker";
-import SelectPremium from "@/components/ui/forms/SelectPremium";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import SearchInput from "@/components/ui/forms/SearchInput";
+import DataTable, { type DataTableColumn } from "@/components/ui/forms/DataTable";
 import BaseModal from "@/components/modals/BaseModal";
 import ActionButton from "@/components/ui/buttons/ActionButton";
+import EmployeeRequestsPanel from "./components/EmployeeRequestsPanel";
+import AbsensiSectionSwitch, { type AbsensiSection } from "./components/AbsensiSectionSwitch";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
@@ -22,6 +32,7 @@ type Attendance = {
   nama: string;
   unit_name?: string;
   jabatan_name?: string;
+  penempatan_name?: string;
 
   jam_masuk?: string;
   jam_pulang?: string;
@@ -35,7 +46,28 @@ type Attendance = {
   foto_selfie?: string;
 };
 
+function formatTime(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+function attendanceStatusClass(status: string) {
+  switch (status.toLowerCase()) {
+    case "hadir": return "bg-emerald-500/10 text-emerald-700";
+    case "telat": return "bg-amber-500/10 text-amber-700";
+    case "izin":
+    case "cuti":
+    case "sakit": return "bg-blue-500/10 text-blue-700";
+    case "alfa": return "bg-red-500/10 text-red-700";
+    default: return "bg-[var(--surface-soft)] text-[var(--text-soft)]";
+  }
+}
+
 export default function AbsensiPage() {
+  const [activeSection, setActiveSection] = useState<AbsensiSection>("attendance");
   const [data, setData] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,10 +90,6 @@ export default function AbsensiPage() {
 
     setLoading(true);
     try {
-      const dateStr = new Date(selectedDate)
-        .toISOString()
-        .split("T")[0];
-
       const res = await fetch(
         `${API}/company-hrd/absensi?date=${selectedDate ?? ""}`,
         { credentials: "include" }
@@ -100,40 +128,109 @@ export default function AbsensiPage() {
     alfa: data.filter((d) => d.status === "alfa").length,
   };
 
+  const columns: DataTableColumn<Attendance>[] = [
+    {
+      key: "row_number",
+      label: "NO.",
+      width: "5%",
+      align: "center",
+      render: (_row, index) => <span className="text-[var(--text-soft)]">{index + 1}</span>,
+    },
+    {
+      key: "nama",
+      label: "KARYAWAN",
+      width: "19%",
+      render: (row) => <span className="font-semibold">{row.nama || "—"}</span>,
+    },
+    {
+      key: "penempatan_name",
+      label: "PENEMPATAN",
+      width: "16%",
+      render: (row) => <span className="text-[var(--text-soft)]">{row.penempatan_name || "Kantor Pusat"}</span>,
+    },
+    {
+      key: "jabatan_name",
+      label: "JABATAN",
+      width: "16%",
+      render: (row) => <span className="text-[var(--text-soft)]">{row.jabatan_name || "—"}</span>,
+    },
+    {
+      key: "jam_masuk",
+      label: "MASUK",
+      width: "11%",
+      render: (row) => <span className="whitespace-nowrap">{formatTime(row.jam_masuk)}</span>,
+    },
+    {
+      key: "jam_pulang",
+      label: "PULANG",
+      width: "11%",
+      render: (row) => <span className="whitespace-nowrap">{formatTime(row.jam_pulang)}</span>,
+    },
+    {
+      key: "lembur_menit",
+      label: "LEMBUR",
+      width: "10%",
+      render: (row) => <span className="whitespace-nowrap">{row.lembur_menit ? `${row.lembur_menit} mnt` : "—"}</span>,
+    },
+    {
+      key: "status",
+      label: "STATUS",
+      width: "12%",
+      render: (row) => <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ${attendanceStatusClass(row.status)}`}>{row.status || "—"}</span>,
+    },
+  ];
+
   return (
-    <div className="px-4 pb-24 space-y-8">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
       <PageHeader
-        title="Monitoring Absensi"
-        subtitle="Data kehadiran harian karyawan"
-        className="mt-8"
+        title="Absensi & Cuti"
+        subtitle="Pantau kehadiran dan pengajuan izin, cuti, serta lembur karyawan"
+        className="mt-6"
       />
+      {activeSection === "requests" ? (
+        <EmployeeRequestsPanel section={activeSection} onSectionChange={setActiveSection} />
+      ) : <>
       {/* ================= SUMMARY CARDS ================= */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
         <SummaryCard
-          title="Total Karyawan"
+          icon={UsersRound}
+          title="Total Tercatat"
           value={summary.total}
         />
         <SummaryCard
+          icon={UserCheck}
           title="Hadir"
           value={summary.hadir}
           accent="emerald"
         />
         <SummaryCard
+          icon={Clock3}
           title="Telat"
           value={summary.telat}
           accent="yellow"
         />
         <SummaryCard
+          icon={CalendarCheck2}
           title="Izin / Cuti"
           value={summary.cuti}
           accent="blue"
         />
         <SummaryCard
+          icon={UserMinus}
           title="Alfa"
           value={summary.alfa}
           accent="red"
         />
       </div>
+
+      <AbsensiSectionSwitch value={activeSection} onChange={setActiveSection} />
 
 {/* ================= FILTER BAR ================= */}
 <GlassCard>
@@ -149,7 +246,7 @@ export default function AbsensiPage() {
 
     {/* 1 */}
     <div className="lg:col-span-1">
-      <SelectPremium
+      <SearchableSelect
         value={statusFilter}
         onChange={(v: any) => setStatusFilter(v)}
         options={[
@@ -169,9 +266,7 @@ export default function AbsensiPage() {
       <SearchInput
         placeholder="Cari nama karyawan..."
         value={search}
-        onChange={(e: any) =>
-          setSearch(e.target.value)
-        }
+        onChange={setSearch}
       />
     </div>
 
@@ -179,66 +274,18 @@ export default function AbsensiPage() {
 </GlassCard>
 
       {/* ================= TABLE ================= */}
-      <GlassCard className="space-y-4">
-        <div className="grid grid-cols-8 gap-2 px-4 py-3 text-xs font-semibold border-b">
-          <div>No</div>
-          <div>Nama</div>
-          <div>Jabatan</div>
-          <div>Masuk</div>
-          <div>Pulang</div>
-          <div>Lembur</div>
-          <div>Status</div>
-          <div>Aksi</div>
-        </div>
-
-        {filtered.map((k, i) => (
-          <div
-            key={k.id}
-            className="grid grid-cols-8 gap-2 px-4 py-3 items-center rounded-xl hover:bg-muted transition cursor-pointer"
-            onClick={() => setSelected(k)}
-          >
-            <div>{i + 1}</div>
-            <div className="font-semibold">{k.nama}</div>
-            <div>{k.jabatan_name || "-"}</div>
-            <div>
-              {k.jam_masuk
-                ? new Date(k.jam_masuk).toLocaleTimeString("id-ID", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "-"}
-            </div>
-
-            <div>
-              {k.jam_pulang
-                ? new Date(k.jam_pulang).toLocaleTimeString("id-ID", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "-"}
-            </div>
-            <div>
-              {k.lembur_menit
-                ? `${k.lembur_menit} m`
-                : "-"}
-            </div>
-            <div>
-              <span className="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary">
-                {k.status}
-              </span>
-            </div>
-            <div className="text-primary text-sm">
-              Detail
-            </div>
-          </div>
-        ))}
-
-        {!loading && filtered.length === 0 && (
-          <div className="text-center py-10 text-muted-foreground">
-            Tidak ada data untuk tanggal ini
-          </div>
-        )}
-      </GlassCard>
+      <DataTable
+        columns={columns}
+        data={filtered}
+        getRowKey={(row) => row.id}
+        onRowClick={(row) => setSelected(row)}
+        minWidth={760}
+        loading={loading}
+        emptyText="Tidak ada data absensi untuk tanggal dan filter yang dipilih."
+        headerVariant="theme"
+        className="w-full"
+        tableClassName="text-xs"
+      />
 
       {/* ================= DETAIL MODAL ================= */}
         <BaseModal
@@ -259,6 +306,9 @@ export default function AbsensiPage() {
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {selected.jabatan_name}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Penempatan: {selected.penempatan_name || "Kantor Pusat"}
                 </p>
               </div>
 
@@ -325,6 +375,7 @@ export default function AbsensiPage() {
           </div>
         )}
       </BaseModal>
+      </>}
     </div>
   );
 }

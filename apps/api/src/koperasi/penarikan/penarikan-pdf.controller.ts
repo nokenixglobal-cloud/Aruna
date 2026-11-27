@@ -9,13 +9,14 @@ import {
   Res,
 } from "@nestjs/common";
 import { Response } from "express";
-import * as fs from "fs";
 import { PenarikanPdfService } from "./penarikan-pdf.service";
+import { S3ObjectStorageService } from "../../upload/s3-object-storage.service";
 
 @Controller("koperasi/penarikan")
 export class PenarikanPdfController {
   constructor(
-    private readonly pdfService: PenarikanPdfService
+    private readonly pdfService: PenarikanPdfService,
+    private readonly s3Storage: S3ObjectStorageService,
   ) {}
 
   @Get("pdf/:auditId")
@@ -33,7 +34,9 @@ export class PenarikanPdfController {
     );
     res.setHeader("Content-Type", "application/pdf");
 
-    const stream = fs.createReadStream(pdf.file_path);
-    stream.pipe(res);
+    const object = await this.s3Storage.get(pdf.file_path);
+    if (!object?.Body) return res.sendStatus(404);
+    if (object.ContentLength != null) res.setHeader("Content-Length", object.ContentLength);
+    (object.Body as NodeJS.ReadableStream).pipe(res);
   }
 }

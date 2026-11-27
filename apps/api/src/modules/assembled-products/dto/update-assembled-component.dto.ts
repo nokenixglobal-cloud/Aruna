@@ -21,10 +21,6 @@ export class UpdateAssembledComponentDto {
   @IsUUID()
   variant_id?: string | null;
 
-  @IsOptional()
-  @IsUUID()
-  unit_uuid?: string | null;
-
   /* ================= BASIC ================= */
 
   @IsOptional()

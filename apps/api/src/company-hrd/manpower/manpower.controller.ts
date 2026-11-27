@@ -85,24 +85,6 @@ export class ManpowerController {
     );
   }
 
-  /* ================= APPROVE ================= */
-  @Put(':id/approve')
-  approve(@Req() req: any, @Param('id') id: string) {
-    return this.service.approve(
-      this.getCompanyId(req),
-      id,
-    );
-  }
-
-  /* ================= REJECT ================= */
-  @Put(':id/reject')
-  reject(@Req() req: any, @Param('id') id: string) {
-    return this.service.reject(
-      this.getCompanyId(req),
-      id,
-    );
-  }
-
   /* ================= DELETE (HAPUS) ================= */
   @Post(':id/delete')
   removeWithPassword(
@@ -111,6 +93,20 @@ export class ManpowerController {
     @Body('password') password: string,
   ) {
     return this.service.removeWithPassword(
+      this.getCompanyId(req),
+      req.user,
+      id,
+      password,
+    );
+  }
+
+  @Post(':id/offboard')
+  offboardWithPassword(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body('password') password: string,
+  ) {
+    return this.service.offboardWithPassword(
       this.getCompanyId(req),
       req.user,
       id,

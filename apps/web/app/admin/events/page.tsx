@@ -10,7 +10,7 @@ import AdminGuard from "../adminGuard";
 
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
-import CartTable from "@/components/ui/tables/CartTable";
+import CartTable from "@/shared/unit-features/penjualan/components/CartTable";
 import QuickAction from "@/components/ui/buttons/QuickAction";
 
 export default function AdminEventsPage() {

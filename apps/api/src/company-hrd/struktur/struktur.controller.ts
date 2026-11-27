@@ -6,6 +6,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Delete,
   Body,
   Param,
@@ -55,6 +56,12 @@ export class StrukturController {
       user.id,
       dto,
     );
+  }
+
+  @Put(":id")
+  update(@Req() req: any, @Param("id") id: string, @Body() dto: CreateStrukturDto) {
+    const user = this.getUser(req);
+    return this.service.update(this.getCompanyId(req), id, user.id, dto);
   }
 
   /* ================= DETAIL ================= */

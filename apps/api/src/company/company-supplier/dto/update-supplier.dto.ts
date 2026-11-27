@@ -2,11 +2,24 @@
 // apps\api\src\company\company-supplier\dto\update-supplier.dto.ts
 //=================================================================
 
-import { PartialType } from "@nestjs/mapped-types";
-import { CreateSupplierDto } from "./create-supplier.dto";
-import { IsUUID } from "class-validator";
+import {
+  PartialType,
+} from "@nestjs/mapped-types";
 
-export class UpdateSupplierDto extends PartialType(CreateSupplierDto) {
+import {
+  IsUUID,
+} from "class-validator";
+
+import {
+  CreateSupplierDto,
+} from "./create-supplier.dto";
+
+export class UpdateSupplierDto
+  extends PartialType(
+    CreateSupplierDto,
+  ) {
+
   @IsUUID()
   supplier_uuid: string;
 }
+

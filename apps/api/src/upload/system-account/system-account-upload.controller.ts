@@ -11,31 +11,23 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname, join } from "path";
-import * as fs from "fs";
+import { memoryStorage } from "multer";
 import sharp from "sharp";
 
-import { AdminGuard } from "../../system/admin/admin.guard";
+import { AdminGuard } from "../../system/guards/admin.guard";
+import { SystemAccountUploadService } from "./system-account-upload.service";
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
-
-const uploadDir = join(process.cwd(), "uploads/logo-banks");
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 @Controller("upload")
 @UseGuards(AdminGuard)
 export class SystemAccountUploadController {
+  constructor(private readonly uploadService: SystemAccountUploadService) {}
+
   @Post("bank-logo")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: uploadDir,
-        filename: (_, file, cb) => {
-          const unique = Date.now() + extname(file.originalname);
-          cb(null, `bank-${unique}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 3 * 1024 * 1024 }, // 🔒 Max 3MB
       fileFilter: (_req, file, cb) => {
         if (!IMAGE_TYPES.includes(file.mimetype)) {
@@ -50,15 +42,16 @@ export class SystemAccountUploadController {
 
     // 🔍 Validasi benar-benar image
     try {
-      await sharp(file.path).metadata();
+      await sharp(file.buffer).metadata();
     } catch {
       throw new BadRequestException("File bukan gambar valid");
     }
 
+    const uploaded = await this.uploadService.uploadLogo(file, "logo-banks");
     return {
       success: true,
-      path: `/uploads/logo-banks/${file.filename}`,
-      url: `/uploads/logo-banks/${file.filename}`,
+      path: uploaded.path,
+      url: uploaded.path,
     };
   }
 }

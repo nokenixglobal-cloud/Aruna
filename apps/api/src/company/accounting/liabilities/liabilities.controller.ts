@@ -12,7 +12,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { CompanyGuard } from "../../company.guard";
+import { CompanyGuard } from "../../../system/guards/company.guard";
 
 import { LiabilitiesService } from "./liabilities.service";
 import { CreateLiabilityDto } from "./dto/create-liability.dto";

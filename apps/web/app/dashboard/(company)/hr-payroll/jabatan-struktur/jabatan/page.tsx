@@ -4,420 +4,1080 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
-  Plus,
-  Edit,
-  Trash2,
-  Briefcase,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+import { useRouter } from "next/navigation";
+
+import {
+  AlertCircle,
   ArrowLeft,
+  Briefcase,
+  CheckCircle2,
+  Clock3,
 } from "lucide-react";
 
+import SummaryCard from "@/components/ui/cards/SummaryCard";
 import PageHeader from "@/components/ui/common/PageHeader";
-import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
 import BaseModal from "@/components/modals/BaseModal";
 import TextInput from "@/components/ui/forms/TextInput";
 
-/* ========================================================================= */
-/* TYPES                                                                     */
-/* ========================================================================= */
+import JabatanFormDrawer from "./components/JabatanFormDrawer";
+import JabatanList from "./components/JabatanList";
 
-type Jabatan = {
-  id: string;
-  name: string;
-  level: number;
-  description?: string;
-  is_active: boolean;
+import type {
+  Jabatan,
+  JabatanItem,
+  JabatanFormData,
+} from "./types";
 
-  // ✅ TAMBAHKAN
-  approval_status?: "pending" | "approved" | "rejected" | null;
-};
-
-/* ========================================================================= */
-/* API HELPER – COMPANY JABATAN                                              */
-/* ========================================================================= */
+//==============================================================================
+// API
+//==============================================================================
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:4000/api";
 
-function unwrap(res: any) {
-  return res?.data ?? res;
-}
-
-async function apiGetJabatan(): Promise<Jabatan[]> {
-  const res = await fetch(`${API_BASE}/company-hrd/jabatan`, {
-    credentials: "include",
-  });
-
-  if (!res.ok) throw new Error("Gagal memuat jabatan");
-
-  const json = unwrap(await res.json());
-  return Array.isArray(json) ? json : [];
-}
-
-async function apiCreateJabatan(data: {
-  name: string;
-  level: number;
-  description?: string;
-}): Promise<Jabatan> {
-  const res = await fetch(`${API_BASE}/company-hrd/jabatan`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) {
-    const e = await res.json();
-    throw new Error(e.message || "Gagal menambah jabatan");
+function unwrap<T>(response: unknown): T {
+  if (
+    typeof response === "object" &&
+    response !== null &&
+    "data" in response
+  ) {
+    return response.data as T;
   }
 
-  return unwrap(await res.json());
+  return response as T;
+}
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error
+    ? error.message
+    : fallback;
+}
+
+//==============================================================================
+// JABATAN API
+//==============================================================================
+
+async function apiGetJabatan(): Promise<Jabatan[]> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan`,
+    {
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat data jabatan.",
+    );
+  }
+
+  const json = unwrap<Jabatan[]>(
+    await response.json(),
+  );
+
+  return Array.isArray(json)
+    ? json
+    : [];
+}
+
+async function apiGetJabatanDetail(
+  id: string,
+): Promise<Jabatan> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${id}`,
+    {
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat detail jabatan.",
+    );
+  }
+
+  return unwrap<Jabatan>(
+    await response.json(),
+  );
+}
+
+async function apiCreateJabatan(
+  data: JabatanFormData,
+): Promise<Jabatan> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        name: data.name,
+        description:
+          data.description,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal menambahkan jabatan.",
+    );
+  }
+
+  return unwrap<Jabatan>(
+    await response.json(),
+  );
 }
 
 async function apiUpdateJabatan(
   id: string,
-  data: {
-    name: string;
-    level: number;
-    description?: string;
-  }
+  data: JabatanFormData,
 ): Promise<Jabatan> {
-  const res = await fetch(`${API_BASE}/company-hrd/jabatan/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        name: data.name,
+        description:
+          data.description,
+      }),
+    },
+  );
 
-  if (!res.ok) throw new Error("Gagal update jabatan");
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
 
-  return unwrap(await res.json());
+    throw new Error(
+      error?.message ||
+        "Gagal memperbarui jabatan.",
+    );
+  }
+
+  return unwrap<Jabatan>(
+    await response.json(),
+  );
 }
 
-async function apiDeleteJabatan(id: string) {
-  const res = await fetch(`${API_BASE}/company-hrd/jabatan/${id}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
+//==============================================================================
+// TUGAS API
+//==============================================================================
 
-  if (!res.ok) throw new Error("Gagal menghapus jabatan");
+async function apiGetTugas(
+  jabatanId: string,
+): Promise<JabatanItem[]> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tugas`,
+    {
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat tugas jabatan.",
+    );
+  }
+
+  const json = unwrap<JabatanItem[]>(
+    await response.json(),
+  );
+
+  return Array.isArray(json)
+    ? json
+    : [];
 }
 
-/* ========================================================================= */
-/* PAGE                                                                      */
-/* ========================================================================= */
+async function apiGetTanggungJawab(
+  jabatanId: string,
+): Promise<JabatanItem[]> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tanggungjawab`,
+    {
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat tanggung jawab jabatan.",
+    );
+  }
+
+  const json = unwrap<JabatanItem[]>(
+    await response.json(),
+  );
+
+  return Array.isArray(json)
+    ? json
+    : [];
+}
+
+async function apiCreateTugas(
+  jabatanId: string,
+  item: {
+    description: string;
+    sort_order: number;
+  },
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tugas`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(item),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal menambahkan tugas.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+async function apiUpdateTugas(
+  jabatanId: string,
+  id: string,
+  item: {
+    description: string;
+    sort_order: number;
+  },
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tugas/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(item),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal memperbarui tugas.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+async function apiDeleteTugas(
+  jabatanId: string,
+  id: string,
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tugas/${id}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal menghapus tugas.",
+    );
+  }
+}
+
+//==============================================================================
+// TANGGUNG JAWAB API
+//==============================================================================
+
+async function apiCreateTanggungJawab(
+  jabatanId: string,
+  item: {
+    description: string;
+    sort_order: number;
+  },
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tanggungjawab`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(item),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal menambahkan tanggung jawab.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+async function apiUpdateTanggungJawab(
+  jabatanId: string,
+  id: string,
+  item: {
+    description: string;
+    sort_order: number;
+  },
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tanggungjawab/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(item),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal memperbarui tanggung jawab.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+async function apiDeleteTanggungJawab(
+  jabatanId: string,
+  id: string,
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${jabatanId}/tanggungjawab/${id}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Gagal menghapus tanggung jawab.",
+    );
+  }
+}
+
+//==============================================================================
+// DELETE JABATAN API
+//==============================================================================
+
+async function apiDeleteJabatan(
+  id: string,
+  password: string,
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan/${id}/delete`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        password,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response.json().catch(
+        () => null,
+      );
+
+    throw new Error(
+      error?.message ||
+        "Password salah atau gagal menghapus jabatan.",
+    );
+  }
+}
+
+//==============================================================================
+// PAGE
+//==============================================================================
 
 export default function ManajemenJabatanPage() {
   const router = useRouter();
 
-  const [data, setData] = useState<Jabatan[]>([]);
-  const [openForm, setOpenForm] = useState(false);
-  const [editing, setEditing] = useState<Jabatan | null>(null);
-  const [openModal, setOpenModal] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Jabatan | null>(null);
-  const [passwordInput, setPasswordInput] = useState("");  
+  const [data, setData] =
+    useState<Jabatan[]>([]);
 
-  const [form, setForm] = useState({
-    name: "",
-    level: 1,
-    description: "",
-  });
+  const [loading, setLoading] =
+    useState(true);
+
+  const [formLoading, setFormLoading] =
+    useState(false);
+
+  const [drawerOpen, setDrawerOpen] =
+    useState(false);
+
+  const [editing, setEditing] =
+    useState<Jabatan | null>(null);
+
+  const [deleteTarget, setDeleteTarget] =
+    useState<Jabatan | null>(null);
+
+  const [deleteModalOpen, setDeleteModalOpen] =
+    useState(false);
+
+  const [passwordInput, setPasswordInput] =
+    useState("");
+
+  const [deleteLoading, setDeleteLoading] =
+    useState(false);
+
+  const [feedback, setFeedback] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+
+  //==========================================================================
+  // LOAD
+  //==========================================================================
+
+  const loadData = useCallback(
+    async () => {
+      try {
+        setLoading(true);
+
+        const result =
+          await apiGetJabatan();
+
+        setData(result);
+      } catch (error: unknown) {
+        setFeedback({
+          title: "Jabatan belum dapat dimuat",
+          message: errorMessage(error, "Gagal memuat jabatan."),
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    apiGetJabatan()
-      .then(setData)
-      .catch((e) => alert(e.message));
-  }, []);
+    loadData();
+  }, [loadData]);
 
-  const resetForm = () => {
-    setForm({ name: "", level: 1, description: "" });
+  //==========================================================================
+  // DRAWER
+  //==========================================================================
+
+  const openCreateDrawer = () => {
     setEditing(null);
-    setOpenForm(false);
+    setDrawerOpen(true);
   };
 
-  const submitForm = async () => {
-    if (!form.name) return alert("Nama jabatan wajib diisi");
-
+  const openEditDrawer = async (
+    jabatan: Jabatan,
+  ) => {
     try {
-      if (editing) {
-        const updated = await apiUpdateJabatan(editing.id, form);
-        setData((p) => p.map((j) => (j.id === updated.id ? updated : j)));
-      } else {
-        const created = await apiCreateJabatan(form);
-        setData((p) => [...p, created]);
-      }
-      resetForm();
-    } catch (e: any) {
-      alert(e.message);
+      setFormLoading(true);
+
+      const [
+        detail,
+        tugas,
+        tanggungJawab,
+      ] = await Promise.all([
+        apiGetJabatanDetail(
+          jabatan.id,
+        ),
+        apiGetTugas(
+          jabatan.id,
+        ),
+        apiGetTanggungJawab(
+          jabatan.id,
+        ),
+      ]);
+
+      setEditing({
+        ...detail,
+        tugas_utama: tugas,
+        tanggung_jawab:
+          tanggungJawab,
+      });
+
+      setDrawerOpen(true);
+    } catch (error: unknown) {
+      setFeedback({
+        title: "Detail jabatan belum dapat dimuat",
+        message: errorMessage(error, "Gagal memuat detail jabatan."),
+      });
+    } finally {
+      setFormLoading(false);
     }
   };
 
-  const deleteJabatan = async () => {
-    if (!deleteTarget || !passwordInput.trim()) return;
+  const closeDrawer = () => {
+    if (formLoading) return;
+
+    setDrawerOpen(false);
+    setEditing(null);
+  };
+
+  //==========================================================================
+  // CREATE / UPDATE
+  //==========================================================================
+
+  const handleSubmit = async (
+    form: JabatanFormData,
+  ) => {
+    try {
+      setFormLoading(true);
+
+      let jabatan: Jabatan;
+
+      if (editing) {
+        jabatan =
+          await apiUpdateJabatan(
+            editing.id,
+            form,
+          );
+      } else {
+        jabatan =
+          await apiCreateJabatan(
+            form,
+          );
+      }
+
+      const existingTugas =
+        editing?.tugas_utama ?? [];
+
+      const existingTanggungJawab =
+        editing?.tanggung_jawab ?? [];
+
+      const submittedTugas =
+        form.tugas_utama ?? [];
+
+      const submittedTanggungJawab =
+        form.tanggung_jawab ?? [];
+
+      //======================================================================
+      // SYNC TUGAS
+      //======================================================================
+
+      if (editing) {
+        const submittedIds =
+          submittedTugas
+            .filter((item) => item.id)
+            .map(
+              (item) => item.id,
+            );
+
+        const deletedTugas =
+          existingTugas.filter(
+            (item) =>
+              item.id &&
+              !submittedIds.includes(
+                item.id,
+              ),
+          );
+
+        await Promise.all(
+          deletedTugas.map((item) => {
+            if (!item.id) return Promise.resolve();
+
+            return apiDeleteTugas(jabatan.id, item.id);
+          }),
+        );
+      }
+
+      for (
+        let index = 0;
+        index < submittedTugas.length;
+        index++
+      ) {
+        const item =
+          submittedTugas[index];
+
+        const payload = {
+          description:
+            item.description.trim(),
+          sort_order:
+            index + 1,
+        };
+
+        if (item.id) {
+          await apiUpdateTugas(
+            jabatan.id,
+            item.id,
+            payload,
+          );
+        } else {
+          await apiCreateTugas(
+            jabatan.id,
+            payload,
+          );
+        }
+      }
+
+      //======================================================================
+      // SYNC TANGGUNG JAWAB
+      //======================================================================
+
+      if (editing) {
+        const submittedIds =
+          submittedTanggungJawab
+            .filter((item) => item.id)
+            .map(
+              (item) => item.id,
+            );
+
+        const deletedTanggungJawab =
+          existingTanggungJawab.filter(
+            (item) =>
+              item.id &&
+              !submittedIds.includes(
+                item.id,
+              ),
+          );
+
+        await Promise.all(
+          deletedTanggungJawab.map((item) => {
+            if (!item.id) return Promise.resolve();
+
+            return apiDeleteTanggungJawab(jabatan.id, item.id);
+          }),
+        );
+      }
+
+      for (
+        let index = 0;
+        index <
+        submittedTanggungJawab.length;
+        index++
+      ) {
+        const item =
+          submittedTanggungJawab[index];
+
+        const payload = {
+          description:
+            item.description.trim(),
+          sort_order:
+            index + 1,
+        };
+
+        if (item.id) {
+          await apiUpdateTanggungJawab(
+            jabatan.id,
+            item.id,
+            payload,
+          );
+        } else {
+          await apiCreateTanggungJawab(
+            jabatan.id,
+            payload,
+          );
+        }
+      }
+
+      //======================================================================
+      // RELOAD JABATAN
+      //======================================================================
+
+      const [
+        freshDetail,
+        freshTugas,
+        freshTanggungJawab,
+      ] = await Promise.all([
+        apiGetJabatanDetail(
+          jabatan.id,
+        ),
+        apiGetTugas(
+          jabatan.id,
+        ),
+        apiGetTanggungJawab(
+          jabatan.id,
+        ),
+      ]);
+
+      const finalJabatan: Jabatan = {
+        ...freshDetail,
+        tugas_utama:
+          freshTugas,
+        tanggung_jawab:
+          freshTanggungJawab,
+      };
+
+      setData((current) => {
+        if (editing) {
+          return current.map(
+            (item) =>
+              item.id ===
+              finalJabatan.id
+                ? finalJabatan
+                : item,
+          );
+        }
+
+        return [
+          ...current,
+          finalJabatan,
+        ];
+      });
+
+      setDrawerOpen(false);
+      setEditing(null);
+    } catch (error: unknown) {
+      setFeedback({
+        title: "Jabatan belum tersimpan",
+        message: errorMessage(error, "Gagal menyimpan jabatan."),
+      });
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  //==========================================================================
+  // DELETE
+  //==========================================================================
+
+  const openDeleteModal = (
+    jabatan: Jabatan,
+  ) => {
+    setDeleteTarget(jabatan);
+    setPasswordInput("");
+    setDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    if (deleteLoading) return;
+
+    setDeleteModalOpen(false);
+    setDeleteTarget(null);
+    setPasswordInput("");
+  };
+
+  const handleDelete = async () => {
+    if (
+      !deleteTarget ||
+      !passwordInput.trim()
+    ) {
+      return;
+    }
 
     try {
-      await fetch(
-        `${API_BASE}/company-hrd/jabatan/${deleteTarget.id}/delete`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ password: passwordInput }),
-        }
+      setDeleteLoading(true);
+
+      await apiDeleteJabatan(
+        deleteTarget.id,
+        passwordInput,
       );
 
-      setData((p) => p.filter((x) => x.id !== deleteTarget.id));
-      setOpenModal(false);
-      setDeleteTarget(null);
-      setPasswordInput("");
-    } catch (e: any) {
-      alert("Password salah atau gagal hapus");
+      setData((current) =>
+        current.filter(
+          (item) =>
+            item.id !==
+            deleteTarget.id,
+        ),
+      );
+
+      closeDeleteModal();
+    } catch (error: unknown) {
+      setFeedback({
+        title: "Jabatan belum terhapus",
+        message: errorMessage(error, "Gagal menghapus jabatan."),
+      });
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
-  const startEdit = (j: Jabatan) => {
-    setEditing(j);
-    setForm({
-      name: j.name,
-      level: j.level,
-      description: j.description || "",
-    });
-    setOpenForm(true);
-  };
+  //==========================================================================
+  // RENDER
+  //==========================================================================
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
+      {/* =====================================================
+          HEADER
+      ===================================================== */}
+
       <PageHeader
-        title="Manajemen Jabatan"
-        subtitle="Kelola struktur jabatan perusahaan"
+        title="Master Jabatan"
+        subtitle="Kelola daftar jabatan perusahaan"
         className="mt-8"
         actions={
-          <ActionButton 
-            variant="secondary" 
-            icon={ArrowLeft} 
-            className="w-40 justify-center"
-            onClick={() => router.back()}>
-            Kembali
-          </ActionButton>
+          <div className="flex gap-2">
+            <ActionButton
+              variant="secondary"
+              icon={ArrowLeft}
+              onClick={() =>
+                router.back()
+              }
+            >
+              Kembali
+            </ActionButton>
+          </div>
         }
       />
 
-      <GlassCard className="space-y-4">
-        <h3 className="font-bold text-lg flex items-center gap-2">
-          <Briefcase size={18} />
-          Tambah Jabatan
-        </h3>
+      {/* =====================================================
+          SUMMARY
+      ===================================================== */}
 
-        {/* KONDISI AWAL → TOMBOL SAJA */}
-        {!openForm && (
-          <ActionButton
-            variant="primary"
-            className="w-50 justify-center"
-            onClick={() => setOpenForm(true)}
+      <div
+        className="
+          grid
+          grid-cols-1
+          gap-3
+          sm:grid-cols-3
+        "
+      >
+        <SummaryCard
+          icon={<Briefcase size={18} />}
+          label="Total Jabatan"
+          value={data.length}
+          accent="blue"
+        />
+
+        <SummaryCard
+          icon={<Clock3 size={18} />}
+          label="Menunggu Approval"
+          value={data.filter((item) => item.approval_status === "pending").length}
+          accent="amber"
+        />
+
+        <SummaryCard
+          icon={<CheckCircle2 size={18} />}
+          label="Disetujui"
+          value={data.filter((item) => item.approval_status === "approved").length}
+          accent="emerald"
+        />
+      </div>
+
+      {/* =====================================================
+          LIST
+      ===================================================== */}
+
+      {loading ? (
+        <div
+          className="
+            rounded-2xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface-soft)]
+            px-4
+            py-12
+            text-center
+            text-sm
+            text-[var(--text-soft)]
+          "
+        >
+          Memuat daftar jabatan...
+        </div>
+      ) : (
+        <JabatanList
+          data={data}
+          onAdd={openCreateDrawer}
+          onEdit={openEditDrawer}
+          onDelete={openDeleteModal}
+        />
+      )}
+
+      {/* =====================================================
+          FORM DRAWER
+      ===================================================== */}
+
+      <JabatanFormDrawer
+        open={drawerOpen}
+        editing={editing}
+        loading={formLoading}
+        onClose={closeDrawer}
+        onSubmit={handleSubmit}
+      />
+
+      {/* =====================================================
+          DELETE MODAL
+      ===================================================== */}
+
+      <BaseModal
+        open={deleteModalOpen}
+        onClose={closeDeleteModal}
+        title="Konfirmasi Hapus Jabatan"
+      >
+        <div className="space-y-5">
+          <div
+            className="
+              rounded-2xl
+              border
+              border-[var(--danger)]/20
+              bg-[var(--danger)]/5
+              px-4
+              py-3
+              text-sm
+              leading-5
+              text-[var(--text-muted)]
+            "
           >
-            <Plus size={16} />
-            Tambah Jabatan
-          </ActionButton>
-        )}
+            Anda akan menghapus jabatan{" "}
+            <strong className="text-[var(--fg)]">
+              {deleteTarget?.name}
+            </strong>
+            . Masukkan password{" "}
+            <strong className="text-[var(--fg)]">
+              owner
+            </strong>{" "}
+            untuk melanjutkan.
+          </div>
 
-        {/* SAAT FORM TERBUKA */}
-        {openForm && (
-          <>
-            {/* ROW INPUT */}
-        {/* ROW INPUT */}
-<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <TextInput
+            type="password"
+            label="Password Owner"
+            placeholder="Masukkan password owner"
+            value={passwordInput}
+            onChange={(value) =>
+              setPasswordInput(
+                String(value),
+              )
+            }
+          />
 
-  {/* Nama Jabatan - 1 */}
-  <div className="md:col-span-1 flex flex-col gap-1">
-    <label className="text-sm font-medium text-gray-700 dark:text-slate-300">
-      Nama Jabatan
-    </label>
-    <input
-      className="w-full px-3 py-2 rounded-xl border
-                bg-white text-gray-900
-                dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
-      value={form.name}
-      onChange={(e) =>
-        setForm({ ...form, name: e.target.value })
-      }
-    />
-  </div>
-
-{/* Level - 1 */}
-<div className="md:col-span-1 flex flex-col gap-1">
-  <SelectDropdown
-    label="Level"
-    value={String(form.level)}
-    onChange={(val) =>
-      setForm({ ...form, level: Number(val) })
-    }
-    options={[
-      { label: "Level 1", value: "1" },
-      { label: "Level 2", value: "2" },
-      { label: "Level 3", value: "3" },
-      { label: "Level 4", value: "4" },
-    ]}
-  />
-</div>
-
-  {/* Deskripsi - 2 */}
-  <div className="md:col-span-2 flex flex-col gap-1">
-    <label className="text-sm font-medium text-gray-700 dark:text-slate-300">
-      Deskripsi (Opsional)
-    </label>
-    <input
-      className="w-full px-3 py-2 rounded-xl border
-                bg-white text-gray-900
-                dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
-      value={form.description}
-      onChange={(e) =>
-        setForm({ ...form, description: e.target.value })
-      }
-    />
-  </div>
-
-</div>
-
-          {/* TOMBOL DI BAWAH */}
-          <div className="flex gap-2 mt-4">
+          <div
+            className="
+              flex
+              justify-end
+              gap-2
+              border-t
+              border-[var(--border-soft)]
+              pt-4
+            "
+          >
             <ActionButton
-              variant="secondary"
-              className="w-40 justify-center"
-              onClick={resetForm}
+              variant="outline"
+              onClick={
+                closeDeleteModal
+              }
+              disabled={deleteLoading}
             >
               Batal
             </ActionButton>
 
             <ActionButton
-              variant="primary"
-              className="w-40 justify-center"
-              onClick={submitForm}
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={
+                deleteLoading ||
+                !passwordInput.trim()
+              }
             >
-              Simpan
+              {deleteLoading
+                ? "Menghapus..."
+                : "Hapus Sekarang"}
             </ActionButton>
           </div>
-        </>
-      )}
-      </GlassCard>
-
-      <GlassCard
-        className="
-          dark:bg-slate-950
-          dark:border-slate-800
-        "
-      >
-        <h3 className="font-bold text-lg mb-3 text-gray-900 dark:text-slate-100">
-          Daftar Jabatan
-        </h3>
-
-        {data.length === 0 && (
-          <p className="text-sm text-gray-500 dark:text-slate-400">
-            Belum ada jabatan.
-          </p>
-        )}
-
-        <div className="space-y-2">
-          {data.map((j) => (
-            <div
-              key={j.id}
-              className="flex justify-between items-center p-3 rounded-xl border
-                         bg-white
-                         dark:bg-slate-900 dark:border-slate-700"
-            >
-              <div>
-                <p className="font-semibold text-gray-900 dark:text-slate-100">
-                  Level {j.level} | {j.name}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
-                  {j.description || "-"}
-                </p>
-                  {/* STATUS APPROVAL */}
-                  <p className="mt-1 text-xs font-medium">
-                    {j.approval_status === "approved" && (
-                      <span className="text-green-600">● Approved</span>
-                    )}
-                    {j.approval_status === "pending" && (
-                      <span className="text-yellow-600">● Menunggu Approval</span>
-                    )}
-                    {j.approval_status === "rejected" && (
-                      <span className="text-red-600">● Ditolak</span>
-                    )}
-                    {!j.approval_status && (
-                      <span className="text-gray-400">● Belum Diajukan</span>
-                    )}         
-                </p>           
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => startEdit(j)}
-                  className="text-blue-600 dark:text-blue-400"
-                >
-                  <Edit size={16} />
-                </button>
-
-                <button
-                  onClick={() => {
-                    setDeleteTarget(j);
-                    setOpenModal(true);
-                  }}
-                  className="text-red-500 dark:text-red-400"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-          ))}
         </div>
-      </GlassCard>
-<BaseModal
-  open={openModal}
-  onClose={() => {
-    setOpenModal(false);
-    setDeleteTarget(null);
-    setPasswordInput("");
-  }}
-  title="Konfirmasi Hapus Jabatan"
->
-  <div className="space-y-4">
-    <p className="text-sm">
-      Masukkan password <strong>owner</strong> untuk menghapus jabatan ini.
-    </p>
+      </BaseModal>
 
-    <TextInput
-      type="password"
-      label="Password Owner"
-      placeholder="********"
-      value={passwordInput}
-      onChange={(val) => setPasswordInput(val as string)}
-    />
-
-    <div className="flex justify-end gap-2 pt-2">
-      <ActionButton
-        variant="outline"
-        onClick={() => {
-          setOpenModal(false);
-          setDeleteTarget(null);
-          setPasswordInput("");
-        }}
+      <BaseModal
+        open={Boolean(feedback)}
+        onClose={() => setFeedback(null)}
+        title={feedback?.title ?? "Informasi"}
       >
-        Batal
-      </ActionButton>
-
-      <ActionButton
-        variant="destructive"
-        disabled={!passwordInput.trim()}
-        onClick={deleteJabatan}
-      >
-        Hapus Sekarang
-      </ActionButton>
-    </div>
-  </div>
-</BaseModal>      
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-soft)] px-4 py-3">
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />
+            <p className="text-sm leading-6 text-[var(--text-muted)]">{feedback?.message}</p>
+          </div>
+          <div className="flex justify-end border-t border-[var(--border-soft)] pt-4">
+            <ActionButton onClick={() => setFeedback(null)}>Tutup</ActionButton>
+          </div>
+        </div>
+      </BaseModal>
     </div>
   );
 }

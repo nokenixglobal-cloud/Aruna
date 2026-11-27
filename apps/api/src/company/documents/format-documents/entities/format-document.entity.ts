@@ -12,7 +12,7 @@ import {
   JoinColumn,
 } from "typeorm";
 
-import { TemplateDocument } from "../../../../system/settings/templates/entities/template.entity";
+import { TemplateDocument } from "../../../..//master/template-documents/entities/template.entity";
 
 @Entity({ schema: "documents", name: "format_documents" })
 export class FormatDocument {

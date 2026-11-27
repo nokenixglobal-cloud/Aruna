@@ -1,12 +1,18 @@
-//=========================================
-// apps\web\components\modals\BaseModal.tsx
-//=========================================
-
 "use client";
 
-import React, { useEffect, useCallback } from "react";
+//=========================================
+// apps/web/components/modals/BaseModal.tsx
+//=========================================
+
+import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { X } from "lucide-react";
+import { lockBodyScroll } from "@/lib/body-scroll-lock";
+
+// =====================================================
+// TYPES
+// =====================================================
 
 export type BaseModalSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type BaseModalScroll = "page" | "modal";
@@ -14,25 +20,25 @@ export type BaseModalScroll = "page" | "modal";
 type BaseModalProps = {
   open: boolean;
   onClose: () => void;
-
   title?: string;
   subtitle?: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-
   size?: BaseModalSize;
   scroll?: BaseModalScroll;
   closeOnOverlay?: boolean;
   closeOnEsc?: boolean;
-
   className?: string;
   headerClassName?: string;
   bodyClassName?: string;
   footerClassName?: string;
-
   role?: "dialog" | "alertdialog";
 };
+
+// =====================================================
+// COMPONENT
+// =====================================================
 
 export default function BaseModal({
   open,
@@ -52,13 +58,17 @@ export default function BaseModal({
   footerClassName,
   role = "dialog",
 }: BaseModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const handleEsc = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape" && closeOnEsc) {
-        onClose();
-      }
+    (event: KeyboardEvent) => {
+      if (event.key === "Escape" && closeOnEsc) onClose();
     },
-    [closeOnEsc, onClose]
+    [closeOnEsc, onClose],
   );
 
   useEffect(() => {
@@ -66,31 +76,15 @@ export default function BaseModal({
 
     document.addEventListener("keydown", handleEsc);
 
-    if (scroll === "modal") {
-      document.body.style.overflow = "hidden";
-    }
+    const unlockBodyScroll = lockBodyScroll();
 
     return () => {
       document.removeEventListener("keydown", handleEsc);
-      document.body.style.overflow = "";
+      unlockBodyScroll();
     };
-  }, [open, scroll, handleEsc]);
+  }, [open, handleEsc]);
 
-  useEffect(() => {
-    if (!open) {
-      document.body.style.overflow = "";
-      document.body.style.pointerEvents = "";
-    } else {
-      document.body.style.pointerEvents = "auto";
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.pointerEvents = "";
-    };
-  }, [open]);
-    
-  if (!open) return null;
+  if (!mounted || !open) return null;
 
   const sizeClass: Record<BaseModalSize, string> = {
     xs: "max-w-sm",
@@ -100,125 +94,178 @@ export default function BaseModal({
     xl: "max-w-5xl",
   };
 
-  return (
+  const isScrollable = scroll === "modal";
+
+  const modal = (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center pointer-events-auto"
+      className={clsx(
+        "fixed inset-0 z-[9999] isolate",
+        "flex items-start justify-center",
+        "px-4 py-6 sm:py-8 md:py-10",
+        isScrollable
+          ? "overflow-y-auto overscroll-contain"
+          : "overflow-hidden",
+      )}
       role={role}
       aria-modal="true"
-      key={open ? "open" : "closed"} // 🔥 paksa remount
     >
-      {/* OVERLAY */}
+      {/* BACKDROP */}
+
       <div
         className="
-          absolute inset-0
-          bg-black/40 dark:bg-black/60
-          backdrop-blur-xl
-          transition-opacity
+          fixed inset-0 z-0
+          bg-black/45
+          backdrop-blur-md
         "
+        aria-hidden="true"
         onClick={closeOnOverlay ? onClose : undefined}
       />
 
       {/* MODAL */}
+
       <div
         className={clsx(
           `
-          relative z-10 w-full mx-4 mt-32 md:mt-36
-          rounded-2xl
-          bg-white/80 dark:bg-zinc-900/80
-          backdrop-blur-2xl
-
-          border border-slate-200/40 dark:border-white/10
-
-          shadow-[0_20px_60px_rgba(0,0,0,0.18)]
-          dark:shadow-[0_25px_80px_rgba(0,0,0,0.65)]
-
-          flex flex-col
-          transition-all duration-300
-
-          before:absolute before:inset-0 before:rounded-2xl
-          before:bg-gradient-to-b before:from-white/40 before:to-transparent
-          dark:before:from-white/5
-          before:pointer-events-none
+            relative z-10 my-auto w-full
+            overflow-hidden rounded-[24px]
+            border border-[var(--border-soft)]
+            bg-[var(--card)] text-[var(--fg)]
+            shadow-[0_30px_100px_rgba(0,0,0,0.22)]
+            ring-1 ring-black/[0.03]
+            dark:shadow-[0_30px_100px_rgba(0,0,0,0.55)]
+            dark:ring-white/[0.04]
+            backdrop-blur-2xl
+            transition-all duration-200
           `,
           sizeClass[size],
-          scroll === "modal" && "max-h-[85vh] overflow-hidden",
-          className
+          className,
         )}
       >
+        {/* TOP ACCENT */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none absolute inset-x-8 top-0 z-20 h-px
+            bg-gradient-to-r
+            from-transparent
+            via-[var(--brand-primary)]
+            to-transparent
+            opacity-60
+          "
+        />
+
+        {/* AMBIENT LIGHT */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none absolute -right-24 -top-24 z-0
+            h-56 w-56 rounded-full
+            bg-[var(--brand-primary)]
+            opacity-[0.045] blur-3xl
+          "
+        />
+
         {/* HEADER */}
+
         {(title || icon) && (
           <div
             className={clsx(
               `
-              sticky top-0 z-20
-              px-6 py-4
-              flex items-start gap-4
-              border-b border-slate-200/60 dark:border-white/10
-              bg-white/80 dark:bg-zinc-900/80
-              backdrop-blur-xl
-              rounded-t-2xl
+                relative z-10 flex items-start gap-3
+                border-b border-[var(--border-soft)]
+                bg-[var(--card)]/95
+                px-5 py-4
+                backdrop-blur-xl
               `,
-              headerClassName
+              headerClassName,
             )}
           >
             {icon && (
-              <div className="mt-0.5 text-teal-600 dark:text-teal-400">
+              <div
+                className="
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-xl border border-[var(--brand-primary-soft)]
+                  bg-[var(--brand-primary-soft)]
+                  text-[var(--brand-primary)]
+                "
+              >
                 {icon}
               </div>
             )}
 
-            <div className="flex-1">
+            <div className="min-w-0 flex-1 pt-0.5">
               {title && (
-                <h3 className="font-semibold text-slate-800 dark:text-slate-100">
+                <h3
+                  className="
+                    text-[15px] font-semibold leading-5
+                    tracking-[-0.01em] text-[var(--fg)]
+                  "
+                >
                   {title}
                 </h3>
               )}
+
               {subtitle && (
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <p
+                  className="
+                    mt-1 max-w-2xl text-xs leading-5
+                    text-[var(--text-soft)]
+                  "
+                >
                   {subtitle}
                 </p>
               )}
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="
-                p-1.5 rounded-lg
-                hover:bg-slate-200/60 dark:hover:bg-white/10
-                transition-colors
-              "
               aria-label="Close modal"
+              className="
+                flex h-8 w-8 shrink-0 items-center justify-center
+                rounded-lg text-[var(--text-soft)]
+                transition-all duration-150
+                hover:bg-[var(--surface-soft)]
+                hover:text-[var(--fg)]
+                focus:outline-none
+                focus:ring-2 focus:ring-[var(--brand-primary)]/20
+                active:scale-95
+              "
             >
-              <X size={18} className="text-slate-600 dark:text-slate-300" />
+              <X size={17} />
             </button>
           </div>
         )}
 
         {/* BODY */}
+
         <div
           className={clsx(
-            "px-6 py-5",
-            scroll === "modal" && "overflow-y-auto",
-            bodyClassName
+            `
+              relative z-10 px-5 py-5
+              text-[var(--fg)]
+            `,
+            bodyClassName,
           )}
         >
           {children}
         </div>
 
         {/* FOOTER */}
+
         {footer && (
           <div
             className={clsx(
               `
-              sticky bottom-0 z-20
-              px-6 py-4
-              border-t border-slate-200/60 dark:border-white/10
-              bg-white/80 dark:bg-zinc-900/80
-              backdrop-blur-xl
-              flex justify-end gap-2
-              rounded-b-2xl
+                relative z-10 flex items-center justify-end gap-2
+                border-t border-[var(--border-soft)]
+                bg-[var(--card)]/95
+                px-5 py-3.5
+                backdrop-blur-xl
               `,
-              footerClassName
+              footerClassName,
             )}
           >
             {footer}
@@ -227,4 +274,6 @@ export default function BaseModal({
       </div>
     </div>
   );
+
+  return createPortal(modal, document.body);
 }

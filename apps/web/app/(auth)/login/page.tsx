@@ -1,244 +1,434 @@
 //===================================
-// apps\web\app\(auth)\login\page.tsx
+// apps/web/app/(auth)/login/page.tsx
 //===================================
-
-
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import TextInput from "@/components/ui/forms/TextInput";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 import GlassCard from "@/components/ui/cards/GlassCard";
-import PageHeader from "@/components/ui/common/PageHeader";
-import BrandBackground from "@/components/public/layout/BrandBackground";
+import AuthHeader from "@/components/auth/AuthHeader";
+import LoginAside from "@/components/auth/LoginAside";
+import PublicFooter from "@/components/public/footer/PublicFooter";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+import { useLoginForm } from "@/hooks/auth/useLoginForm";
+import { requestPasswordReset } from "@/lib/api/auth";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState("");
+  const [forgotError, setForgotError] = useState("");
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const {
+    form,
+    loading,
+    error,
+    handleChange,
+    handleLogin,
+  } = useLoginForm();
 
-  const [form, setForm] = useState({
-    identifier: "",
-    password: "",
-  });
-
-  const handleChange = (value: string | number, e?: any) => {
-    if (!e?.target?.name) return;
-    setForm((prev) => ({ ...prev, [e.target.name]: value as string }));
-  };
-
-  const handleLogin = async (e: any) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
+  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setForgotLoading(true);
+    setForgotError("");
+    setForgotMessage("");
     try {
-      const payload = {
-        identifier: form.identifier,
-        email: form.identifier, // kompatibilitas backend lama
-        password: form.password,
-      };
-
-      /**
-       * ============================
-       * 1️⃣ LOGIN ADMIN / SUPER ADMIN
-       * ============================
-       */
-      let res = await fetch(`${API_URL}/auth/admin/login`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        return router.replace("/admin/dashboard");
-      }
-
-
-      /**
-       * ============================
-       * 2️⃣ LOGIN USER
-       * ============================
-       */
-      res = await fetch(`${API_URL}/auth/user/login`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.message || "Login gagal");
-      }
-
-      // ✅ TAMBAHAN
-      localStorage.setItem("user_token", data.token);
-
-      const user = data.user;
-
-    /**
-     * ============================
-     * 3️⃣ FLOW USER (UPDATED)
-     * ============================
-     */
-
-    // 🏢 OWNER (pemilik usaha)
-    if (user.role === "owner") {
-
-      if (user.status_setup === "waiting_approval") {
-        return router.replace("/setup-awal/waiting-approval");
-      }
-
-      if (!user.status_setup || user.status_setup === "draft") {
-        return router.replace("/setup-awal/step1-company");
-      }
-
-      if (user.status_setup === "waiting_payment" && user.has_paid !== true) {
-        return router.replace("/setup-awal/step5-payment/method");
-      }
-
-      if (user.is_approved !== true) {
-        return router.replace("/setup-awal/waiting-approval");
-      }
-
-      return router.replace("/dashboard");
-    }
-
-    // 🛒 SELLER (staff penjual toko)
-    if (user.role === "seller") {
-      return router.replace("/products");
-    }
-
-    // 👤 USER BIASA / BUYER
-    return router.replace("/products");
-      
-    } catch (err: any) {
-      setError(err.message || "Terjadi kesalahan saat login");
+      const result = await requestPasswordReset(forgotEmail);
+      setForgotMessage(result.message);
+    } catch (error) {
+      setForgotError(error instanceof Error ? error.message : "Permintaan tautan gagal.");
     } finally {
-      setLoading(false);
+      setForgotLoading(false);
     }
-  };
+  }
 
   return (
-    <BrandBackground>
-      <div className="grid grid-cols-1 lg:grid-cols-2 px-16">
+    <div
+      className="
+        min-h-screen
+        bg-[var(--bg)]
+        text-[var(--fg)]
+        transition-colors
+        duration-300
+      "
+    >
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
-        {/* LEFT : BRAND */}
-        <div className="hidden lg:flex flex-col justify-center max-w-xl">
-          <img
-            src="/company/logo-app.png"
-            alt="PT. Aruna Nokenix Global"
-            className="w-20 mb-6"
-          />
+      <header className="relative">
+        <AuthHeader />
+      </header>
 
-          <h1 className="text-4xl font-extrabold leading-tight">
-            Bangun Usaha.<br />
-            <span className="text-emerald-200">
-              Tumbuh Bersama Aruna.
-            </span>
-          </h1>
+      {/* =================================================
+          MAIN
+      ================================================= */}
 
-          <p className="mt-4 text-lg text-white/80">
-            Platform marketplace dan manajemen usaha
-            untuk pelaku bisnis lokal hingga enterprise.
-          </p>
+      <main
+        className="
+          relative
+          min-h-[calc(100vh-180px)]
+          overflow-hidden
+          bg-[var(--bg)]
+          transition-colors
+          duration-300
+        "
+      >
+        {/* PRIMARY GLOW */}
 
-          <ul className="mt-6 space-y-3 text-sm text-white/70">
-            <li>✔️ Buka toko & kelola produk</li>
-            <li>✔️ Sistem usaha rapi & terintegrasi</li>
-            <li>✔️ Siap scale jangka panjang</li>
-          </ul>
-        </div>
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -left-40
+            top-20
+            h-96
+            w-96
+            rounded-full
+            bg-[var(--primary)]
+            opacity-[0.08]
+            blur-3xl
+          "
+        />
 
-        {/* RIGHT : LOGIN */}
-        <div className="grid place-items-center">
-          <div className="w-full max-w-xl">
+        {/* ACCENT GLOW */}
 
-            <GlassCard
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -right-40
+            bottom-20
+            h-96
+            w-96
+            rounded-full
+            bg-[var(--accent)]
+            opacity-[0.08]
+            blur-3xl
+          "
+        />
+
+        {/* =================================================
+            CONTENT
+        ================================================= */}
+
+        <div
+          className="
+            relative
+            z-10
+            grid
+            min-h-[calc(100vh-180px)]
+            grid-cols-1
+            px-6
+            py-8
+            sm:px-10
+            lg:grid-cols-2
+            lg:px-16
+          "
+        >
+          {/* =================================================
+              LEFT : LOGIN ASIDE
+          ================================================= */}
+
+          <div
+            className="
+              hidden
+              items-center
+              lg:flex
+            "
+          >
+            <LoginAside />
+          </div>
+
+          {/* =================================================
+              RIGHT : LOGIN
+          ================================================= */}
+
+          <div
+            className="
+              grid
+              place-items-center
+            "
+          >
+            <div
               className="
-                relative w-full
-                p-8 rounded-3xl shadow-2xl
-                min-h-[600px]
-                flex flex-col
+                w-full
+                max-w-xl
               "
             >
+              <GlassCard
+                className="
+                  relative
+                  flex
+                  min-h-[520px]
+                  w-full
+                  flex-col
+                  rounded-[30px]
+                  border
+                  border-[var(--border-soft)]
+                  bg-[var(--surface)]
+                  p-6
+                  shadow-2xl
+                  transition-colors
+                  duration-300
+                  sm:p-8
+                "
+              >
+                {/* =================================================
+                    COMPACT BRAND HEADER
+                ================================================= */}
 
-              <div className="text-center mb-4">
-                <img
-                  src="/company/logo-app.png"
-                  alt="Logo Aruna"
-                  className="w-16 mx-auto"
-                />
-                <p className="mt-2 text-sm font-bold tracking-wide text-[var(--brand-primary)]">
-                  PT. Aruna Nokenix Global
-                </p>
-              </div>
-
-              <PageHeader
-                title="Welcome Back"
-                subtitle="Login dengan email, nomor HP, atau nama akun"
-                centered
-                className="mb-8"
-              />
-
-              {error && (
-                <p className="bg-red-500/20 text-red-400 text-center p-3 rounded-xl text-sm mb-5">
-                  {error}
-                </p>
-              )}
-
-              <form className="space-y-6" onSubmit={handleLogin}>
-                <TextInput
-                  name="identifier"
-                  placeholder="Email / No. HP / Nama Akun"
-                  value={form.identifier}
-                  onChange={handleChange}
-                  required
-                />
-
-                <TextInput
-                  type="password"
-                  name="password"
-                  placeholder="Password"
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                />
-
-                <ActionButton
-                  type="submit"
-                  loading={loading}
-                  className="w-full"
+                <div
+                  className="
+                    mb-7
+                    flex
+                    items-center
+                    gap-4
+                  "
                 >
-                  SIGN IN
-                </ActionButton>
-              </form>
+                  {/* LOGO PNG */}
 
-              <div className="mt-6 text-center text-sm text-muted-foreground">
-                Belum punya akun?{" "}
-                <button
-                  type="button"
-                  onClick={() => router.push("/register")}
-                  className="text-[var(--brand-primary)] hover:underline font-semibold"
+                  <div
+                    className="
+                      flex
+                      h-14
+                      w-14
+                      shrink-0
+                      items-center
+                      justify-center
+                    "
+                  >
+                    <img
+                      src="/company/logo-app.png"
+                      alt="Logo Aruna"
+                      className="
+                        h-12
+                        w-12
+                        object-contain
+                      "
+                    />
+                  </div>
+
+                  {/* BRAND + TITLE */}
+
+                  <div className="min-w-0">
+                    <p
+                      className="
+                        text-[11px]
+                        font-semibold
+                        tracking-wide
+                        text-[var(--primary)]
+                      "
+                    >
+                      PT. Aruna Nokenix Global
+                    </p>
+
+                    <h1
+                      className="
+                        mt-0.5
+                        text-2xl
+                        font-semibold
+                        tracking-tight
+                        text-[var(--fg)]
+                      "
+                    >
+                      Welcome Back
+                    </h1>
+
+                    <p
+                      className="
+                        mt-0.5
+                        text-xs
+                        font-normal
+                        leading-5
+                        text-[var(--text-soft)]
+                      "
+                    >
+                      Login dengan email, nomor HP, atau nama akun
+                    </p>
+                  </div>
+                </div>
+
+                {/* =================================================
+                    ERROR
+                ================================================= */}
+
+                {error && (
+                  <div
+                    className="
+                      mb-5
+                      rounded-2xl
+                      border
+                      border-[var(--danger)]/20
+                      bg-[var(--danger)]/10
+                      p-3
+                      text-center
+                      text-sm
+                      text-[var(--danger)]
+                    "
+                  >
+                    {error}
+                  </div>
+                )}
+
+                {/* =================================================
+                    LOGIN FORM
+                ================================================= */}
+
+                <form
+                  className="
+                    space-y-5
+                  "
+                  onSubmit={handleLogin}
                 >
-                  Daftar sekarang
-                </button>
-              </div>
+                  <TextInput
+                    name="identifier"
+                    placeholder="Email / No. HP / Nama Akun"
+                    value={form.identifier}
+                    onChange={handleChange}
+                    required
+                  />
 
-            </GlassCard>
+                  <TextInput
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                  />
+
+                  <ActionButton
+                    type="submit"
+                    loading={loading}
+                    className="
+                      mt-2
+                      h-12
+                      w-full
+                      rounded-xl
+                      shadow-[0_12px_35px_var(--brand-primary-soft)]
+                    "
+                  >
+                    SIGN IN
+                  </ActionButton>
+                </form>
+
+                <div className="mt-4 text-right">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotPassword((value) => !value);
+                      setForgotEmail(form.identifier.includes("@") ? form.identifier : "");
+                      setForgotMessage("");
+                      setForgotError("");
+                    }}
+                    className="text-sm font-medium text-[var(--primary)] hover:underline"
+                  >
+                    Lupa password?
+                  </button>
+                </div>
+
+                {showForgotPassword && (
+                  <form className="mt-4 space-y-3 rounded-xl border border-[var(--border-soft)] p-4" onSubmit={handleForgotPassword}>
+                    <p className="text-left text-sm text-[var(--text-soft)]">Masukkan email akun untuk menerima tautan pengaturan password.</p>
+                    <TextInput
+                      type="email"
+                      name="forgotEmail"
+                      autoComplete="email"
+                      placeholder="Email akun"
+                      value={forgotEmail}
+                      onChange={(value) => setForgotEmail(value)}
+                      required
+                    />
+                    {forgotMessage && <p role="status" className="text-left text-sm text-emerald-700">{forgotMessage}</p>}
+                    {forgotError && <p role="alert" className="text-left text-sm text-[var(--danger)]">{forgotError}</p>}
+                    <ActionButton type="submit" loading={forgotLoading} className="h-11 w-full rounded-xl">
+                      Kirim tautan
+                    </ActionButton>
+                  </form>
+                )}
+
+                {/* =================================================
+                    REGISTER
+                ================================================= */}
+
+                <div
+                  className="
+                    mt-7
+                    text-center
+                    text-sm
+                    text-[var(--text-soft)]
+                  "
+                >
+                  Belum punya akun?{" "}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const redirect = new URLSearchParams(window.location.search).get("redirect");
+                      router.push(redirect
+                        ? `/register?redirect=${encodeURIComponent(redirect)}`
+                        : "/register");
+                    }}
+                    className="
+                      font-semibold
+                      text-[var(--primary)]
+                      transition-colors
+                      hover:text-[var(--brand-primary-hover)]
+                      hover:underline
+                    "
+                  >
+                    Daftar sekarang
+                  </button>
+                </div>
+
+                {/* =================================================
+                    FOOTER ACCENT
+                ================================================= */}
+
+                <div
+                  className="
+                    pointer-events-none
+                    absolute
+                    bottom-0
+                    left-1/2
+                    h-px
+                    w-2/3
+                    -translate-x-1/2
+                    bg-gradient-to-r
+                    from-transparent
+                    via-[var(--primary)]
+                    to-transparent
+                    opacity-60
+                  "
+                />
+              </GlassCard>
+            </div>
           </div>
         </div>
+      </main>
 
-      </div>
-    </BrandBackground>
+      {/* =================================================
+          FOOTER
+      ================================================= */}
+
+      <footer
+        className="
+          border-t
+          border-[var(--border-soft)]
+          bg-[var(--surface)]
+          text-[var(--fg)]
+          transition-colors
+          duration-300
+        "
+      >
+        <PublicFooter />
+      </footer>
+    </div>
   );
 }

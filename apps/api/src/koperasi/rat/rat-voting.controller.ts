@@ -11,7 +11,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { UserGuard } from '../../system/users/user.guard';
+import { UserGuard } from '../../core/users/user.guard';
 import { RatVotingService } from './rat-voting.service';
 import { VoteDto } from './dto/rat-voting.dto';
 

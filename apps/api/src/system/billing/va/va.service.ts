@@ -3,7 +3,8 @@
 //===========================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";
-import { SetupAwalService } from "../../setup-awal/setup.awal.service";
+import { SetupAwalService } from "../../onboarding/setup-awal/setup.awal.service";
+import type { PaymentConfirmationInput } from "../payment-confirmation/payment-confirmation.service";
 
 @Injectable()
 export class VAService {
@@ -14,23 +15,68 @@ export class VAService {
   // =================================================
   // CREATE / GET VA (PAYMENT INSTRUCTION ONLY)
   // =================================================
-  async getOrCreateVA(userId: string, bankCode?: string) {
+  async getOrCreateVA(userId: string, bankCode?: string, bankAccountId?: string) {
     if (!userId) {
       throw new BadRequestException("User ID tidak valid");
     }
 
-    // ⚠️ NOTE:
-    // - Di tahap ini TIDAK update DB status user
-    // - Hanya generate / ambil VA dari provider
-    // - Nominal diambil dari invoice / setup awal
+    const account = await this.setupAwalService.resolveSystemBankAccount(bankAccountId, bankCode);
 
-    // MOCK — nanti sambung provider (Midtrans/Xendit/etc)
+    const invoice =
+      await this.setupAwalService.getLatestInvoice(userId);
+
+    if (!invoice) {
+      throw new BadRequestException(
+        "Invoice tidak ditemukan"
+      );
+    }
+
+    if (invoice.status === "paid") {
+      throw new BadRequestException(
+        "Invoice sudah dibayar"
+      );
+    }
+
+    // =================================================
+    // MOCK VA UNTUK TESTING
+    // =================================================
+
+    const bank = (bankCode || account.bank_name || "bni").toLowerCase();
+    const bankIdentity = `${bank} ${account.bank_name || ""}`.toLowerCase();
+
+    const bankPrefix: Record<string, string> = {
+      bni: "8808",
+      bri: "8877",
+      mandiri: "8899",
+      bca: "8888",
+    };
+
+    const matchedBankCode = Object.keys(bankPrefix).find((code) => bankIdentity.includes(code));
+    const prefix = bankPrefix[matchedBankCode || bank] || "8808";
+
+    // Buat nomor berdasarkan user ID
+    const numericUserId = userId
+      .replace(/\D/g, "")
+      .slice(-8)
+      .padStart(8, "0");
+
+    const vaNumber =
+      `${prefix}${numericUserId}`;
+
     return {
-      vaNumber: "8808123456789012",
-      bank: bankCode || "BNI",
-      total: 11110000,
-      status: "UNPAID",
+      invoice_id: invoice.invoice_id,
+      account_id: account.id,
+      account_name: account.account_name,
+      bank_name: account.bank_name,
+      bank_logo: account.bank_logo ?? null,
+      vaNumber,
+      bank,
+      total: Number(invoice.amount || 0),
+      status: invoice.status.toUpperCase(),
       expired_at: null,
+      provider: "MOCK",
+      message:
+        "Virtual Account dummy untuk testing.",
     };
   }
 
@@ -38,44 +84,36 @@ export class VAService {
   // CONFIRM PAYMENT
   // (CALLBACK GATEWAY / MANUAL CONFIRM)
   // =================================================
-  async confirmPayment(userId: string) {
+  async confirmPayment(userId: string, bankCode?: string, bankAccountId?: string, invoiceId?: string) {
     if (!userId) {
       throw new BadRequestException("User ID tidak valid");
     }
 
     // 🔑 SATU-SATUNYA TEMPAT UPDATE STATE USER & BILLING
-    await this.setupAwalService.confirmPayment(userId);
+    const result = await this.setupAwalService.confirmPayment(userId, {
+      method: "VA",
+      bankCode,
+      bankAccountId,
+      invoiceId,
+    } satisfies PaymentConfirmationInput);
 
     return {
+      ...result,
       success: true,
-      message: "Pembayaran VA diterima, menunggu approval admin",
+      message: result.status_setup === "renewed"
+        ? "Pembayaran VA berhasil dan masa langganan telah diperpanjang."
+        : "Pembayaran VA diterima, menunggu approval admin.",
     };
   }
 
   // =================================================
   // GET PAYMENT STATUS (FINAL)
   // =================================================
-  async getStatus(userId: string) {
+  async getStatus(userId: string, invoiceId?: string) {
     if (!userId) {
       throw new BadRequestException("User ID tidak valid");
     }
 
-    const res = await this.setupAwalService["pool"].query(
-      `
-      SELECT status
-      FROM system.system_invoices
-      WHERE user_id = $1::uuid
-      ORDER BY created_at DESC
-      LIMIT 1
-      `,
-      [userId]
-    );
-
-    const status = res.rows[0]?.status || "unpaid";
-
-    return {
-      paid: status === "paid",
-      status: status.toUpperCase(),
-    };
+    return this.setupAwalService.getPaymentStatus(userId, invoiceId);
   }
 }

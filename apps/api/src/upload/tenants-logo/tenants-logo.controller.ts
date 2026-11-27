@@ -13,17 +13,12 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '@nestjs/passport';
-import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import * as fs from 'fs';
+import { memoryStorage } from 'multer';
 import sharp from 'sharp';
 
 import { TenantsLogoService } from './tenants-logo.service';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-
-const uploadDir = join(process.cwd(), 'uploads/tenants-logo');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 @Controller('upload/tenants-logo')
 export class TenantsLogoController {
@@ -33,13 +28,7 @@ export class TenantsLogoController {
   @UseGuards(AuthGuard('jwt-user'))
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: uploadDir,
-        filename: (_, file, cb) => {
-          const name = `tenant-${Date.now()}${extname(file.originalname)}`;
-          cb(null, name);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 3 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (!IMAGE_TYPES.includes(file.mimetype)) {
@@ -61,7 +50,7 @@ export class TenantsLogoController {
 
     // 🔍 Validasi benar-benar image
     try {
-      await sharp(file.path).metadata();
+      await sharp(file.buffer).metadata();
     } catch {
       throw new BadRequestException('File bukan gambar valid');
     }

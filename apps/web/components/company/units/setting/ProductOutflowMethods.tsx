@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ChevronDown,
@@ -13,6 +13,8 @@ import {
   Trash2,
   Plus,
   PackageOpen,
+  CheckCircle2,
+  Layers3,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -22,6 +24,8 @@ import ActionButton from "@/components/ui/buttons/ActionButton";
 import StatusPill from "@/components/ui/common/StatusPill";
 import RowActionMenu from "@/components/ui/common/RowActionMenu";
 import TextInput from "@/components/ui/forms/TextInput";
+
+/* ================= TYPES ================= */
 
 type Item = {
   id: string;
@@ -36,6 +40,8 @@ interface Props {
   showHeader?: boolean;
 }
 
+/* ================= COMPONENT ================= */
+
 export default function ProductOutflowMethods({
   unitId,
   showHeader = true,
@@ -46,21 +52,39 @@ export default function ProductOutflowMethods({
     process.env.NEXT_PUBLIC_API_URL ||
     "http://localhost:4000/api";
 
+  /* ================= STATE ================= */
+
   const [rows, setRows] = useState<Item[]>([]);
-  const [openList, setOpenList] =
-    useState(true);
-  const [openForm, setOpenForm] =
-    useState(false);
-  const [saving, setSaving] =
-    useState(false);
+  const [openList, setOpenList] = useState(true);
+  const [openForm, setOpenForm] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const [description, setDescription] =
-    useState("");
+  const [description, setDescription] = useState("");
+
+  /* ================= DERIVED ================= */
+
+  const activeCount = useMemo(
+    () => rows.filter((row) => row.is_active).length,
+    [rows]
+  );
+
+  const inactiveCount = useMemo(
+    () => rows.filter((row) => !row.is_active).length,
+    [rows]
+  );
+
+  /* ================= LOAD DATA ================= */
 
   const loadData = async () => {
+    if (!unitId) return;
+
     try {
+      setLoading(true);
+
       const res = await fetch(
         `${API}/units/${unitId}/product-outflow-methods`,
         {
@@ -76,21 +100,32 @@ export default function ProductOutflowMethods({
 
       const json = await res.json();
 
-      setRows(
-        Array.isArray(json)
-          ? json
-          : Array.isArray(json?.data)
-          ? json.data
-          : []
+      const data = Array.isArray(json)
+        ? json
+        : Array.isArray(json?.data)
+        ? json.data
+        : [];
+
+      setRows(data);
+    } catch (error) {
+      console.error(
+        "Load product outflow methods error:",
+        error
       );
-    } catch {
+
       setRows([]);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (unitId) loadData();
+    if (unitId) {
+      loadData();
+    }
   }, [unitId]);
+
+  /* ================= FORM ================= */
 
   const resetForm = () => {
     setCode("");
@@ -100,7 +135,16 @@ export default function ProductOutflowMethods({
   };
 
   const handleAdd = async () => {
-    if (!code.trim() || !name.trim()) return;
+    if (!unitId || saving) return;
+
+    const normalizedCode = code.trim().toUpperCase();
+    const normalizedName = name.trim();
+    const normalizedDescription = description.trim();
+
+    if (!normalizedCode || !normalizedName) {
+      alert("Kode dan nama metode wajib diisi.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -111,97 +155,124 @@ export default function ProductOutflowMethods({
           method: "POST",
           credentials: "include",
           headers: {
-            "Content-Type":
-              "application/json",
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            code: code
-              .trim()
-              .toUpperCase(),
-            name: name.trim(),
-            description:
-              description.trim(),
+            code: normalizedCode,
+            name: normalizedName,
+            description: normalizedDescription,
           }),
         }
       );
 
       if (!res.ok) {
-        alert(
-          "Gagal menyimpan data"
-        );
-        return;
+        throw new Error("Gagal menyimpan data.");
       }
 
       await loadData();
       resetForm();
+    } catch (error) {
+      console.error(
+        "Create product outflow method error:",
+        error
+      );
+
+      alert("Gagal menyimpan data.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleToggle = async (
-    row: Item
-  ) => {
-    await fetch(
-      `${API}/units/${unitId}/product-outflow-methods/${row.id}/toggle`,
-      {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-        body: JSON.stringify({
-          is_active:
-            !row.is_active,
-        }),
-      }
-    );
+  /* ================= TOGGLE ================= */
 
-    loadData();
+  const handleToggle = async (row: Item) => {
+    if (!unitId) return;
+
+    try {
+      const res = await fetch(
+        `${API}/units/${unitId}/product-outflow-methods/${row.id}/toggle`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            is_active: !row.is_active,
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Gagal mengubah status.");
+      }
+
+      await loadData();
+    } catch (error) {
+      console.error(
+        "Toggle product outflow method error:",
+        error
+      );
+
+      alert("Gagal mengubah status.");
+    }
   };
 
-  const handleDelete = async (
-    id: string
-  ) => {
-    if (
-      !confirm("Hapus data ini?")
-    )
-      return;
+  /* ================= DELETE ================= */
 
-    await fetch(
-      `${API}/units/${unitId}/product-outflow-methods/${id}`,
-      {
-        method: "DELETE",
-        credentials: "include",
-      }
+  const handleDelete = async (id: string) => {
+    if (!unitId) return;
+
+    const confirmed = window.confirm(
+      "Hapus metode keluar produk ini?"
     );
 
-    loadData();
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(
+        `${API}/units/${unitId}/product-outflow-methods/${id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Gagal menghapus data.");
+      }
+
+      await loadData();
+    } catch (error) {
+      console.error(
+        "Delete product outflow method error:",
+        error
+      );
+
+      alert("Gagal menghapus data.");
+    }
   };
+
+  /* ================= UI ================= */
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div className="space-y-6 px-2 pb-24">
+      {/* ============================================================
+          HEADER
+      ============================================================ */}
+
       {showHeader && (
         <PageHeader
           title="Metode Keluar Produk"
           subtitle="Kelola cara produk keluar dari sistem"
-          icon={
-            <PackageOpen
-              size={24}
-            />
-          }
+          icon={<PackageOpen size={24} />}
           gradient
           className="mt-3"
           actions={
             <ActionButton
-              variant="secondary"
-              icon={
-                ArrowLeft
-              }
-              onClick={() =>
-                router.back()
-              }
+              variant="outline"
+              icon={<ArrowLeft size={18} />}
+              onClick={() => router.back()}
             >
               Kembali
             </ActionButton>
@@ -209,111 +280,342 @@ export default function ProductOutflowMethods({
         />
       )}
 
-      {!openForm && (
-        <ActionButton
-          icon={Plus}
-          onClick={() =>
-            setOpenForm(true)
-          }
-        >
-          Tambah Metode
-        </ActionButton>
-      )}
+      {/* ============================================================
+          SUMMARY
+      ============================================================ */}
 
-      {openForm && (
-        <GlassCard className="p-6 space-y-4">
-          <div className="grid md:grid-cols-12 gap-3">
-            <div className="md:col-span-2">
-              <TextInput
-                label="Kode"
-                placeholder="JUAL"
-                value={code}
-                onChange={(v) =>
-                  setCode(
-                    String(
-                      v
-                    ).toUpperCase()
-                  )
-                }
-              />
+      <GlassCard
+        className="
+          relative
+          overflow-hidden
+          rounded-3xl
+          p-6
+          md:p-7
+        "
+      >
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -right-16
+            -top-20
+            h-48
+            w-48
+            rounded-full
+            bg-[var(--brand-primary-soft)]
+            opacity-50
+            blur-3xl
+          "
+        />
+
+        <div className="relative grid gap-4 md:grid-cols-3">
+          {/* TOTAL */}
+
+          <div
+            className="
+              flex
+              items-center
+              gap-4
+              rounded-2xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--surface-soft)]
+              p-4
+            "
+          >
+            <div
+              className="
+                flex
+                h-10
+                w-10
+                shrink-0
+                items-center
+                justify-center
+                rounded-xl
+                border
+                border-[var(--brand-primary-soft)]
+                bg-[var(--brand-primary-soft)]
+                text-[var(--brand-primary)]
+              "
+            >
+              <Layers3 size={19} />
             </div>
 
-            <div className="md:col-span-3">
-              <TextInput
-                label="Nama"
-                placeholder="Dijual"
-                value={name}
-                onChange={(v) =>
-                  setName(
-                    String(v)
-                  )
-                }
-              />
-            </div>
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-soft)]">
+                Total Metode
+              </p>
 
-            <div className="md:col-span-7">
-              <TextInput
-                label="Deskripsi"
-                placeholder="Produk keluar melalui penjualan"
-                value={
-                  description
-                }
-                onChange={(v) =>
-                  setDescription(
-                    String(v)
-                  )
-                }
-              />
+              <p className="mt-1 text-xl font-semibold text-[var(--fg)]">
+                {rows.length}
+              </p>
             </div>
           </div>
 
-          <div className="flex gap-2 flex-wrap">
-            <ActionButton
-              variant="outline"
-              onClick={
-                resetForm
-              }
-            >
-              Batal
-            </ActionButton>
+          {/* ACTIVE */}
 
-            <ActionButton
-              onClick={
-                handleAdd
-              }
+          <div
+            className="
+              flex
+              items-center
+              gap-4
+              rounded-2xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--surface-soft)]
+              p-4
+            "
+          >
+            <div
+              className="
+                flex
+                h-10
+                w-10
+                shrink-0
+                items-center
+                justify-center
+                rounded-xl
+                border
+                border-[var(--brand-primary-soft)]
+                bg-[var(--brand-primary-soft)]
+                text-[var(--brand-primary)]
+              "
             >
-              {saving
-                ? "Menyimpan..."
-                : "Simpan"}
-            </ActionButton>
+              <CheckCircle2 size={19} />
+            </div>
+
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-soft)]">
+                Aktif
+              </p>
+
+              <p className="mt-1 text-xl font-semibold text-[var(--fg)]">
+                {activeCount}
+              </p>
+            </div>
+          </div>
+
+          {/* INACTIVE */}
+
+          <div
+            className="
+              flex
+              items-center
+              gap-4
+              rounded-2xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--surface-soft)]
+              p-4
+            "
+          >
+            <div
+              className="
+                flex
+                h-10
+                w-10
+                shrink-0
+                items-center
+                justify-center
+                rounded-xl
+                border
+                border-[var(--border-soft)]
+                bg-[var(--surface)]
+                text-[var(--text-soft)]
+              "
+            >
+              <PackageOpen size={19} />
+            </div>
+
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-soft)]">
+                Nonaktif
+              </p>
+
+              <p className="mt-1 text-xl font-semibold text-[var(--fg)]">
+                {inactiveCount}
+              </p>
+            </div>
+          </div>
+        </div>
+      </GlassCard>
+
+      {/* ============================================================
+          ADD ACTION
+      ============================================================ */}
+
+      {!openForm && (
+        <div className="flex justify-end">
+          <ActionButton
+            icon={<Plus size={18} />}
+            onClick={() => setOpenForm(true)}
+          >
+            Tambah Metode
+          </ActionButton>
+        </div>
+      )}
+
+      {/* ============================================================
+          FORM
+      ============================================================ */}
+
+      {openForm && (
+        <GlassCard
+          className="
+            overflow-hidden
+            rounded-3xl
+            p-6
+            md:p-7
+          "
+        >
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-base font-semibold text-[var(--fg)]">
+                Tambah Metode Keluar
+              </h2>
+
+              <p className="mt-1 text-sm text-[var(--text-soft)]">
+                Tambahkan metode baru yang dapat digunakan
+                untuk mencatat produk keluar.
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-12">
+              <div className="md:col-span-2">
+                <TextInput
+                  label="Kode"
+                  placeholder="JUAL"
+                  value={code}
+                  onChange={(value) =>
+                    setCode(
+                      String(value).toUpperCase()
+                    )
+                  }
+                />
+              </div>
+
+              <div className="md:col-span-3">
+                <TextInput
+                  label="Nama"
+                  placeholder="Dijual"
+                  value={name}
+                  onChange={(value) =>
+                    setName(String(value))
+                  }
+                />
+              </div>
+
+              <div className="md:col-span-7">
+                <TextInput
+                  label="Deskripsi"
+                  placeholder="Produk keluar melalui penjualan"
+                  value={description}
+                  onChange={(value) =>
+                    setDescription(String(value))
+                  }
+                />
+              </div>
+            </div>
+
+            <div
+              className="
+                flex
+                flex-wrap
+                justify-end
+                gap-2
+                border-t
+                border-[var(--border-soft)]
+                pt-5
+              "
+            >
+              <ActionButton
+                variant="outline"
+                onClick={resetForm}
+                disabled={saving}
+              >
+                Batal
+              </ActionButton>
+
+              <ActionButton
+                onClick={handleAdd}
+                disabled={
+                  saving ||
+                  !code.trim() ||
+                  !name.trim()
+                }
+              >
+                {saving ? "Menyimpan..." : "Simpan Metode"}
+              </ActionButton>
+            </div>
           </div>
         </GlassCard>
       )}
 
-      <GlassCard>
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-3">
+      {/* ============================================================
+          LIST
+      ============================================================ */}
+
+      <GlassCard
+        className="
+          overflow-hidden
+          rounded-3xl
+        "
+      >
+        {/* LIST HEADER */}
+
+        <div
+          className="
+            flex
+            items-center
+            justify-between
+            gap-4
+            border-b
+            border-[var(--border-soft)]
+            p-5
+            md:p-6
+          "
+        >
+          <div className="flex min-w-0 items-center gap-3">
             <button
-              onClick={() =>
-                setOpenList(
-                  !openList
-                )
+              type="button"
+              onClick={() => setOpenList((value) => !value)}
+              className="
+                flex
+                h-8
+                w-8
+                shrink-0
+                items-center
+                justify-center
+                rounded-lg
+                border
+                border-[var(--border-soft)]
+                bg-[var(--surface-soft)]
+                text-[var(--text-soft)]
+                transition-colors
+                hover:text-[var(--fg)]
+              "
+              aria-label={
+                openList
+                  ? "Tutup daftar"
+                  : "Buka daftar"
               }
             >
               {openList ? (
-                <ChevronDown
-                  size={16}
-                />
+                <ChevronDown size={16} />
               ) : (
-                <ChevronRight
-                  size={16}
-                />
+                <ChevronRight size={16} />
               )}
             </button>
 
-            <span className="font-semibold">
-              Daftar Metode Keluar
-            </span>
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--fg)]">
+                Daftar Metode Keluar
+              </h2>
+
+              <p className="mt-0.5 hidden text-xs text-[var(--text-soft)] sm:block">
+                Metode yang tersedia untuk pencatatan produk keluar.
+              </p>
+            </div>
           </div>
 
           <StatusPill
@@ -322,108 +624,198 @@ export default function ProductOutflowMethods({
           />
         </div>
 
-        {openList && (
-          <div className="px-6 pb-4 space-y-2">
-            {rows.map(
-              (
-                row,
-                i
-              ) => (
-                <GlassCard
-                  key={row.id}
-                  className="px-4 py-3 text-sm"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 flex-wrap min-w-0">
-                      <span className="opacity-50">
-                        {i + 1}.
-                      </span>
+        {/* LIST CONTENT */}
 
-                      <RowActionMenu
-                        actions={[
-                          {
-                            label:
-                              row.is_active
+        {openList && (
+          <div className="p-4 md:p-5">
+            {loading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="
+                      animate-pulse
+                      rounded-2xl
+                      border
+                      border-[var(--border-soft)]
+                      bg-[var(--surface-soft)]
+                      p-5
+                    "
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="h-8 w-8 rounded-lg bg-[var(--surface)]" />
+
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 w-32 rounded bg-[var(--surface)]" />
+                        <div className="h-3 w-48 rounded bg-[var(--surface)]" />
+                      </div>
+
+                      <div className="h-6 w-16 rounded-full bg-[var(--surface)]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : rows.length === 0 ? (
+              <div
+                className="
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
+                  rounded-2xl
+                  border
+                  border-dashed
+                  border-[var(--border-soft)]
+                  bg-[var(--surface-soft)]
+                  px-6
+                  py-12
+                  text-center
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-12
+                    w-12
+                    items-center
+                    justify-center
+                    rounded-2xl
+                    border
+                    border-[var(--border-soft)]
+                    bg-[var(--surface)]
+                    text-[var(--text-soft)]
+                  "
+                >
+                  <PackageOpen size={22} />
+                </div>
+
+                <h3 className="mt-4 text-sm font-semibold text-[var(--fg)]">
+                  Belum ada metode keluar
+                </h3>
+
+                <p className="mt-1 max-w-sm text-xs leading-5 text-[var(--text-soft)]">
+                  Tambahkan metode seperti penjualan,
+                  retur, pemakaian, atau kebutuhan operasional
+                  lainnya.
+                </p>
+
+                {!openForm && (
+                  <ActionButton
+                    className="mt-5"
+                    icon={<Plus size={17} />}
+                    onClick={() => setOpenForm(true)}
+                  >
+                    Tambah Metode
+                  </ActionButton>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {rows.map((row, index) => (
+                  <div
+                    key={row.id}
+                    className="
+                      group
+                      rounded-2xl
+                      border
+                      border-[var(--border-soft)]
+                      bg-[var(--surface-soft)]
+                      px-4
+                      py-4
+                      transition-all
+                      hover:border-[var(--brand-primary-soft)]
+                      hover:bg-[var(--surface)]
+                    "
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      {/* LEFT */}
+
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="
+                            hidden
+                            w-6
+                            shrink-0
+                            text-center
+                            text-xs
+                            font-medium
+                            text-[var(--text-soft)]
+                            sm:block
+                          "
+                        >
+                          {index + 1}
+                        </span>
+
+                        <RowActionMenu
+                          actions={[
+                            {
+                              label: row.is_active
                                 ? "Nonaktifkan"
                                 : "Aktifkan",
-                            icon: (
-                              <Power
-                                size={
-                                  16
-                                }
-                              />
-                            ),
-                            onClick:
-                              () =>
-                                handleToggle(
-                                  row
-                                ),
-                          },
-                          {
-                            label:
-                              "Hapus",
-                            danger: true,
-                            icon: (
-                              <Trash2
-                                size={
-                                  16
-                                }
-                              />
-                            ),
-                            onClick:
-                              () =>
-                                handleDelete(
-                                  row.id
-                                ),
-                          },
-                        ]}
-                      />
-
-                      <span className="font-semibold">
-                        {
-                          row.name
-                        }
-                      </span>
-
-                      <span className="opacity-30">
-                        |
-                      </span>
-
-                      <span className="opacity-50">
-                        {
-                          row.code
-                        }
-                      </span>
-
-                      {row.description && (
-                        <>
-                          <span className="opacity-30">
-                            |
-                          </span>
-
-                          <span className="opacity-60 truncate max-w-[320px]">
+                              icon: <Power size={16} />,
+                              onClick: () =>
+                                handleToggle(row),
+                            },
                             {
-                              row.description
-                            }
-                          </span>
-                        </>
-                      )}
+                              label: "Hapus",
+                              danger: true,
+                              icon: <Trash2 size={16} />,
+                              onClick: () =>
+                                handleDelete(row.id),
+                            },
+                          ]}
+                        />
+
+                        <div className="min-w-0">
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="truncate text-sm font-semibold text-[var(--fg)]">
+                              {row.name}
+                            </span>
+
+                            <span
+                              className="
+                                rounded-md
+                                border
+                                border-[var(--border-soft)]
+                                bg-[var(--surface)]
+                                px-2
+                                py-0.5
+                                text-[10px]
+                                font-semibold
+                                tracking-wide
+                                text-[var(--text-soft)]
+                              "
+                            >
+                              {row.code}
+                            </span>
+                          </div>
+
+                          {row.description && (
+                            <p
+                              className="
+                                mt-1
+                                max-w-[520px]
+                                truncate
+                                text-xs
+                                text-[var(--text-soft)]
+                              "
+                            >
+                              {row.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* STATUS */}
+
+                      <div className="shrink-0">
+                        <StatusPill
+                          active={row.is_active}
+                        />
+                      </div>
                     </div>
-
-                    <StatusPill
-                      active={
-                        row.is_active
-                      }
-                    />
                   </div>
-                </GlassCard>
-              )
-            )}
-
-            {rows.length ===
-              0 && (
-              <div className="py-8 text-center text-sm text-gray-400">
-                Belum ada data
+                ))}
               </div>
             )}
           </div>

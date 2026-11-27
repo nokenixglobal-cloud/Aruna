@@ -6,7 +6,7 @@
 
 import FormSection from "@/components/ui/forms/FormSection";
 import TextInput from "@/components/ui/forms/TextInput";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import UploadGalleryField from "@/components/ui/forms/UploadGalleryField";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 
@@ -17,7 +17,7 @@ export default function DocumentSystemForm() {
       <FormSection title="Format Penomoran Dokumen">
         <TextInput label="Prefix Invoice" placeholder="INV" />
         <TextInput label="Prefix Surat Jalan" placeholder="SJ" />
-        <SelectDropdown label="Format Nomor" />
+        <SearchableSelect label="Format Nomor" />
       </FormSection>
 
       <FormSection title="Template Dokumen">

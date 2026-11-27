@@ -20,7 +20,7 @@ import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 import StatusPill from "@/components/ui/common/StatusPill";
 import SearchInput from "@/components/ui/forms/SearchInput";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 
 export default function DataChangeLogPage() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function DataChangeLogPage() {
       <GlassCard className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         <SearchInput placeholder="Cari modul, data, atau pengguna..." />
 
-        <SelectDropdown
+        <SearchableSelect
           label="Jenis Perubahan"
           options={[
             { label: "Create", value: "create" },
@@ -59,7 +59,7 @@ export default function DataChangeLogPage() {
           onChange={() => {}}
         />
 
-        <SelectDropdown
+        <SearchableSelect
           label="Modul"
           options={[
             { label: "Keuangan", value: "finance" },

@@ -1,5 +1,5 @@
 //=====================================================================================
-// apps\api\src\company\accounting\accounting-setting\entities\payment-method.entity.ts
+// apps/api/src/company/accounting/accounting-setting/entities/payment-method.entity.ts
 //=====================================================================================
 
 import {
@@ -16,35 +16,100 @@ import {
   schema: "finance",
 })
 @Index(["company_id"])
-@Index(["company_id", "code"], { unique: true })
+@Index(["tenant_id"])
+@Index(["company_id", "code"], {
+  unique: true,
+})
+@Index(["tenant_id", "code"], {
+  unique: true,
+})
 export class PaymentMethod {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  // ================= COMPANY SCOPE =================
-  @Column({ type: "uuid" })
-  company_id: string;
+  // =====================================================
+  // SCOPE
+  // SYSTEM / COMPANY / UNIT
+  // =====================================================
 
-  // ================= DATA =================
-  @Column({ type: "varchar", length: 100 })
+  @Column({
+    type: "uuid",
+    nullable: true,
+  })
+  company_id: string | null;
+
+  // =====================================================
+  // TENANT SCOPE
+  // =====================================================
+
+  @Column({
+    type: "uuid",
+    nullable: true,
+  })
+  tenant_id: string | null;
+
+  // =====================================================
+  // DATA
+  // =====================================================
+
+  @Column({
+    type: "varchar",
+    length: 100,
+  })
   code: string;
 
-  @Column({ type: "varchar", length: 150 })
+  @Column({
+    type: "varchar",
+    length: 150,
+  })
   name: string;
 
-  @Column({ type: "varchar", length: 50 })
+  @Column({
+    type: "varchar",
+    length: 50,
+  })
   type: string;
 
-  @Column({ type: "text", nullable: true })
+  @Column({
+    type: "varchar",
+    length: 100,
+    nullable: true,
+  })
+  icon?: string;  
+
+  @Column({
+    type: "text",
+    nullable: true,
+  })
   description?: string;
 
-  @Column({ type: "boolean", default: true })
+  // =====================================================
+  // STATUS
+  // =====================================================
+
+  @Column({
+    type: "boolean",
+    default: true,
+  })
   is_active: boolean;
 
-  // ================= TIMESTAMP =================
-  @CreateDateColumn({ type: "timestamp" })
+  @Column({
+    type: "boolean",
+    default: false,
+  })
+  is_public: boolean;
+
+  // =====================================================
+  // TIMESTAMP
+  // =====================================================
+
+  @CreateDateColumn({
+    type: "timestamp",
+  })
   created_at: Date;
 
-  @UpdateDateColumn({ type: "timestamp" })
+  @UpdateDateColumn({
+    type: "timestamp",
+  })
   updated_at: Date;
 }

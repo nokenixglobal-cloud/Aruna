@@ -1,5 +1,5 @@
 //==================================================================
-// apps\api\src\company-units\unit-identity\unit-identity.service.ts
+// apps\api\src\company-units\unit-identity\unit-identity.service.ts sector_id
 //==================================================================
 
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -33,7 +33,7 @@ export class UnitIdentityService {
 
     const bidang = unit.bidang_usaha_id
       ? await this.unitRepo.manager.query(
-          `SELECT nama FROM operations.bidang_usaha WHERE sector_uuid = $1 LIMIT 1`,
+          `SELECT nama FROM master.bidang_usaha WHERE id = $1 LIMIT 1`,
           [unit.bidang_usaha_id]
         )
       : null;

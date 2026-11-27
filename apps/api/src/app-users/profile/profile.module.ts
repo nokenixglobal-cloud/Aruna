@@ -3,19 +3,18 @@
 //===================================================
 
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
 // CONTROLLER & SERVICE
 import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
-
-// OPTIONAL: kalau ProfileService pakai entity
-// import { UserProfileEntity } from './entities/user-profile.entity';
+import { VerificationUploadService } from './verification-upload.service';
+import { NotificationsModule } from '../../notifications/notifications.module';
+import { UploadServiceModule } from '../../upload/upload-service.module';
 
 @Module({
   imports: [
-    // Kalau pakai entity, aktifkan ini
-    // TypeOrmModule.forFeature([UserProfileEntity]),
+    NotificationsModule,
+    UploadServiceModule,
   ],
 
   controllers: [
@@ -24,6 +23,7 @@ import { ProfileService } from './profile.service';
 
   providers: [
     ProfileService,
+    VerificationUploadService,
   ],
 
   exports: [

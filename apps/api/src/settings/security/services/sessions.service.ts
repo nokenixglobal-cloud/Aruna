@@ -2,20 +2,26 @@
 // apps\api\src\settings\security\services\sessions.service.ts
 //=====================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+
 import {
   CreateSessionDto,
   EndSessionDto,
   FilterSessionDto,
-} from '../dto/sessions.dto';
+} from "../dto/sessions.dto";
 
 @Injectable()
 export class SessionsService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
+  
   async create(dto: CreateSessionDto) {
     const res = await this.pool.query(
       `

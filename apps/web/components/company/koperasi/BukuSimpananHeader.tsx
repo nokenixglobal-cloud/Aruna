@@ -1,5 +1,5 @@
 //============================================================
-// apps\web\components\company\koperasi\BukuSimpananHeader.tsx
+// apps/web/components/company/koperasi/BukuSimpananHeader.tsx
 //============================================================
 
 "use client";
@@ -38,56 +38,177 @@ export default function BukuSimpananHeader({
     : "/company/logo-app.png";
 
   return (
-    <div className="flex items-start justify-between border-b pb-6 mb-6">
-      
-      {/* LEFT */}
-      <div className="flex items-center gap-4">
-        <img
-          src={logoSrc}
-          alt="Logo Company"
-          className="w-14 h-14 object-contain"
-        />
+    <div
+      className="
+        mb-6
+        flex
+        items-start
+        justify-between
+        border-b
+        border-[var(--border-soft)]
+        pb-6
+        text-[var(--fg)]
+        transition-colors
+        duration-300
+      "
+    >
+
+      {/* ==================================================
+          LEFT — COMPANY
+      ================================================== */}
+
+      <div
+        className="
+          flex
+          items-center
+          gap-4
+        "
+      >
+
+        {/* LOGO */}
+
+        <div
+          className="
+            flex
+            h-14
+            w-14
+            shrink-0
+            items-center
+            justify-center
+            overflow-hidden
+            rounded-xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface-soft)]
+          "
+        >
+          <img
+            src={logoSrc}
+            alt="Logo Company"
+            className="
+              h-full
+              w-full
+              object-contain
+            "
+          />
+        </div>
+
+
+        {/* COMPANY INFO */}
 
         <div>
-          <div className="text-sm font-bold uppercase">
-            {company?.company_type} {company?.company_name}
+
+          <div
+            className="
+              text-sm
+              font-bold
+              uppercase
+              tracking-wide
+              text-[var(--fg)]
+            "
+          >
+            {company?.company_type}{" "}
+            {company?.company_name}
           </div>
 
-          <div className="text-xs tracking-[0.35em] uppercase text-indigo-700 font-semibold mt-1">
+
+          <div
+            className="
+              mt-1
+              text-xs
+              font-semibold
+              uppercase
+              tracking-[0.35em]
+              text-[var(--brand-primary)]
+            "
+          >
             {title}
           </div>
 
+
           {company?.company_address && (
-            <div className="text-xs text-slate-500 mt-1">
+            <div
+              className="
+                mt-1
+                text-xs
+                leading-5
+                text-[var(--text-soft)]
+              "
+            >
               {company.company_address}
             </div>
           )}
+
         </div>
+
       </div>
 
-      {/* RIGHT */}
-      <div className="text-right text-sm">
-        <div className="font-semibold">
+
+      {/* ==================================================
+          RIGHT — MEMBER
+      ================================================== */}
+
+      <div
+        className="
+          text-right
+          text-sm
+        "
+      >
+
+        <div
+          className="
+            font-semibold
+            text-[var(--fg)]
+          "
+        >
           {anggota?.nama || "-"}
         </div>
 
-        <div className="tracking-widest text-xs mt-1">
+
+        <div
+          className="
+            mt-1
+            text-xs
+            font-medium
+            tracking-[0.18em]
+            text-[var(--brand-primary)]
+          "
+        >
           {anggota?.nomor_anggota || "-"}
         </div>
 
+
         {anggota?.tanggal_gabung && (
-          <div className="text-xs mt-1 text-slate-500">
+          <div
+            className="
+              mt-1
+              text-xs
+              text-[var(--text-soft)]
+            "
+          >
             Aktif sejak{" "}
-            {dayjs(anggota.tanggal_gabung).format("DD MMM YYYY")}
+            {dayjs(
+              anggota.tanggal_gabung,
+            ).format("DD MMM YYYY")}
           </div>
         )}
 
+
         {anggota?.status && (
-          <div className="text-xs mt-1 italic text-slate-500">
+          <div
+            className="
+              mt-1
+              text-xs
+              italic
+              text-[var(--text-soft)]
+            "
+          >
             Status: {anggota.status}
           </div>
         )}
+
       </div>
+
     </div>
   );
 }

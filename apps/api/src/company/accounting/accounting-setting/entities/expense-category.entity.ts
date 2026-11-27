@@ -14,34 +14,116 @@ import {
 
 import { ExpenseType } from "./expense-type.entity";
 
-@Entity({ schema: "finance", name: "expense_categories" })
+
+@Entity({
+  schema: "finance",
+  name: "expense_categories",
+})
+
 @Index(["companyId"])
-@Index(["companyId", "name"], { unique: true })
-@Index(["companyId", "id"]) // optimasi join & lookup
+
+@Index(
+  ["companyId", "name"],
+  { unique: true },
+)
+
+@Index(
+  ["companyId", "id"],
+)
+
+@Index(
+  ["masterCategoryId"],
+)
+
 export class ExpenseCategory {
+
+  /* =====================================================
+     PRIMARY KEY
+  ===================================================== */
+
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: "company_id", type: "uuid" })
+
+  /* =====================================================
+     COMPANY SCOPE
+  ===================================================== */
+
+  @Column({
+    name: "company_id",
+    type: "uuid",
+  })
   companyId: string;
 
-  @Column({ type: "varchar", length: 150 })
+
+  /* =====================================================
+     MASTER REFERENCE
+     
+     NULL  = kategori custom company
+     UUID  = kategori berasal dari master SYSTEM
+  ===================================================== */
+
+  @Column({
+    name: "master_category_id",
+    type: "uuid",
+    nullable: true,
+  })
+  masterCategoryId: string | null;
+
+
+  /* =====================================================
+     DATA
+  ===================================================== */
+
+  @Column({
+    type: "varchar",
+    length: 150,
+  })
   name: string;
 
-  @Column({ type: "text", nullable: true })
+
+  @Column({
+    type: "text",
+    nullable: true,
+  })
   description: string | null;
 
-  @Column({ name: "is_active", type: "boolean", default: true })
+
+  @Column({
+    name: "is_active",
+    type: "boolean",
+    default: true,
+  })
   isActive: boolean;
 
-  @OneToMany(() => ExpenseType, (type) => type.category, {
-    cascade: false,
-  })
+
+  /* =====================================================
+     RELATION
+  ===================================================== */
+
+  @OneToMany(
+    () => ExpenseType,
+    (type) => type.category,
+    {
+      cascade: false,
+    },
+  )
   types: ExpenseType[];
 
-  @CreateDateColumn({ name: "created_at" })
+
+  /* =====================================================
+     TIMESTAMP
+  ===================================================== */
+
+  @CreateDateColumn({
+    name: "created_at",
+  })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: "updated_at" })
+
+  @UpdateDateColumn({
+    name: "updated_at",
+  })
   updatedAt: Date;
+
 }

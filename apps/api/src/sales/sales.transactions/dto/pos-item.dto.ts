@@ -4,8 +4,8 @@
 
 import {
   IsNumber,
-  IsString,
   IsOptional,
+  IsString,
   IsUUID,
 } from 'class-validator';
 
@@ -16,11 +16,15 @@ export class PosItemDto {
 
   @IsOptional()
   @IsString()
-  assembled_template_id?: string;
+  assembled_id?: string;
 
   @IsOptional()
   @IsString()
   variant_id?: string;
+
+  @IsOptional()
+  @IsUUID()
+  warehouse_id?: string;
 
   @IsString()
   name: string;
@@ -28,6 +32,11 @@ export class PosItemDto {
   @IsNumber()
   qty: number;
 
+  /**
+   * Unit yang terkait dengan item.
+   * Jika tidak dikirim, service akan menggunakan
+   * scope unit dari checkout.
+   */
   @IsOptional()
   @IsUUID()
   unit_id?: string;
@@ -39,5 +48,5 @@ export class PosItemDto {
   subtotal: number;
 
   @IsOptional()
-  meta?: any;  
+  meta?: any;
 }

@@ -1,13 +1,24 @@
 //====================================================
-// apps\web\components\ui\forms\CheckboxFilterItem.tsx
+// apps/web/components/ui/forms/CheckboxFilterItem.tsx
 //====================================================
 
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Check, Minus } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
+
+// ====================================================
+// TYPES
+// ====================================================
 
 interface CheckboxFilterItemProps {
+  id?: string;
   label: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
@@ -15,7 +26,7 @@ interface CheckboxFilterItemProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
 
-  indeterminate?: boolean; // ✅ Tambahan untuk parent sync
+  indeterminate?: boolean;
 
   disabled?: boolean;
   error?: string;
@@ -26,11 +37,21 @@ interface CheckboxFilterItemProps {
 
   badge?: {
     label: string;
-    tone?: "success" | "warning" | "danger" | "info" | "neutral";
+    tone?:
+      | "success"
+      | "warning"
+      | "danger"
+      | "info"
+      | "neutral";
   };
 }
 
+// ====================================================
+// COMPONENT
+// ====================================================
+
 export default function CheckboxFilterItem({
+  id,
   label,
   description,
   icon,
@@ -44,22 +65,66 @@ export default function CheckboxFilterItem({
   fullWidth = false,
   badge,
 }: CheckboxFilterItemProps) {
-  const checkboxRef = useRef<HTMLInputElement>(null);
 
-  // ✅ Indeterminate support
+  // ==================================================
+  // REF
+  // ==================================================
+
+  const checkboxRef =
+    useRef<HTMLInputElement>(null);
+    
+  const generatedId = useId();
+  const checkboxId = id || generatedId;
+  // ==================================================
+  // INDETERMINATE
+  // ==================================================
+
   useEffect(() => {
     if (checkboxRef.current) {
-      checkboxRef.current.indeterminate = indeterminate;
+      checkboxRef.current.indeterminate =
+        indeterminate;
     }
   }, [indeterminate]);
 
+  // ==================================================
+  // BADGE COLORS
+  // ==================================================
+
   const toneMap = {
-    success: "bg-emerald-100 text-emerald-700",
-    warning: "bg-amber-100 text-amber-700",
-    danger: "bg-rose-100 text-rose-700",
-    info: "bg-sky-100 text-sky-700",
-    neutral: "bg-slate-100 text-slate-600",
+    success: `
+      bg-[color-mix(in_srgb,var(--success)_14%,transparent)]
+      text-[var(--success)]
+      border-[color-mix(in_srgb,var(--success)_25%,transparent)]
+    `,
+
+    warning: `
+      bg-[color-mix(in_srgb,var(--warning)_14%,transparent)]
+      text-[var(--warning)]
+      border-[color-mix(in_srgb,var(--warning)_25%,transparent)]
+    `,
+
+    danger: `
+      bg-[color-mix(in_srgb,var(--danger)_14%,transparent)]
+      text-[var(--danger)]
+      border-[color-mix(in_srgb,var(--danger)_25%,transparent)]
+    `,
+
+    info: `
+      bg-[color-mix(in_srgb,var(--info)_14%,transparent)]
+      text-[var(--info)]
+      border-[color-mix(in_srgb,var(--info)_25%,transparent)]
+    `,
+
+    neutral: `
+      bg-[var(--surface-soft)]
+      text-[var(--text-soft)]
+      border-[var(--border-soft)]
+    `,
   };
+
+  // ==================================================
+  // SIZE
+  // ==================================================
 
   const sizeMap = {
     sm: {
@@ -67,6 +132,7 @@ export default function CheckboxFilterItem({
       text: "text-sm",
       checkbox: "h-4 w-4",
     },
+
     md: {
       container: "px-4 py-3",
       text: "text-sm",
@@ -74,72 +140,236 @@ export default function CheckboxFilterItem({
     },
   };
 
+  // ==================================================
+  // VARIANT
+  // ==================================================
+
   const variantMap = {
     default: "",
+
     soft: checked
-      ? "bg-emerald-50 dark:bg-emerald-900/20"
-      : "hover:bg-slate-100 dark:hover:bg-slate-800/60",
+      ? `
+        bg-[var(--brand-primary-soft)]
+      `
+      : `
+        hover:bg-[var(--surface-soft)]
+      `,
+
     card: clsx(
-      "border rounded-xl transition-all duration-200",
+      `
+        rounded-xl
+        border
+        transition-all
+        duration-200
+      `,
+
       checked
-        ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 shadow-sm"
-        : "border-slate-200 bg-slate-100 dark:bg-slate-800/40 dark:border-slate-700 opacity-80 hover:opacity-100"
+        ? `
+          border-[var(--brand-primary)]
+          bg-[var(--brand-primary-soft)]
+          shadow-sm
+        `
+        : `
+          border-[var(--border-soft)]
+          bg-[var(--surface-soft)]
+          opacity-80
+          hover:border-[var(--brand-primary-hover)]
+          hover:opacity-100
+        `,
     ),
   };
 
+  // ==================================================
+  // RENDER
+  // ==================================================
+
   return (
-    <div className={clsx(fullWidth && "w-full", "space-y-1")}>
+    <div
+      className={clsx(
+        fullWidth && "w-full",
+        "space-y-1",
+      )}
+    >
+
+      {/* ================================================
+          CHECKBOX ROW
+      ================================================= */}
+
       <label
+        htmlFor={checkboxId}
         className={clsx(
-          "flex items-start gap-3 select-none transition-all rounded-xl",
+          `
+            flex
+            items-start
+            gap-3
+            select-none
+            rounded-xl
+            transition-all
+            duration-200
+          `,
+
           sizeMap[size].container,
+
           variantMap[variant],
+
           disabled
-            ? "opacity-50 cursor-not-allowed"
-            : "cursor-pointer"
+            ? `
+              cursor-not-allowed
+              opacity-50
+            `
+            : `
+              cursor-pointer
+            `,
         )}
       >
-        <input
-          ref={checkboxRef}
-          type="checkbox"
-          checked={!!checked}
-          disabled={disabled}
-          onChange={(e) => !disabled && onChange(e.target.checked)}
+
+        {/* ==============================================
+            CHECKBOX
+        ================================================ */}
+
+        <div
           className={clsx(
             sizeMap[size].checkbox,
-            "rounded border-slate-300 dark:border-slate-600",
-            "accent-emerald-600 dark:accent-emerald-500",
-            "focus:ring-2 focus:ring-emerald-500 focus:ring-offset-0",
-            "dark:bg-slate-900 mt-1"
+            `
+              relative
+              mt-1
+              shrink-0
+            `,
           )}
-        />
+        >
+          <input
+            id={checkboxId}
+            ref={checkboxRef}
+            type="checkbox"
+            checked={checked}
+            disabled={disabled}
+            onChange={(event) => {
+              onChange(event.target.checked);
+            }}
+            className="
+              absolute
+              inset-0
+              z-10
+              m-0
+              h-full
+              w-full
+              cursor-pointer
+              appearance-none
+              rounded-md
+              border
+              border-[var(--border-soft)]
+              bg-[var(--surface)]
+              transition-all
+              duration-200
 
-        <div className="flex-1 space-y-1">
+              checked:border-[var(--brand-primary)]
+              checked:bg-[var(--brand-primary)]
 
-          <div className="flex items-center gap-2 flex-wrap">
+              focus:outline-none
+              focus:ring-2
+              focus:ring-[var(--brand-primary-soft)]
+
+              disabled:cursor-not-allowed
+              disabled:opacity-60
+            "
+          />
+
+          {indeterminate ? (
+            <Minus
+              size={14}
+              strokeWidth={3}
+              className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 text-[var(--brand-primary)]"
+            />
+          ) : (
+            <Check
+              size={14}
+              strokeWidth={3}
+              className={clsx(
+                `
+                  pointer-events-none
+                  absolute
+                  left-1/2
+                  top-1/2
+                  z-20
+                  -translate-x-1/2
+                  -translate-y-1/2
+                  text-[var(--primary-foreground)]
+                  transition-all
+                  duration-200
+                `,
+                checked
+                  ? "scale-100 opacity-100"
+                  : "scale-75 opacity-0",
+              )}
+            />
+          )}
+        </div>
+
+        {/* ==============================================
+            CONTENT
+        ============================================== */}
+
+        <div className="min-w-0 flex-1 space-y-1">
+
+          {/* ============================================
+              LABEL ROW
+          ============================================= */}
+
+          <div
+            className="
+              flex
+              flex-wrap
+              items-center
+              gap-2
+            "
+          >
+
+            {/* ICON */}
 
             {icon && (
-              <div className="text-slate-500 dark:text-slate-400">
+              <div
+                className="
+                  shrink-0
+                  text-[var(--brand-primary)]
+                "
+              >
                 {icon}
               </div>
             )}
 
+            {/* LABEL */}
+
             <span
               className={clsx(
                 sizeMap[size].text,
+                "font-medium",
                 disabled
-                  ? "text-slate-400 dark:text-slate-500"
-                  : "text-slate-800 dark:text-slate-100 font-medium"
+                  ? "text-[var(--text-muted)]"
+                  : "text-[var(--fg)]",
               )}
             >
               {label}
             </span>
 
+            {/* BADGE */}
+
             {badge && (
               <span
                 className={clsx(
-                  "px-2 py-0.5 text-xs rounded-full font-medium",
-                  toneMap[badge.tone || "neutral"]
+                  `
+                    inline-flex
+                    items-center
+                    rounded-full
+                    border
+                    px-2
+                    py-0.5
+                    text-xs
+                    font-medium
+                  `,
+                  toneMap[
+                    badge.tone ||
+                    "neutral"
+                  ],
                 )}
               >
                 {badge.label}
@@ -148,17 +378,42 @@ export default function CheckboxFilterItem({
 
           </div>
 
+          {/* ============================================
+              DESCRIPTION
+          ============================================= */}
+
           {description && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p
+              className="
+                text-xs
+                leading-5
+                text-[var(--text-soft)]
+              "
+            >
               {description}
             </p>
           )}
+
         </div>
+
       </label>
 
+      {/* ================================================
+          ERROR
+      ================================================= */}
+
       {error && (
-        <p className="text-xs text-rose-600">{error}</p>
+        <p
+          className="
+            px-1
+            text-xs
+            text-[var(--danger)]
+          "
+        >
+          {error}
+        </p>
       )}
+
     </div>
   );
 }

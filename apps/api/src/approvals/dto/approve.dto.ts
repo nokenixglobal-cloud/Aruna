@@ -5,11 +5,9 @@
 import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export enum ApprovalEntityType {
-  MANPOWER = 'manpower',
-  JABATAN = 'jabatan',
-  ANGGOTA_MUTASI = 'anggota_mutasi', 
-  STRUKTUR_POSISI = 'struktur_posisi',
-  EMPLOYEE_REQUEST = 'employee_request',
+  SETUP_DRAFT = 'setup_draft',
+  SETUP_DRAFT_VERIFICATION = 'setup_draft_verification',
+  TENANT_ONBOARDING_REQUEST = 'tenant_onboarding_request',
 }
 
 export class ApproveDto {

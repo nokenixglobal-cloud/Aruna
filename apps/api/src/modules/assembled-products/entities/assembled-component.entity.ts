@@ -32,37 +32,95 @@ export class AssembledComponentEntity {
   @ManyToOne(
     () => AssembledProductEntity,
     (assembled) => assembled.id,
-    { onDelete: 'CASCADE' },
+    {
+      onDelete: 'CASCADE',
+    },
   )
-  @JoinColumn({ name: 'assembled_product_id' })
+  @JoinColumn({
+    name: 'assembled_product_id',
+  })
   assembled_product: AssembledProductEntity;
 
+  /* ================= PRODUCT ================= */
+
   @Index()
-  @Column('uuid', { nullable: true })
+  @Column('uuid', {
+    nullable: true,
+  })
   product_id: string | null;
+
+  @Index()
+  @Column('uuid', {
+    nullable: true,
+  })
+  variant_id: string | null;
 
   /* ================= CONTEXT ================= */
 
   @Index()
-  @Column('uuid', { nullable: true })
+  @Column('uuid', {
+    nullable: true,
+  })
   tenant_id: string | null;
 
   @Index()
-  @Column('uuid', { nullable: true })
+  @Column('uuid', {
+    nullable: true,
+  })
   unit_uuid: string | null;
 
   /* ================= BASIC ================= */
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({
+    type: 'varchar',
+    length: 255,
+  })
   name: string;
 
-  /* ================= QUANTITY & COST ================= */
+  /* ================= QUANTITY ================= */
 
-  @Column({ type: 'numeric', precision: 14, scale: 4, default: 0 })
+  @Column({
+    type: 'numeric',
+    precision: 14,
+    scale: 4,
+    default: 1,
+  })
   quantity: number;
 
-  @Column({ type: 'numeric', precision: 18, scale: 2, default: 0 })
+  @Column({
+    type: 'numeric',
+    precision: 14,
+    scale: 4,
+    default: 1,
+  })
+  coefficient: number;
+
+  /* ================= COST ================= */
+
+  @Column({
+    type: 'numeric',
+    precision: 18,
+    scale: 2,
+    default: 0,
+  })
   cost_per_unit: number;
+
+  @Column({
+    type: 'numeric',
+    precision: 18,
+    scale: 2,
+    default: 0,
+  })
+  unit_price: number;
+
+  /* ================= UNIT ================= */
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
+  unit_name: string | null;
 
   /* ================= TIMESTAMP ================= */
 

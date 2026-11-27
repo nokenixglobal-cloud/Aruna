@@ -140,6 +140,12 @@ export class Manpower {
   })
   status: 'pending' | 'approved' | 'rejected';
 
+  @Column({ type: 'varchar', length: 16, default: 'active' })
+  employment_status: 'active' | 'inactive';
+
+  @Column({ type: 'date', nullable: true })
+  tanggal_keluar?: Date | null;
+
 
   /* ================= TIMESTAMP ================= */
 

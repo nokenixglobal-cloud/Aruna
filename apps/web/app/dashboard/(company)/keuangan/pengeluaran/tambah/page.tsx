@@ -1,458 +1,826 @@
-//=====================================================================
-// apps\web\app\dashboard\(company)\keuangan\pengeluaran\tambah\page.tsx
-//=====================================================================
+//================================================================
+// apps\web\app\dashboard\(company)\keuangan\pengeluaran\page.tsx
+//================================================================
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { ArrowLeft, Plus, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CircleAlert,
+  FileText,
+  Receipt,
+  Wallet,
+} from "lucide-react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "@/lib/axios";
 
-import ActionBar from "@/components/ui/common/ActionBar";
+import BaseModal from "@/components/modals/BaseModal";
 import PageHeader from "@/components/ui/common/PageHeader";
-import SummaryCard from "@/components/ui/cards/SummaryCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import DatePicker from "@/components/ui/forms/DatePicker";
-import TextInput from "@/components/ui/forms/TextInput";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 
-type CashAccountOption = {
-  label: string;
-  value: string;
-};
+import ExpenseBudgetSummary from "../components/ExpenseBudgetSummary";
+import ExpenseForm from "../components/ExpenseForm";
+import ExpenseRequestSelector from "../components/ExpenseRequestSelector";
+import useExpenseForm from "../hooks/useExpenseForm";
 
-export default function TembahPengeluaranPage() {
+/* =====================================================
+   PAGE
+===================================================== */
+
+export default function TambahPengeluaranPage() {
   const router = useRouter();
-  const [openForm, setOpenForm] = useState(false);
-  const [allBalances, setAllBalances] = useState<Record<string, number>>({});
+  const [dialog, setDialog] = useState<"confirm" | "success" | "error" | null>(null);
+  const [dialogMessage, setDialogMessage] = useState("");
 
-  const [tanggal, setTanggal] = useState(new Date().toISOString().slice(0, 10));
-  const [akunKas, setAkunKas] = useState("");
-  const [saldoKas, setSaldoKas] = useState("");
-  const [posAnggaran, setPosAnggaran] = useState("");
-  const [kategori, setKategori] = useState("");
-  const [jenis, setJenis] = useState("");
+  const {
+    /* =================================================
+       SOURCE
+    ================================================= */
 
-  const [metode, setMetode] = useState("");
-  const [bukti, setBukti] = useState("");
-  const [keterangan, setKeterangan] = useState("");
+    expenseMode,
+    onModeChange,
 
-  const [nominal, setNominal] = useState(0);
-  const [nominalDisplay, setNominalDisplay] = useState("");
+    /* =================================================
+       REQUEST
+    ================================================= */
 
-  const [cashAccounts, setCashAccounts] = useState<CashAccountOption[]>([]);
-  const [budgets, setBudgets] = useState<any[]>([]);
-  const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+    requests,
+    selectedRequest,
+    selectedRequestId,
+    onRequestChange,
 
-  const loadBalances = async (accounts: CashAccountOption[]) => {
-    const balances: Record<string, number> = {};
+    /* =================================================
+       FORM
+    ================================================= */
 
-    await Promise.all(
-      accounts.map(async (acc) => {
-        try {
-          const res = await axios.get(
-            `/company/accounting/cash-accounts/${acc.value}/balance`
-          );
-          balances[acc.value] = Number(res.data?.balance || 0);
-        } catch {
-          balances[acc.value] = 0;
-        }
-      })
-    );
+    form,
+    updateForm,
 
-    setAllBalances(balances);
+    /* =================================================
+       CASH
+    ================================================= */
+
+    cashAccounts,
+    selectedCashBalance,
+
+    /* =================================================
+       PAYMENT
+    ================================================= */
+
+    paymentMethods,
+
+    /* =================================================
+       BUDGET
+    ================================================= */
+
+    budgetOptions,
+    selectedAllocationId,
+    onAllocationChange,
+
+    categoryOptions,
+    selectedCategoryId,
+    onCategoryChange,
+
+    expenseTypeOptions,
+    selectedExpenseTypeId,
+    onExpenseTypeChange,
+
+    selectedBudgetItem,
+    budgetAmount,
+    realizationAmount,
+    availableAmount,
+
+    selectedDirectCategory,
+    selectedDirectExpenseType,
+
+    /* =================================================
+       VALIDATION
+    ================================================= */
+
+    formValid,
+
+    /* =================================================
+       UI
+    ================================================= */
+
+    loading,
+    submitting,
+    errorMessage,
+    submissionPendingApproval,
+
+    /* =================================================
+       ACTION
+    ================================================= */
+
+    submit,
+  } = useExpenseForm();
+
+  /* ===================================================
+     SUBMIT
+  =================================================== */
+
+  const handleSubmit = () => {
+    if (!formValid) {
+      setDialogMessage("Lengkapi data dan pastikan nominal tidak melebihi saldo maupun sisa pagu.");
+      setDialog("error");
+      return;
+    }
+    setDialog("confirm");
   };
 
-  /* ================= FETCH ================= */
-  useEffect(() => {
-    (async () => {
-      try {
-        const accRes = await axios.get("/company/accounting/accounts");
-        const accounts = accRes.data?.data || accRes.data || [];
-        const mappedAccounts: CashAccountOption[] = accounts.map((a: any) => ({
-          label: a.accountName,
-          value: a.id,
-        }));
-        setCashAccounts(mappedAccounts);
-        const balances: Record<string, number> = {};
-        await Promise.all(
-          mappedAccounts.map(async (acc) => {
-            try {
-              const res = await axios.get(
-                `/company/accounting/cash-accounts/${acc.value}/balance`
-              );
-              balances[acc.value] = Number(
-                res.data?.data?.balance ?? res.data?.balance ?? 0
-              );
-            } catch {
-              balances[acc.value] = 0;
-            }
-          })
-        );
-
-        setAllBalances(balances);
-        const budgetRes = await axios.get("/company/accounting/budgets");
-        setBudgets(budgetRes.data?.data || budgetRes.data || []);
-        const methodRes = await axios.get(
-          "/company/accounting/payment-methods"
-        );
-        const methods = methodRes.data?.data || methodRes.data || [];
-        setPaymentMethods(
-          methods.map((m: any) => ({
-            label: m.name,
-            value: m.code,
-          }))
-        );
-      } catch (err) {
-        console.error("FETCH ERROR", err);
-      }
-    })();
-  }, []);
-
-  /* ================= SALDO KAS ================= */
-  useEffect(() => {
-    const selected = cashAccounts.find((a: any) => a.value === akunKas);
-    if (!selected) return;
-    const saldo = allBalances[selected.value] || 0;
-    setSaldoKas(saldo.toLocaleString("id-ID"));
-  }, [akunKas, allBalances, cashAccounts]);
-
-  /* ================= KATEGORI ================= */
-  const kategoriOptions = useMemo(() => {
-    const list: any[] = [];
-    budgets
-      .filter((b: any) => b.status === "active")
-      .flatMap((b: any) => b.allocations || [])
-      .filter((a: any) => !posAnggaran || a.id === posAnggaran)
-      .forEach((a: any) => {
-        (a.items || []).forEach((i: any) => {
-          if (!i?.expense_category_id) return;
-          if (!list.find(x => x.value === i.expense_category_id)) {
-            list.push({
-              label: i.expense_category_name,
-              value: i.expense_category_id
-            });
-          }
-        });
-      });
-    return list;
-  }, [budgets, posAnggaran]);
-
-
-  const jenisOptions = useMemo(
-    () =>
-      budgets
-        .filter((b: any) => b.status === "active")
-        .flatMap((b: any) => b.allocations || [])
-        .filter((a: any) => !posAnggaran || a.id === posAnggaran)
-        .flatMap((a: any) => a.items || [])
-        .filter((i: any) => i?.expense_category_id === kategori)
-        .map((i: any) => ({
-          label: i?.expense_type_name,
-          value: i?.expense_type_id,
-          note: i?.note,
-          dana:
-            Number(i?.budget_amount) -
-            Number(i?.realization_total || 0),
-        })),
-    [kategori, budgets, posAnggaran]
-  );
-
-  /* ================= RINGKASAN ANGGARAN ================= */
-  const kategoriSummary = useMemo(() => {
-    if (!posAnggaran) return [];
-    const map: Record<string, { name: string; dana: number }> = {};
-    budgets
-      .filter((b: any) => b.status === "active")
-      .flatMap((b: any) => b.allocations || [])
-      .filter((a: any) => a.id === posAnggaran)
-      .flatMap((a: any) => a.items || [])
-      .forEach((i: any) => {
-        if (!i?.expense_category_id) return;
-        const sisa =
-          Number(i?.budget_amount) -
-          Number(i?.realization_total || 0);
-        if (!map[i.expense_category_id]) {
-          map[i.expense_category_id] = {
-            name: i.expense_category_name,
-            dana: 0
-          };
-        }
-        map[i.expense_category_id].dana += sisa;
-      });
-    return Object.values(map);
-  }, [budgets, posAnggaran]);
-
-
-  const selectedJenis = jenisOptions.find((j) => j.value === jenis);
-  const danaTersedia = selectedJenis?.dana || 0;
-  const selectedAccount = cashAccounts.find((a: any) => a.value === akunKas);
-  const saldoKasNumber = selectedAccount
-    ? allBalances[selectedAccount.value] || 0
-    : 0;
-  const saldoError = nominal > saldoKasNumber;
-  const paguError = nominal > danaTersedia;
-  const formValid =
-    tanggal &&
-    akunKas &&
-    kategori &&
-    jenis &&
-    metode &&
-    nominal > 0 &&
-    !saldoError &&
-    !paguError;
-
-  /* ================= SIMPAN ================= */
-
-  const handleSimpan = async () => {
-    if (!nominal || !jenis) {
-      alert("Jenis pengeluaran dan nominal wajib diisi.");
+  const handleConfirmSubmit = async () => {
+    const success = await submit();
+    if (success) {
+      setDialog("success");
       return;
     }
-    // ===== VALIDASI SALDO KAS =====
-    const selected = cashAccounts.find((a:any) => a.value === akunKas);
-    const saldoKasNumber = selected ? (allBalances[selected.value] || 0) : 0;
-    if (nominal > saldoKasNumber) {
-      alert("Saldo akun kas tidak mencukupi untuk pengeluaran ini.");
-      return;
-    }
-    // ===== VALIDASI PAGU ANGGARAN =====
-    if (nominal > danaTersedia) {
-      alert("Nominal pengeluaran melebihi pagu dana yang tersedia.");
-      return;
-    }
-    try {
-      await axios.post("/company/accounting/expense-records", {
-        date: tanggal,
-        expense_category_id: kategori,
-        expense_type_id: jenis,
-        description: keterangan,
-        reference_no: bukti,
-        amount: nominal,
-        cash_account_id: akunKas,
-        payment_method_code: metode,
-      });
-      await loadBalances(cashAccounts);
-      setOpenForm(false);
-    } catch (err) {
-      console.error(err);
-    }
+    setDialogMessage(errorMessage || "Pengeluaran belum berhasil disimpan. Periksa kembali data transaksi.");
+    setDialog("error");
   };
+
+  /* ===================================================
+     RENDER
+  =================================================== */
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
+      {/* =================================================
+          HEADER
+      ================================================= */}
+
       <PageHeader
         title="Kas Keluar"
         subtitle="Pencatatan transaksi pengeluaran kas"
-        className="mt-8"
+        className="mt-6"
         actions={
           <ActionButton
             variant="outline"
             icon={ArrowLeft}
-            onClick={() => router.back()}
+            onClick={() =>
+              router.back()
+            }
           >
             Kembali
           </ActionButton>
         }
       />
-      {/* ===== SUMMARY SALDO ===== */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {cashAccounts.map((acc) => (
-          <SummaryCard
-            key={acc.value}
-            title={acc.label}
-            value={`Rp ${(allBalances[acc.value] || 0).toLocaleString("id-ID")}`}
-            icon={<Wallet size={20} />}
-          />
-        ))}
-      </div>
-      {!openForm && (
-        <ActionButton
-          variant="primary"
-          icon={<Plus size={20} />}
-          onClick={() => setOpenForm(true)}
+
+      {/* =================================================
+          ERROR
+      ================================================= */}
+
+      {errorMessage && (
+        <div
+          className="
+            rounded-2xl
+            border
+            border-[var(--danger)]/25
+            bg-[var(--danger)]/5
+            px-4
+            py-3
+          "
         >
-          Tambah Pengeluaran
-        </ActionButton>
-      )}
-      {openForm && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* ================= CARD KIRI ================= */}
-          <div className="rounded-2xl border bg-white dark:bg-neutral-900 p-6 shadow-sm space-y-5">
-            <ActionBar
-              title="Sumber Transaksi"
-              subtitle="Pilih akun dan sumber dana"
-            />
-            <DatePicker
-              label="Tanggal"
-              value={tanggal}
-              onChange={(val: any) => setTanggal(val)}
-            />
-            <SelectDropdown
-              label="Metode Pembayaran"
-              value={metode}
-              onChange={(val: any) => setMetode(val?.value ?? val)}
-              options={paymentMethods}
-              placeholder="Pilih Metode"
-            />
-            <SelectDropdown
-              label="Akun Kas"
-              value={akunKas}
-              onChange={(val: any) => setAkunKas(val)}
-              options={cashAccounts}
-            />
-            <SelectDropdown
-              label="Pos Anggaran"
-              value={posAnggaran}
-              onChange={(val: any) => {
-                const v = typeof val === "object" ? val.value : val;
-                setPosAnggaran(v);
-                setKategori("");
-                setJenis("");
-              }}
-              options={budgets
-                .filter((b: any) => b.status === "active")
-                .flatMap((b: any) => b.allocations || [])
-                .map((a: any) => ({
-                  label: a.name,
-                  value: a.id,
-                }))
-              }
-            />               
-            {posAnggaran && kategoriSummary.length > 0 && (
-              <div className="rounded-xl border bg-slate-50 dark:bg-slate-900/40 p-4 space-y-2">
-                <div className="text-sm font-semibold text-gray-600 dark:text-slate-300">
-                  Ringkasan Anggaran
-                </div>
-                {kategoriSummary.map((k: any, idx: number) => (
-                  <div
-                    key={idx}
-                    className="flex justify-between text-sm"
-                  >
-                    <span className="text-gray-600 dark:text-slate-400">
-                      {k.name}
-                    </span>
-                    <span className="font-medium text-emerald-600">
-                      Rp {k.dana.toLocaleString("id-ID")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          {/* ================= CARD KANAN ================= */}
-          <div className="rounded-2xl border bg-white dark:bg-neutral-900 p-6 shadow-sm space-y-5">
-            <ActionBar
-              title="Detail Pengeluaran"
-              subtitle="Tentukan jenis pengeluaran"
-            />
-            <SelectDropdown
-              label="Kategori"
-              value={kategori}
-              onChange={(val: any) => {
-                const v = typeof val === "object" ? val.value : val;
-                setKategori(v);
-                setJenis("");
-              }}
-              options={kategoriOptions}
-            />         
-            <SelectDropdown
-              label="Jenis Pengeluaran"
-              value={jenis}
-              onChange={(val: any) => {
-                const v = typeof val === "object" ? val.value : val;
-                setJenis(v);
-                const item = budgets
-                  .flatMap((b: any) => b.allocations || [])
-                  .filter((a: any) => a.id === posAnggaran)
-                  .flatMap((a: any) => a.items || [])
-                  .find((i: any) => i?.expense_type_id === v);
-
-                if (item?.note) {
-                  setKeterangan(item.note);
-                }
-              }}
-              options={jenisOptions}
-            />
-            {/* ===== PANEL INFO ===== */}
-            <div className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 p-4">
-              {!jenis && (
-                <div className="text-sm text-gray-500">
-                  Belum Ada Pilihan Pengeluaran
-                </div>
-              )}
-              {jenis && (
-                <div className="space-y-2">
-                  <div className="text-sm text-gray-500">
-                    Keterangan Pengeluaran
-                  </div>
-                  <div className="font-medium">
-                    {keterangan || "-"}
-                  </div>
-                  <div className="text-sm text-gray-500 mt-3">
-                    Sisa Pagu Dana
-                  </div>
-                  <div className="text-lg font-semibold text-blue-700">
-                    Rp {danaTersedia.toLocaleString("id-ID")}
-                  </div>
-                </div>
-              )}
-            </div>
-            <TextInput
-              label="Keterangan Pengeluaran"
-              value={keterangan}
-              onChange={(val: any) =>
-                setKeterangan(val?.target?.value ?? val ?? "")
-              }
-            />         
-            <TextInput
-              label="Nominal"
-              prefix="Rp"
-              value={nominalDisplay}
-              onChange={(val: any) => {
-                const raw =
-                  typeof val === "string"
-                    ? val
-                    : val?.target?.value ?? "";
-                const cleaned = raw.replace(/[^\d]/g, "");
-                const num = cleaned ? parseInt(cleaned, 10) : 0;
-                setNominal(num);
-                setNominalDisplay(
-                  num ? num.toLocaleString("id-ID") : ""
-                );
-              }}
-            />
-            {saldoError && (
-              <p className="text-red-500 text-sm mt-1">
-                Saldo akun kas tidak mencukupi
-              </p>
-            )}
-            {!saldoError && paguError && (
-              <p className="text-red-500 text-sm mt-1">
-                Nominal melebihi pagu dana tersedia
-              </p>
-            )}
-
-            {/* ===== TOMBOL ===== */}
-            <div className="flex justify-end gap-3 pt-4">
-              <ActionButton
-                variant="outline"
-                onClick={() => setOpenForm(false)}
-              >
-                Batal
-              </ActionButton>
-              <ActionButton
-                variant="primary"
-                onClick={handleSimpan}
-                disabled={!formValid}
-              >
-                Simpan Pengeluaran
-              </ActionButton>
-            </div>
-          </div>
+          <p
+            className="
+              text-sm
+              font-semibold
+              text-[var(--danger)]
+            "
+          >
+            {errorMessage}
+          </p>
         </div>
       )}
+
+      {/* =================================================
+          LOADING
+      ================================================= */}
+
+      {loading && (
+        <div
+          className="
+            rounded-2xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface-soft)]
+            px-4
+            py-8
+            text-center
+            text-sm
+            text-[var(--text-soft)]
+          "
+        >
+          Memuat data pengeluaran...
+        </div>
+      )}
+
+      {/* =================================================
+          CONTENT
+      ================================================= */}
+
+      {!loading && (
+        <>
+          {/* =================================================
+              SOURCE MODE
+          ================================================= */}
+
+          <div
+            className="
+              rounded-3xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--card)]
+              p-5
+              shadow-sm
+              sm:p-6
+            "
+          >
+            <div
+              className="
+                flex
+                items-start
+                gap-3
+              "
+            >
+              <div
+                className="
+                  flex
+                  h-10
+                  w-10
+                  shrink-0
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-[var(--brand-primary-soft)]
+                  text-[var(--primary)]
+                "
+              >
+                <Wallet size={18} />
+              </div>
+
+              <div className="min-w-0">
+                <p
+                  className="
+                    text-[9px]
+                    font-bold
+                    uppercase
+                    tracking-[0.15em]
+                    text-[var(--primary)]
+                  "
+                >
+                  Sumber Transaksi
+                </p>
+
+                <h2
+                  className="
+                    mt-1
+                    text-base
+                    font-bold
+                    text-[var(--fg)]
+                    sm:text-lg
+                  "
+                >
+                  Sumber Pengeluaran
+                </h2>
+
+                <p
+                  className="
+                    mt-1
+                    text-xs
+                    leading-5
+                    text-[var(--text-soft)]
+                  "
+                >
+                  Pilih apakah transaksi berasal
+                  dari permintaan dana yang disetujui
+                  atau dilakukan langsung oleh admin.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <SearchableSelect
+                label="Sumber Pengeluaran"
+                value={expenseMode}
+                onChange={(value: any) => {
+                  const nextValue =
+                    typeof value ===
+                    "object"
+                      ? value?.value
+                      : value;
+
+                  onModeChange(
+                    nextValue ===
+                      "direct"
+                      ? "direct"
+                      : "request",
+                  );
+                }}
+                options={[
+                  {
+                    label:
+                      "Permintaan Dana Disetujui",
+                    value:
+                      "request",
+                  },
+                  {
+                    label:
+                      "Pengeluaran Langsung",
+                    value:
+                      "direct",
+                  },
+                ]}
+                placeholder="Pilih sumber pengeluaran"
+                disabled={submitting}
+              />
+            </div>
+          </div>
+
+          {/* =================================================
+              REQUEST MODE
+          ================================================= */}
+
+          {expenseMode ===
+            "request" && (
+            <>
+              <ExpenseRequestSelector
+                mode={expenseMode}
+                requests={requests}
+                selectedRequestId={selectedRequestId}
+                loading={loading}
+                onModeChange={onModeChange}
+                onRequestChange={onRequestChange}
+              />
+
+              {selectedRequest && (
+                <ExpenseBudgetSummary
+                  budgetAmount={
+                    budgetAmount
+                  }
+                  realizationAmount={
+                    realizationAmount
+                  }
+                  availableAmount={
+                    availableAmount
+                  }
+                  expenseAmount={
+                    form.amount
+                  }
+                  categoryName={
+                    selectedRequest.expense_category_name
+                  }
+                  expenseTypeName={
+                    selectedRequest.expense_type_name
+                  }
+                />
+              )}
+            </>
+          )}
+
+          {/* =================================================
+              DIRECT MODE
+          ================================================= */}
+
+          {expenseMode ===
+            "direct" && (
+            <div
+              className="
+                rounded-3xl
+                border
+                border-[var(--border-soft)]
+                bg-[var(--card)]
+                p-5
+                shadow-sm
+                sm:p-6
+              "
+            >
+              {/* HEADER */}
+
+              <div
+                className="
+                  flex
+                  items-start
+                  gap-3
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-10
+                    w-10
+                    shrink-0
+                    items-center
+                    justify-center
+                    rounded-xl
+                    bg-[var(--brand-primary-soft)]
+                    text-[var(--primary)]
+                  "
+                >
+                  <FileText
+                    size={18}
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p
+                    className="
+                      text-[9px]
+                      font-bold
+                      uppercase
+                      tracking-[0.15em]
+                      text-[var(--primary)]
+                    "
+                  >
+                    Pengeluaran Langsung
+                  </p>
+
+                  <h2
+                    className="
+                      mt-1
+                      text-base
+                      font-bold
+                      text-[var(--fg)]
+                      sm:text-lg
+                    "
+                  >
+                    Tentukan Pos Pengeluaran
+                  </h2>
+
+                  <p
+                    className="
+                      mt-1
+                      text-xs
+                      leading-5
+                      text-[var(--text-soft)]
+                    "
+                  >
+                    Digunakan untuk transaksi yang
+                    tidak melalui Permintaan Dana.
+                  </p>
+                </div>
+              </div>
+
+              {/* SELECTORS */}
+
+              <div
+                className="
+                  mt-5
+                  grid
+                  gap-5
+                  md:grid-cols-3
+                "
+              >
+                {/* POS ANGGARAN */}
+
+                <SearchableSelect
+                  label="Pos Anggaran"
+                  value={
+                    selectedAllocationId
+                  }
+                  onChange={(
+                    value: any,
+                  ) => {
+                    const nextValue =
+                      typeof value ===
+                      "object"
+                        ? value?.value
+                        : value;
+
+                    onAllocationChange(
+                      nextValue ??
+                        "",
+                    );
+                  }}
+                  options={
+                    budgetOptions
+                  }
+                  placeholder="Pilih pos anggaran"
+                  disabled={
+                    submitting
+                  }
+                />
+
+                {/* KATEGORI */}
+
+                <SearchableSelect
+                  label="Kategori"
+                  value={
+                    selectedCategoryId
+                  }
+                  onChange={(
+                    value: any,
+                  ) => {
+                    const nextValue =
+                      typeof value ===
+                      "object"
+                        ? value?.value
+                        : value;
+
+                    onCategoryChange(
+                      nextValue ??
+                        "",
+                    );
+                  }}
+                  options={
+                    categoryOptions
+                  }
+                  placeholder="Pilih kategori"
+                  disabled={
+                    submitting ||
+                    !selectedAllocationId
+                  }
+                />
+
+                {/* JENIS */}
+
+                <SearchableSelect
+                  label="Jenis Pengeluaran"
+                  value={
+                    selectedExpenseTypeId
+                  }
+                  onChange={(
+                    value: any,
+                  ) => {
+                    const nextValue =
+                      typeof value ===
+                      "object"
+                        ? value?.value
+                        : value;
+
+                    onExpenseTypeChange(
+                      nextValue ??
+                        "",
+                    );
+                  }}
+                  options={
+                    expenseTypeOptions
+                  }
+                  placeholder="Pilih jenis pengeluaran"
+                  disabled={
+                    submitting ||
+                    !selectedCategoryId
+                  }
+                />
+              </div>
+
+              {/* SELECTED POSITION */}
+
+              {(selectedDirectCategory ||
+                selectedDirectExpenseType) && (
+                <div
+                  className="
+                    mt-5
+                    rounded-2xl
+                    border
+                    border-[var(--primary)]/20
+                    bg-[var(--brand-primary-soft)]
+                    px-4
+                    py-3
+                  "
+                >
+                  <p
+                    className="
+                      text-[9px]
+                      font-bold
+                      uppercase
+                      tracking-[0.12em]
+                      text-[var(--text-soft)]
+                    "
+                  >
+                    Pos Pengeluaran
+                  </p>
+
+                  <div
+                    className="
+                      mt-2
+                      flex
+                      flex-wrap
+                      items-center
+                      gap-2
+                    "
+                  >
+                    {selectedDirectCategory && (
+                      <span
+                        className="
+                          rounded-lg
+                          bg-[var(--card)]
+                          px-2.5
+                          py-1
+                          text-[10px]
+                          font-semibold
+                          text-[var(--text-soft)]
+                        "
+                      >
+                        {
+                          selectedDirectCategory.name
+                        }
+                      </span>
+                    )}
+
+                    {selectedDirectCategory &&
+                      selectedDirectExpenseType && (
+                        <span className="text-xs text-[var(--text-soft)]">
+                          /
+                        </span>
+                      )}
+
+                    {selectedDirectExpenseType && (
+                      <span
+                        className="
+                          rounded-lg
+                          bg-[var(--card)]
+                          px-2.5
+                          py-1
+                          text-[10px]
+                          font-semibold
+                          text-[var(--primary)]
+                        "
+                      >
+                        {
+                          selectedDirectExpenseType.expense_type_name
+                        }
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* =================================================
+              BUDGET SUMMARY — DIRECT
+          ================================================= */}
+
+          {expenseMode ===
+            "direct" &&
+            selectedBudgetItem && (
+              <ExpenseBudgetSummary
+                budgetAmount={
+                  budgetAmount
+                }
+                realizationAmount={
+                  realizationAmount
+                }
+                availableAmount={
+                  availableAmount
+                }
+                expenseAmount={
+                  form.amount
+                }
+                categoryName={
+                  selectedDirectCategory?.name
+                }
+                expenseTypeName={
+                  selectedDirectExpenseType?.expense_type_name
+                }
+              />
+            )}
+
+          {/* =================================================
+              EXPENSE FORM
+          ================================================= */}
+
+          {(expenseMode ===
+            "direct"
+            ? Boolean(
+                selectedBudgetItem,
+              )
+            : Boolean(
+                selectedRequest,
+              )) && (
+            <ExpenseForm
+              value={form}
+              cashAccounts={
+                cashAccounts
+              }
+              paymentMethods={
+                paymentMethods
+              }
+              cashBalance={
+                selectedCashBalance
+              }
+              maxAmount={
+                availableAmount
+              }
+              loading={loading}
+              submitting={
+                submitting
+              }
+              onChange={
+                updateForm
+              }
+              onSubmit={
+                handleSubmit
+              }
+              onCancel={() =>
+                router.back()
+              }
+            />
+          )}
+
+          {/* =================================================
+              DIRECT MODE — INCOMPLETE INFO
+          ================================================= */}
+
+          {expenseMode ===
+            "direct" &&
+            !selectedBudgetItem && (
+              <div
+                className="
+                  rounded-2xl
+                  border
+                  border-[var(--border-soft)]
+                  bg-[var(--surface-soft)]
+                  px-4
+                  py-4
+                "
+              >
+                <p
+                  className="
+                    text-xs
+                    font-semibold
+                    text-[var(--fg)]
+                  "
+                >
+                  Lengkapi pos pengeluaran terlebih dahulu.
+                </p>
+
+                <p
+                  className="
+                    mt-1
+                    text-[10px]
+                    leading-4
+                    text-[var(--text-soft)]
+                  "
+                >
+                  Pilih Pos Anggaran, Kategori,
+                  dan Jenis Pengeluaran untuk
+                  melanjutkan pencatatan kas keluar.
+                </p>
+              </div>
+            )}
+        </>
+      )}
+      <BaseModal
+        open={dialog === "confirm"}
+        onClose={() => !submitting && setDialog(null)}
+        title="Konfirmasi Pengeluaran"
+        subtitle={`Nominal ${form.amount.toLocaleString("id-ID")}`}
+        icon={<Receipt size={19} />}
+        size="sm"
+        role="alertdialog"
+        closeOnEsc={!submitting}
+        closeOnOverlay={!submitting}
+        footer={
+          <>
+            <ActionButton variant="outline" disabled={submitting} onClick={() => setDialog(null)}>Periksa Lagi</ActionButton>
+            <ActionButton variant="primary" loading={submitting} disabled={!formValid} onClick={() => void handleConfirmSubmit()}>Simpan Pengeluaran</ActionButton>
+          </>
+        }
+      >
+        <div className="space-y-2 text-sm text-[var(--text-soft)]">
+          <p><span className="font-semibold text-[var(--fg)]">Tanggal:</span> {form.date || "-"}</p>
+          <p><span className="font-semibold text-[var(--fg)]">Keterangan:</span> {form.description || "-"}</p>
+          <p><span className="font-semibold text-[var(--fg)]">Nominal:</span> Rp {form.amount.toLocaleString("id-ID")}</p>
+          <p>Jika approval Pengeluaran diaktifkan, transaksi baru diposting ke kas dan realisasi anggaran setelah disetujui.</p>
+        </div>
+      </BaseModal>
+
+      <BaseModal
+        open={dialog === "success"}
+        onClose={() => router.replace("/dashboard/keuangan/pengeluaran")}
+        title={submissionPendingApproval ? "Pengeluaran Diajukan" : "Pengeluaran Tersimpan"}
+        subtitle={submissionPendingApproval ? "Pengeluaran menunggu persetujuan." : "Transaksi dan realisasi anggaran berhasil dicatat."}
+        icon={<CheckCircle2 size={20} />}
+        size="sm"
+        footer={<ActionButton variant="primary" onClick={() => router.replace("/dashboard/keuangan/pengeluaran")}>Kembali ke Pengeluaran</ActionButton>}
+      >
+        <p className="text-sm leading-6 text-[var(--text-soft)]">
+          {submissionPendingApproval
+            ? "Data tersimpan sebagai pengajuan. Saldo kas dan realisasi anggaran akan diperbarui setelah disetujui."
+            : "Data pengeluaran telah tersimpan dan saldo akun kas sudah diperbarui."}
+        </p>
+      </BaseModal>
+
+      <BaseModal
+        open={dialog === "error"}
+        onClose={() => setDialog(null)}
+        title="Pengeluaran Belum Tersimpan"
+        icon={<CircleAlert size={19} />}
+        size="sm"
+        footer={<ActionButton variant="primary" onClick={() => setDialog(null)}>Periksa Kembali</ActionButton>}
+      >
+        <p className="text-sm leading-6 text-[var(--text-soft)]">{dialogMessage}</p>
+      </BaseModal>
     </div>
   );
 }

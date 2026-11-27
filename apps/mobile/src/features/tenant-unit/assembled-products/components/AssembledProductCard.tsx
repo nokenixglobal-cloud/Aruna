@@ -1,0 +1,26 @@
+//===========================================================================================
+//apps\mobile\src\features\tenant-unit\assembled-products\components\AssembledProductCard.tsx
+//===========================================================================================
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { AppCard } from '@/components/ui/cards/AppCard';
+import { AppActionMenuButton } from '@/components/ui/buttons/AppActionMenuButton';
+import type { AssembledProduct } from '../types/assembledProduct.types';
+import { mediaUrl } from '../services/assembledProducts.service';
+import { money } from '../utils/assembledProduct.utils';
+import { useTheme } from '@/theme';
+export function AssembledProductCard({ product, busy, onOpen, onEdit, onToggle, onPublish, onDelete }: { product: AssembledProduct; busy?: boolean; onOpen: () => void; onEdit: () => void; onToggle: () => void; onPublish: () => void; onDelete: () => void }) {
+  const { palette, tokens } = useTheme(); const draft = Number(product.component_count ?? 0) === 0; const status = draft ? 'Draft' : product.is_active === false ? 'Nonaktif' : product.is_published ? 'Public' : 'Aktif'; const tone = draft ? palette.warning : product.is_active === false ? palette.danger : palette.success;
+  const image = mediaUrl(product.image_url);
+  return <AppCard padding={0} radius={8} style={[styles.card, { opacity: busy ? 0.55 : 1 }]}>
+    <Pressable accessibilityRole="button" onPress={onOpen} style={styles.main}>
+      {image ? <Image source={{ uri: image }} resizeMode="cover" style={[styles.image, { backgroundColor: tokens.surfaceSoft }]} /> : <View style={[styles.image, styles.imageEmpty, { backgroundColor: tokens.surfaceSoft }]}><SymbolView name={{ ios: 'square.stack.3d.up', android: 'layers', web: 'layers' }} size={26} tintColor={tokens.textMuted} /></View>}
+      <View style={styles.copy}><View style={styles.titleRow}><Text numberOfLines={1} style={[styles.title, { color: tokens.foreground }]}>{product.name}</Text><View style={[styles.badge, { backgroundColor: `${tone}18` }]}><Text style={[styles.badgeText, { color: tone }]}>{status}</Text></View></View>
+        <Text numberOfLines={1} style={[styles.meta, { color: tokens.textSoft }]}>{product.product_type_name || 'Produk rakitan'}{product.brand_name ? ` · ${product.brand_name}` : ''}</Text>
+        <View style={styles.bottom}><View style={styles.inline}><SymbolView name={{ ios: 'square.stack.3d.up', android: 'layers', web: 'layers' }} size={12} tintColor={palette.primary} /><Text style={[styles.detail, { color: tokens.textSoft }]}>{Number(product.component_count ?? 0)} komponen</Text></View><Text numberOfLines={1} style={[styles.price, { color: palette.primary }]}>{product.cost_estimate == null ? 'Biaya belum dihitung' : money(product.cost_estimate)}</Text></View>
+      </View>
+    </Pressable>
+    <View style={[styles.actions, { borderTopColor: tokens.borderSoft }]}><Pressable accessibilityRole="button" onPress={onOpen} style={styles.action}><SymbolView name={{ ios: 'eye', android: 'visibility', web: 'visibility' }} size={14} tintColor={tokens.textSoft} /><Text style={[styles.actionLabel, { color: tokens.textSoft }]}>Detail</Text></Pressable><AppActionMenuButton title="Aksi produk rakitan" subtitle={product.name} items={[{ key: 'edit', label: 'Ubah produk', icon: { ios: 'pencil', android: 'edit', web: 'edit' }, onPress: onEdit }, { key: 'active', label: product.is_active === false ? 'Aktifkan produk' : 'Nonaktifkan produk', icon: { ios: 'power', android: 'power_settings_new', web: 'power_settings_new' }, onPress: onToggle }, { key: 'publish', label: product.is_published ? 'Tarik dari marketplace' : 'Tayangkan ke marketplace', icon: { ios: 'globe', android: 'public', web: 'public' }, onPress: onPublish }, { key: 'delete', label: 'Hapus produk', description: 'Produk akan dinonaktifkan dari daftar rakitan.', icon: { ios: 'trash', android: 'delete_outline', web: 'delete_outline' }, danger: true, onPress: onDelete }]} /></View>
+  </AppCard>;
+}
+const styles = StyleSheet.create({ card: { overflow: 'hidden' }, main: { flexDirection: 'row', gap: 10, padding: 10 }, image: { width: 78, height: 78, borderRadius: 6 }, imageEmpty: { alignItems: 'center', justifyContent: 'center' }, copy: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 5 }, titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 }, title: { flex: 1, fontSize: 12, fontWeight: '900' }, badge: { borderRadius: 4, paddingHorizontal: 6, paddingVertical: 3 }, badgeText: { fontSize: 8, fontWeight: '800' }, meta: { fontSize: 9 }, bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }, inline: { flexDirection: 'row', alignItems: 'center', gap: 4 }, detail: { fontSize: 9, fontWeight: '700' }, price: { flexShrink: 1, fontSize: 9, fontWeight: '900' }, actions: { minHeight: 36, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 11 }, action: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 34 }, actionLabel: { fontSize: 9, fontWeight: '700' } });

@@ -1,23 +1,52 @@
 //=====================================================
-// apps\web\components\public\header\RFQQuickAccess.tsx
+// apps/web/components/public/header/RFQQuickAccess.tsx
 //=====================================================
 
 "use client";
 
-import { ClipboardList } from "lucide-react";
 import Link from "next/link";
+import { ClipboardList } from "lucide-react";
 
 export default function RFQQuickAccess() {
   return (
     <Link
       href="/rfq-center"
-      className="flex items-center gap-1 px-3 py-1.5 rounded-lg 
-                 bg-indigo-50 dark:bg-indigo-900/20 
-                 text-indigo-700 dark:text-indigo-300 
-                 hover:scale-105 transition text-sm font-semibold"
+      className="
+        group
+        inline-flex
+        items-center
+        gap-1.5
+        rounded-xl
+        border
+        border-[var(--brand-primary-soft)]
+        bg-[var(--brand-primary-soft)]
+        px-3
+        py-1.5
+        text-sm
+        font-semibold
+        text-[var(--brand-primary)]
+        transition-all
+        duration-200
+        hover:-translate-y-0.5
+        hover:border-[var(--brand-primary)]
+        hover:bg-[var(--brand-primary-soft)]
+        hover:shadow-sm
+        active:scale-95
+      "
     >
-      <ClipboardList size={16} />
-      RFQ Center
+      <ClipboardList
+        size={16}
+        className="
+          shrink-0
+          transition-transform
+          duration-200
+          group-hover:scale-110
+        "
+      />
+
+      <span>
+        RFQ Center
+      </span>
     </Link>
   );
 }

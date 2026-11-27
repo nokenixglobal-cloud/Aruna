@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common';
 
 import { AuthGuard } from '@nestjs/passport';
-import { CompanyGuard } from '../company.guard';
+import { CompanyGuard } from '../../system/guards/company.guard';
 
 import { CompanyLegalitasTypesService } from './company-legalitas-types.service';
 import { CreateCompanyLegalitasTypeDto } from './dto/create-company-legalitas-type.dto';

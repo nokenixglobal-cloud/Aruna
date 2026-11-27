@@ -1,98 +1,71 @@
-//===============================================================================
-// apps\api\src\settings\notifications\services\notifications.service.ts
-//===============================================================================
+import { Inject, Injectable } from "@nestjs/common";
+import type { Pool } from "pg";
+import type { UpdateNotificationSettingsDto } from "../dto/notifications.dto";
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { UpdateNotificationSettingsDto } from '../dto/notifications.dto';
+const fields = [
+  "smtp_host", "smtp_port", "smtp_username", "smtp_password", "smtp_secure",
+  "sender_name", "sender_email", "whatsapp_api_key", "telegram_bot_token",
+  "fcm_server_key", "webhook_url", "enable_email", "enable_whatsapp",
+  "enable_telegram", "enable_fcm", "enable_webhook",
+] as const;
+
+const publicFields = `
+  smtp_host, smtp_port, smtp_username, smtp_secure, sender_name, sender_email,
+  enable_email, enable_whatsapp, enable_telegram, enable_fcm, enable_webhook,
+  COALESCE(smtp_password <> '', false) AS has_smtp_password,
+  COALESCE(whatsapp_api_key <> '', false) AS has_whatsapp_api_key,
+  COALESCE(telegram_bot_token <> '', false) AS has_telegram_bot_token,
+  COALESCE(fcm_server_key <> '', false) AS has_fcm_server_key,
+  COALESCE(webhook_url <> '', false) AS has_webhook_url
+`;
+
+const emptySettings = {
+  smtp_host: "", smtp_port: 587, smtp_username: "", smtp_secure: false,
+  sender_name: "", sender_email: "", enable_email: false, enable_whatsapp: false,
+  enable_telegram: false, enable_fcm: false, enable_webhook: false,
+  has_smtp_password: false, has_whatsapp_api_key: false,
+  has_telegram_bot_token: false, has_fcm_server_key: false, has_webhook_url: false,
+};
 
 @Injectable()
 export class NotificationsService {
+  constructor(@Inject("PG_POOL") private readonly pool: Pool) {}
 
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
-  // ==========================================================
-  // GET SETTINGS
-  // ==========================================================
   async getSettings() {
-    const res = await this.pool.query(
-      `SELECT * FROM notification_settings ORDER BY id DESC LIMIT 1`
+    const result = await this.pool.query(
+      `SELECT ${publicFields} FROM settings.notification_settings ORDER BY id DESC LIMIT 1`,
     );
-
-    if (res.rows.length === 0) {
-      await this.pool.query(`
-        INSERT INTO notification_settings 
-        (smtp_host, smtp_port, enable_email) 
-        VALUES ('', 587, true)
-      `);
-      return this.getSettings();
-    }
-
-    return res.rows[0];
+    return result.rows[0] ?? emptySettings;
   }
 
-  // ==========================================================
-  // UPDATE SETTINGS
-  // ==========================================================
-  async updateSettings(dto: UpdateNotificationSettingsDto) {
-    const current = await this.getSettings();
+  async updateSettings(dto: UpdateNotificationSettingsDto, adminId: string) {
+    const changes = fields.filter((field) => dto[field] != null);
+    if (!changes.length) return this.getSettings();
 
-    const updated = await this.pool.query(
-      `
-      UPDATE notification_settings SET
-        smtp_host = $1,
-        smtp_port = $2,
-        smtp_username = $3,
-        smtp_password = $4,
-        smtp_secure = $5,
-
-        sender_name = $6,
-        sender_email = $7,
-
-        whatsapp_api_key = $8,
-        telegram_bot_token = $9,
-        fcm_server_key = $10,
-        webhook_url = $11,
-
-        enable_email = $12,
-        enable_whatsapp = $13,
-        enable_telegram = $14,
-        enable_fcm = $15,
-        enable_webhook = $16,
-
-        updated_by = $17,
-        updated_at = now()
-
-      WHERE id = $18
-      RETURNING *
-      `,
-      [
-        dto.smtp_host ?? current.smtp_host,
-        dto.smtp_port ?? current.smtp_port,
-        dto.smtp_username ?? current.smtp_username,
-        dto.smtp_password ?? current.smtp_password,
-        dto.smtp_secure ?? current.smtp_secure,
-
-        dto.sender_name ?? current.sender_name,
-        dto.sender_email ?? current.sender_email,
-
-        dto.whatsapp_api_key ?? current.whatsapp_api_key,
-        dto.telegram_bot_token ?? current.telegram_bot_token,
-        dto.fcm_server_key ?? current.fcm_server_key,
-        dto.webhook_url ?? current.webhook_url,
-
-        dto.enable_email ?? current.enable_email,
-        dto.enable_whatsapp ?? current.enable_whatsapp,
-        dto.enable_telegram ?? current.enable_telegram,
-        dto.enable_fcm ?? current.enable_fcm,
-        dto.enable_webhook ?? current.enable_webhook,
-
-        dto.updated_by ?? current.updated_by,
-        current.id,
-      ],
-    );
-
-    return updated.rows[0];
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("LOCK TABLE settings.notification_settings IN SHARE ROW EXCLUSIVE MODE");
+      await client.query(`
+        INSERT INTO settings.notification_settings (smtp_host, smtp_port, enable_email)
+        SELECT '', 587, false
+        WHERE NOT EXISTS (SELECT 1 FROM settings.notification_settings)
+      `);
+      const assignments = changes.map((field, index) => `${field} = $${index + 1}`);
+      const result = await client.query(
+        `UPDATE settings.notification_settings
+           SET ${assignments.join(", ")}, updated_by = $${changes.length + 1}, updated_at = now()
+         WHERE id = (SELECT id FROM settings.notification_settings ORDER BY id DESC LIMIT 1)
+         RETURNING ${publicFields}`,
+        [...changes.map((field) => dto[field]), adminId],
+      );
+      await client.query("COMMIT");
+      return result.rows[0];
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 }

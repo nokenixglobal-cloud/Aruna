@@ -1,110 +1,62 @@
-//===================================================
-// apps\web\components\public\product\ProductTabs.tsx
-//===================================================
-
 "use client";
 
 import { useState } from "react";
 
-type Props = {
-  product?: any;
-};
+type Props = { product?: any };
 
 export default function ProductTabs({ product }: Props) {
-  const [tab, setTab] = useState("deskripsi");
-
-  const tabs = [
-    { key: "deskripsi", label: "Deskripsi" },
-    { key: "spesifikasi", label: "Spesifikasi" },
-    { key: "review", label: "Review" },
-    { key: "faq", label: "FAQ" },
+  const [tab, setTab] = useState<"description" | "specification">("description");
+  const brand = product?.brand_name || product?.brand?.name || product?.brand_configuration?.name;
+  const specificationCandidates: Array<[string, unknown]> = [
+    ["Kategori", product?.category_name || product?.category?.name],
+    ["Merek", brand],
+    ["Kode produk", product?.sku || product?.product_code],
+    ["Berat", product?.weight ? `${product.weight} kg` : null],
+    ["Satuan", product?.unit_name || product?.unit || product?.base_unit?.symbol],
+    ["Kondisi", product?.condition],
   ];
+  const specifications = specificationCandidates.filter(
+    ([, value]) => value !== null && value !== undefined && String(value).trim() !== "",
+  );
 
   return (
-    <div className="rounded-3xl border bg-white shadow-sm overflow-hidden">
-      <div className="flex flex-wrap border-b bg-gray-50">
-        {tabs.map((item) => {
-          const active = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              onClick={() => setTab(item.key)}
-              className={`px-6 py-4 text-sm font-semibold transition ${
-                active
-                  ? "text-emerald-600 border-b-2 border-emerald-600 bg-white"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+    <section className="overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--card)] text-[var(--fg)] shadow-sm">
+      <div className="flex border-b border-[var(--border-soft)] bg-[var(--surface-soft)]">
+        {([
+          ["description", "Deskripsi"],
+          ["specification", "Spesifikasi"],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-selected={tab === key}
+            className={`relative px-5 py-4 text-sm font-semibold transition-colors ${tab === key ? "text-[var(--brand-primary)]" : "text-[var(--text-soft)] hover:text-[var(--fg)]"}`}
+          >
+            {label}
+            {tab === key && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--brand-primary)]" />}
+          </button>
+        ))}
       </div>
 
-      <div className="p-6 md:p-8 text-sm text-gray-700 leading-7">
-        {tab === "deskripsi" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold">Deskripsi Produk</h3>
-            <p>
-              {product?.description ||
-                product?.short_description ||
-                "Produk premium dengan kualitas terbaik, dirancang untuk kebutuhan modern dan penggunaan jangka panjang."}
-            </p>
+      <div className="p-5 text-sm leading-7 text-[var(--text-soft)] sm:p-6">
+        {tab === "description" ? (
+          <div className="whitespace-pre-line">
+            {product?.description || product?.short_description || "Deskripsi produk belum tersedia."}
           </div>
-        )}
-
-        {tab === "spesifikasi" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold">Spesifikasi</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-2xl border p-4">
-                <div className="text-gray-500">Kategori</div>
-                <div className="font-semibold">{product?.category_name || "Umum"}</div>
+        ) : specifications.length ? (
+          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {specifications.map(([label, value]) => (
+              <div key={label} className="flex items-start justify-between gap-4 border-b border-[var(--border-soft)] pb-3">
+                <dt className="text-[var(--text-soft)]">{label}</dt>
+                <dd className="text-right font-medium text-[var(--fg)]">{String(value)}</dd>
               </div>
-              <div className="rounded-2xl border p-4">
-                <div className="text-gray-500">Brand</div>
-                <div className="font-semibold">{product?.brand || "Aruna"}</div>
-              </div>
-              <div className="rounded-2xl border p-4">
-                <div className="text-gray-500">Berat</div>
-                <div className="font-semibold">{product?.weight || "-"}</div>
-              </div>
-              <div className="rounded-2xl border p-4">
-                <div className="text-gray-500">Kondisi</div>
-                <div className="font-semibold">Baru</div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === "review" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold">Ulasan Pembeli</h3>
-            <div className="rounded-2xl border p-4">
-              ⭐⭐⭐⭐⭐ <br />
-              Produk bagus, packing rapi, pengiriman cepat.
-            </div>
-            <div className="rounded-2xl border p-4">
-              ⭐⭐⭐⭐⭐ <br />
-              Sesuai deskripsi dan kualitas memuaskan.
-            </div>
-          </div>
-        )}
-
-        {tab === "faq" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold">FAQ</h3>
-            <div>
-              <p className="font-semibold">Apakah produk ready stock?</p>
-              <p>Ya, selama tombol beli aktif maka stok tersedia.</p>
-            </div>
-            <div>
-              <p className="font-semibold">Berapa lama pengiriman?</p>
-              <p>Estimasi tergantung lokasi tujuan dan kurir.</p>
-            </div>
-          </div>
+            ))}
+          </dl>
+        ) : (
+          <p>Spesifikasi produk belum tersedia.</p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

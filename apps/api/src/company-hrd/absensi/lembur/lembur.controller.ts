@@ -11,7 +11,7 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { UserGuard } from '../../../system/users/user.guard';
+import { UserGuard } from '../../../core/users/user.guard';
 import { LemburService } from './lembur.service';
 
 @Controller('company-hrd/lembur')

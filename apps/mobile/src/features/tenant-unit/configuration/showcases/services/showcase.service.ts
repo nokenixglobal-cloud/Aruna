@@ -1,0 +1,8 @@
+import { apiRequest } from '@/lib/api';
+import type { ShowcaseDraft, ShowcaseRecord, ShowcaseScope } from '../types/showcase.types';
+import { normalizeShowcases, normalizeShowcaseWarehouses } from '../utils/showcase.utils';
+const query = (scope: ShowcaseScope) => `${scope.mode === 'TENANT' ? 'tenantId' : 'unitUuid'}=${encodeURIComponent(scope.contextUuid)}`;
+export async function getShowcases(token: string, scope: ShowcaseScope) { return normalizeShowcases(await apiRequest<any>(`/showcases?${query(scope)}`, token)); }
+export async function getShowcaseWarehouses(token: string, scope: ShowcaseScope) { return normalizeShowcaseWarehouses(await apiRequest<any>(`/warehouses?${query(scope)}`, token)); }
+export async function saveShowcase(token: string, scope: ShowcaseScope, draft: ShowcaseDraft, existing?: ShowcaseRecord | null) { if (!draft.warehouseId) throw new Error('Gudang wajib dipilih.'); if (!draft.name.trim()) throw new Error('Nama etalase wajib diisi.'); const body = { tenant_id: scope.mode === 'TENANT' ? scope.contextUuid : null, unit_uuid: scope.mode === 'UNIT' ? scope.contextUuid : null, warehouse_id: draft.warehouseId, name: draft.name.trim(), description: draft.description.trim() || null, sort_order: Number(draft.sortOrder) || 0, is_active: draft.isActive }; return apiRequest(existing ? `/showcases/${encodeURIComponent(existing.id)}` : '/showcases', token, { method: existing ? 'PUT' : 'POST', body: JSON.stringify(body) }); }
+export async function deleteShowcase(token: string, id: string) { return apiRequest(`/showcases/${encodeURIComponent(id)}`, token, { method: 'DELETE' }); }

@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
 import TextInput from "@/components/ui/forms/TextInput";
 import StatusPill from "@/components/ui/common/StatusPill";
@@ -80,7 +80,7 @@ export default function AuditPolicyPage() {
         icon={<Shield size={16} />}
       >
 
-        <SelectDropdown
+        <SearchableSelect
           multiple
           label="Jabatan yang Diaudit"
           options={JABATAN_OPTIONS}

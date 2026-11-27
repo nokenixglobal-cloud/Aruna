@@ -5,7 +5,7 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AppUserService } from './bootstrap.service';
-import { UserGuard } from '../../system/users/user.guard';
+import { UserGuard } from '../../core/users/user.guard';
 
 @Controller('app')
 export class AppUserController {

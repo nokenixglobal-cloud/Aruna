@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\koperasi\rat\rat-jadwal.controller.ts
+// apps\api\src\koperasi\rat\rat-jadwal.controller.ts
 //==============================================================
 
 import {

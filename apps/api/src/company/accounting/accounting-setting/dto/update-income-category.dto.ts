@@ -2,26 +2,40 @@
 // apps\api\src\company\accounting\accounting-setting\dto\update-income-category.dto.ts
 //=====================================================================================
 
-import { IsOptional, IsString, IsBoolean } from "class-validator";
+import {
+  PartialType,
+} from "@nestjs/mapped-types";
+
+import {
+  IsOptional,
+  IsBoolean,
+  IsString,
+} from "class-validator";
+
 import { Transform } from "class-transformer";
 
-export class UpdateIncomeCategoryDto {
+import {
+  CreateIncomeCategoryDto,
+} from "./create-income-category.dto";
+
+
+export class UpdateIncomeCategoryDto extends PartialType(
+  CreateIncomeCategoryDto,
+) {
 
   @IsOptional()
-  @IsString()
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => value === true || value === "true")
-  @IsBoolean()
+  @IsBoolean({
+    message:
+      "Status aktif harus bernilai boolean",
+  })
+  @Transform(({ value }) =>
+    value === true ||
+    value === "true",
+  )
   is_active?: boolean;
+
 
   @IsOptional()
   @IsString()
   password?: string;
-
 }

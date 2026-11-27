@@ -20,6 +20,9 @@ export class CompanyLegalitas {
   @Column('uuid')
   company_id: string;
 
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  source_key?: string | null;
+
   @Column()
   nama: string;
 
@@ -34,6 +37,18 @@ export class CompanyLegalitas {
 
   @Column({ nullable: true })
   instansi_penerbit?: string;
+
+  @Column({ type: 'text', nullable: true })
+  nama_notaris?: string;
+
+  @Column({ type: 'text', nullable: true })
+  kedudukan_notaris?: string;
+
+  @Column({ type: 'text', nullable: true })
+  klasifikasi?: string;
+
+  @Column({ type: 'text', nullable: true })
+  kualifikasi?: string;
 
   @Column({ nullable: true })
   keterangan?: string;

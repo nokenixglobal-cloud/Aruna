@@ -1,0 +1,4 @@
+import type { ShowcaseRecord, ShowcaseWarehouseOption } from '../types/showcase.types';
+export function rows(value: any): any[] { const data = value?.data ?? value?.items ?? value; if (Array.isArray(data)) return data; if (Array.isArray(data?.data)) return data.data; return []; }
+export function normalizeShowcases(value: any): ShowcaseRecord[] { return rows(value).map((x) => ({ id: String(x.id ?? ''), warehouseId: String(x.warehouse_id ?? ''), name: String(x.name ?? x.nama ?? ''), description: String(x.description ?? ''), sortOrder: Number(x.sort_order ?? 0), isActive: x.is_active !== false })); }
+export function normalizeShowcaseWarehouses(value: any): ShowcaseWarehouseOption[] { return rows(value).map((x) => ({ value: String(x.id ?? ''), label: String(x.name ?? x.nama ?? '') })).filter((x) => x.value && x.label); }

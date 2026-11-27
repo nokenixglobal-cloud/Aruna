@@ -1,0 +1,37 @@
+//==================================================================================
+//apps\mobile\src\features\tenant-unit\inventory\screens\InventoryOverviewScreen.tsx
+//==================================================================================
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { AppButton } from '@/components/ui/buttons/AppButton';
+import { AppCard } from '@/components/ui/cards/AppCard';
+import { AppModuleShortcutCard } from '@/components/ui/cards/AppModuleShortcutCard';
+import { SummaryMetricCard } from '@/components/ui/cards/SummaryMetricCard';
+import { useAuth } from '@/contexts/auth-context';
+import { useTheme } from '@/theme';
+import { InventoryPageShell } from '../components/InventoryPageShell';
+import { getInventoryBalances } from '../services/inventory.service';
+import type { InventoryBalanceSummary, InventoryMode } from '../types/inventory.types';
+
+const initial: InventoryBalanceSummary = { totalProduct: 0, totalVariant: 0, lowStock: 0, stockIn: 0, stockOut: 0, inventoryValue: 0 };
+
+export function InventoryOverviewScreen({ contextUuid, contextName, mode }: { contextUuid: string; contextName: string; mode: InventoryMode }) {
+  const { token } = useAuth(); const { palette, tokens } = useTheme();
+  const [summary, setSummary] = useState(initial); const [critical, setCritical] = useState<any[]>([]); const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false); const [error, setError] = useState('');
+  const load = async (refresh = false) => { if (!token) return; refresh ? setRefreshing(true) : setLoading(true); setError(''); try { const result = await getInventoryBalances(token, mode, contextUuid); setSummary(result.summary); setCritical(Array.isArray(result.criticalItems) ? result.criticalItems : []); } catch (e) { setError(e instanceof Error ? e.message : 'Data inventory belum dapat dimuat.'); } finally { setLoading(false); setRefreshing(false); } };
+  useEffect(() => { void load(); }, [token, contextUuid, mode]);
+  const go = (path: string) => router.push(`/dashboard/${encodeURIComponent(contextUuid)}/inventory/${path}` as any);
+  return <InventoryPageShell contextUuid={contextUuid} contextName={contextName} title="Inventory" subtitle={`${contextName} · Pengelolaan persediaan`} back trailing={<Pressable accessibilityRole="button" accessibilityLabel="Muat ulang inventory" onPress={() => void load(true)} style={({ pressed }) => [styles.refresh, pressed && styles.pressed]}><SymbolView name={{ ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' }} size={17} tintColor={palette.primary} /></Pressable>}>
+    <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={palette.primary} />}>
+      <View style={styles.sectionHead}><Text style={[styles.sectionTitle, { color: tokens.foreground }]}>Ringkasan persediaan</Text><Text style={[styles.caption, { color: tokens.textSoft }]}>Pantau kondisi stok dan aktivitas gudang.</Text></View>
+      {loading ? <View style={styles.loading}><ActivityIndicator color={palette.primary} /><Text style={[styles.caption, { color: tokens.textSoft }]}>Memuat data inventory…</Text></View> : error ? <AppCard padding={12} radius={8} style={styles.errorCard}><Text style={[styles.sectionTitle, { color: palette.danger }]}>{error}</Text><AppButton title="Coba lagi" size="small" onPress={() => void load()} /></AppCard> : <View style={styles.metrics}><SummaryMetricCard label="Produk" value={summary.totalProduct} icon="shippingbox" hint={`${summary.totalVariant} varian`} /><SummaryMetricCard label="Stok kritis" value={summary.lowStock} icon="exclamationmark.triangle" accentColor={palette.warning} /><SummaryMetricCard label="Stok masuk" value={summary.stockIn} icon="tray.and.arrow.down" accentColor={palette.success} /><SummaryMetricCard label="Stok keluar" value={summary.stockOut} icon="trending.down" accentColor={palette.danger} /></View>}
+      <View style={styles.sectionHead}><Text style={[styles.sectionTitle, { color: tokens.foreground }]}>Pintasan inventory</Text><Text style={[styles.caption, { color: tokens.textSoft }]}>Kelola pergerakan dan pencatatan stok.</Text></View>
+      <View style={styles.actions}><AppModuleShortcutCard title="Stok masuk" description="Penerimaan, retur, dan penyesuaian." icon={{ ios: 'tray.and.arrow.down', android: 'move_to_inbox', web: 'move_to_inbox' }} onPress={() => go('stock-in')} /><AppModuleShortcutCard title="Stok keluar" description="Barang keluar dan koreksi persediaan." icon={{ ios: 'tray.and.arrow.up', android: 'outbox', web: 'outbox' }} onPress={() => go('stock-out')} /><AppModuleShortcutCard title="Stock opname" description="Cocokkan stok fisik dengan sistem." icon={{ ios: 'checkmark.rectangle.stack', android: 'fact_check', web: 'fact_check' }} onPress={() => go('stock-opname')} /><AppModuleShortcutCard title="Riwayat stok" description="Telusuri seluruh pergerakan inventory." icon={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }} onPress={() => go('stock-history')} /><AppModuleShortcutCard title="Import stok" description="Impor saldo awal melalui file." icon={{ ios: 'tablecells', android: 'upload_file', web: 'upload_file' }} onPress={() => go('stock-import')} /></View>
+      {!!critical.length && <><View style={styles.sectionHead}><Text style={[styles.sectionTitle, { color: tokens.foreground }]}>Perlu perhatian</Text><Text style={[styles.caption, { color: tokens.textSoft }]}>Produk yang stoknya mendekati batas minimum.</Text></View><View style={styles.records}>{critical.slice(0, 6).map((item, index) => <AppCard key={String(item.id ?? index)} padding={10} radius={7} style={styles.critical}><View style={[styles.warningIcon, { backgroundColor: `${palette.warning}18` }]}><SymbolView name={{ ios: 'exclamationmark.triangle', android: 'warning_amber', web: 'warning_amber' }} size={15} tintColor={palette.warning} /></View><View style={{ flex: 1 }}><Text numberOfLines={1} style={[styles.criticalName, { color: tokens.foreground }]}>{item.name ?? item.product_name ?? 'Produk'}</Text><Text style={[styles.caption, { color: tokens.textSoft }]}>{item.warehouseName ?? item.warehouse_name ?? 'Gudang'} · Stok {Number(item.stock ?? 0)} / minimum {Number(item.minStock ?? item.min_stock ?? 0)}</Text></View></AppCard>)}</View></>}
+    </ScrollView>
+  </InventoryPageShell>;
+}
+
+const styles = StyleSheet.create({ content: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 20, gap: 12 }, sectionHead: { gap: 2, marginTop: 2 }, sectionTitle: { fontSize: 12, fontWeight: '900' }, caption: { fontSize: 8, lineHeight: 12 }, metrics: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 7 }, actions: { gap: 7 }, refresh: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }, pressed: { opacity: 0.68 }, loading: { minHeight: 120, gap: 8, alignItems: 'center', justifyContent: 'center' }, errorCard: { gap: 8 }, records: { gap: 6 }, critical: { flexDirection: 'row', alignItems: 'center', gap: 8 }, warningIcon: { width: 28, height: 28, borderRadius: 7, alignItems: 'center', justifyContent: 'center' }, criticalName: { fontSize: 10, fontWeight: '800' } });

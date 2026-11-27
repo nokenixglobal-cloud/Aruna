@@ -5,51 +5,55 @@
 import {
   Injectable,
   BadRequestException,
+  InternalServerErrorException,
 } from '@nestjs/common';
-import { extname, join } from 'path';
-import {
-  existsSync,
-  mkdirSync,
-  unlinkSync,
-  renameSync,
-} from 'fs';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { extname } from 'path';
 
 @Injectable()
 export class TenantsLogoService {
-  private uploadDir = join(process.cwd(), 'uploads', 'tenants-logo');
+  private s3Client: S3Client | null = null;
 
-  private publicBaseUrl =
-    process.env.APP_URL || 'http://localhost:4000';
+  private getS3Client() {
+    if (this.s3Client) return this.s3Client;
+    const region = process.env.AWS_REGION?.trim();
+    if (!region) throw new InternalServerErrorException('AWS_REGION wajib diisi.');
+    this.s3Client = new S3Client({ region });
+    return this.s3Client;
+  }
 
-  constructor() {
-    // Ensure directory exists
-    if (!existsSync(this.uploadDir)) {
-      mkdirSync(this.uploadDir, { recursive: true });
-    }
+  private getS3Bucket() {
+    const bucket = process.env.AWS_S3_BUCKET?.trim();
+    if (!bucket) throw new InternalServerErrorException('AWS_S3_BUCKET wajib diisi.');
+    return bucket;
   }
 
   async handleUpload(file: Express.Multer.File, tenantId: string) {
     // ================= BASIC VALIDATION =================
-    if (!file) throw new BadRequestException('File tidak ditemukan');
+    if (!file?.buffer?.length) throw new BadRequestException('File tidak ditemukan');
     if (!tenantId) throw new BadRequestException('Tenant tidak valid');
 
-    if (!file.mimetype.startsWith('image/')) {
-      throw new BadRequestException('File harus berupa gambar');
-    }
-
-    // ================= FIXED FILENAME =================
     const extension = extname(file.originalname).toLowerCase();
-    const filename = `tenant-${tenantId}${extension}`;
-    const finalPath = join(this.uploadDir, filename);
-
-    // ================= DELETE OLD FILE =================
-    if (existsSync(finalPath)) {
-      unlinkSync(finalPath);
+    const allowedTypes: Record<string, string[]> = {
+      '.png': ['image/png'],
+      '.jpg': ['image/jpeg', 'image/jpg'],
+      '.jpeg': ['image/jpeg', 'image/jpg'],
+      '.webp': ['image/webp'],
+    };
+    if (!allowedTypes[extension]?.includes(file.mimetype)) {
+      throw new BadRequestException('Format logo harus PNG, JPG, JPEG, atau WebP.');
     }
 
-    // ================= RENAME FILE FROM MULTER =================
-    // Multer sudah simpan file → kita hanya rename ke nama tetap
-    renameSync(file.path, finalPath);
+    const filename = `tenant-${tenantId}${extension}`;
+    await this.getS3Client().send(
+      new PutObjectCommand({
+        Bucket: this.getS3Bucket(),
+        Key: `tenants-logo/${filename}`,
+        Body: file.buffer,
+        ContentType: file.mimetype === 'image/jpg' ? 'image/jpeg' : file.mimetype,
+        CacheControl: 'private, max-age=3600',
+      }),
+    );
 
     // ================= CACHE BUST =================
     const version = Date.now();

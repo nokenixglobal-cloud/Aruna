@@ -1,26 +1,23 @@
-//====================================================================
-// apps\web\components\company\units\production\ProductionTimeline.tsx
-//====================================================================
+
+//apps\web\components\company\units\production\ProductionTimeline.tsx
 
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Factory,
-  ClipboardList,
-  CreditCard,
-  PlayCircle,
-  ShieldCheck,
-  PackageCheck,
-  Truck,
-  CheckCircle2,
-  Clock3,
-  Search,
-  User,
   CalendarDays,
-  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  Factory,
+  PackageCheck,
+  Search,
+  ShieldCheck,
+  UserRound,
   Boxes,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
 import BaseModal from "@/components/modals/BaseModal";
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
@@ -31,8 +28,14 @@ import StatusPill from "@/components/ui/common/StatusPill";
 
 type Props = {
   unitId: string;
-  autoLoadFirst?: boolean;
 };
+
+type ProductionStatus =
+  | "queue"
+  | "process"
+  | "qc"
+  | "packing"
+  | "done";
 
 type Row = {
   order_item_id: string;
@@ -52,760 +55,599 @@ type Row = {
   production_finished_at?: string;
 };
 
-const STATUS_ORDER = [
+const STATUS_ORDER: ProductionStatus[] = [
   "queue",
   "process",
   "qc",
   "packing",
   "done",
-] as const;
-
-const timelineSteps = [
-  {
-    key: "queue",
-    label: "Queue",
-    icon: Clock3,
-  },
-  {
-    key: "process",
-    label: "Process",
-    icon: Factory,
-  },
-  {
-    key: "qc",
-    label: "QC",
-    icon: ShieldCheck,
-  },
-  {
-    key: "packing",
-    label: "Packing",
-    icon: Boxes,
-  },
-  {
-    key: "done",
-    label: "Done",
-    icon: CheckCircle2,
-  },
 ];
 
-type EventItem = {
-  time: string;
-  title: string;
-  desc: string;
-  done: boolean;
-  icon: any;
+const TIMELINE_STEPS = [
+  { key: "queue", label: "Antrean", icon: Clock3 },
+  { key: "process", label: "Produksi", icon: Factory },
+  { key: "qc", label: "Quality check", icon: ShieldCheck },
+  { key: "packing", label: "Pengemasan", icon: Boxes },
+  { key: "done", label: "Selesai", icon: CheckCircle2 },
+] as const;
+
+const STATUS_TIME_FIELD: Record<ProductionStatus, "created_at" | "production_started_at" | "qc_checked_at" | "packed_at" | "production_finished_at" | null> = {
+  queue: "created_at",
+  process: "production_started_at",
+  qc: "qc_checked_at",
+  packing: "packed_at",
+  done: "production_finished_at",
 };
 
-export default function ProductionTimeline({
-  unitId,
-}: Props) {
-  const [loading, setLoading] =
-    useState(true);
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:4000/api";
 
-  const [rows, setRows] = useState<
-    Row[]
-  >([]);
+function normalizeStatus(status?: string): ProductionStatus {
+  const normalized = String(status || "queue").toLowerCase();
+  return STATUS_ORDER.includes(normalized as ProductionStatus)
+    ? (normalized as ProductionStatus)
+    : "queue";
+}
 
-  const [search, setSearch] =
-    useState("");
+function formatDate(date?: string, time?: string) {
+  if (!date) return "Belum dijadwalkan";
 
-  const [selectedId, setSelectedId] =
-    useState("");
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "Tanggal tidak valid";
 
-  const [confirmOpen, setConfirmOpen] =
-    useState(false);
+  const formattedDate = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
 
-  const [selectedRow, setSelectedRow] =
-    useState<Row | null>(null);
+  return time ? `${formattedDate} · ${time}` : formattedDate;
+}
 
-  const [nextStatus, setNextStatus] =
-    useState("");
+function formatTimestamp(value?: string) {
+  if (!value) return "Menunggu";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Waktu tidak valid";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function getProgress(status: string) {
+  const index = STATUS_ORDER.indexOf(normalizeStatus(status));
+  return Math.round(((index + 1) / STATUS_ORDER.length) * 100);
+}
+
+function ProductionStepper({
+  status,
+  onAdvance,
+}: {
+  status: string;
+  onAdvance?: (status: ProductionStatus) => void;
+}) {
+  const currentIndex = STATUS_ORDER.indexOf(normalizeStatus(status));
+
+  return (
+    <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+      {TIMELINE_STEPS.map((step, index) => {
+        const Icon = step.icon;
+        const complete = index < currentIndex;
+        const current = index === currentIndex;
+        const next = index === currentIndex + 1;
+        const canAdvance = Boolean(onAdvance && next);
+
+        return (
+          <button
+            key={step.key}
+            type="button"
+            disabled={!canAdvance}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (canAdvance) onAdvance?.(step.key);
+            }}
+            aria-label={
+              canAdvance
+                ? `Lanjutkan ke ${step.label}`
+                : `${step.label}${complete ? ", selesai" : current ? ", sedang berjalan" : ""}`
+            }
+            className={`group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center transition ${
+              canAdvance
+                ? "cursor-pointer hover:bg-[var(--brand-primary-soft)]"
+                : "cursor-default"
+            } disabled:opacity-100`}
+          >
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition sm:h-9 sm:w-9 ${
+                complete
+                  ? "border-[var(--success)] bg-[var(--success)] text-white"
+                  : current
+                    ? "border-[var(--primary)] bg-[var(--brand-primary-soft)] text-[var(--primary)] ring-2 ring-[var(--brand-primary-soft)]"
+                    : next
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] group-hover:scale-105"
+                      : "border-[var(--border-soft)] bg-[var(--surface-soft)] text-[var(--text-soft)]"
+              }`}
+            >
+              {complete ? <CheckCircle2 size={16} /> : <Icon size={15} />}
+            </span>
+            <span
+              className={`max-w-full truncate text-[9px] font-semibold sm:text-[10px] ${
+                current || complete
+                  ? "text-[var(--fg)]"
+                  : "text-[var(--text-soft)]"
+              }`}
+            >
+              {step.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function InfoRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)] px-3 py-2.5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-soft)] text-[var(--primary)]">
+        <Icon size={15} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-soft)]">
+          {label}
+        </p>
+        <p className="mt-0.5 truncate text-xs font-medium text-[var(--fg)]">
+          {value || "—"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function ProductionTimeline({ unitId }: Props) {
+  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedRow, setSelectedRow] = useState<Row | null>(null);
+  const [nextStatus, setNextStatus] = useState<ProductionStatus | null>(null);
+  const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        setLoading(true);
+    if (!unitId) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
 
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/production/${unitId}/orders`,
+    const controller = new AbortController();
+
+    async function loadOrders() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(
+          `${API_URL}/production/${encodeURIComponent(unitId)}/orders`,
           {
             credentials: "include",
-          }
+            signal: controller.signal,
+          },
         );
 
-        const json =
-          await res.json();
+        if (!response.ok) {
+          throw new Error("Data produksi gagal dimuat.");
+        }
 
-        const data =
-          json?.data || [];
+        const json = await response.json();
+        const data: Row[] = Array.isArray(json?.data) ? json.data : [];
 
         setRows(data);
-
-        if (
-          data.length &&
-          !selectedId
-        ) {
-          setSelectedId(
-            data[0]
-              .order_item_id
-          );
+        setSelectedId((current) =>
+          data.some((row) => row.order_item_id === current)
+            ? current
+            : data[0]?.order_item_id || "",
+        );
+      } catch (loadError) {
+        if (loadError instanceof Error && loadError.name === "AbortError") {
+          return;
         }
-      } catch (err) {
-        console.error(err);
+        console.error("Gagal memuat timeline produksi:", loadError);
         setRows([]);
+        setError("Data produksi belum dapat dimuat. Silakan coba lagi.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    };
+    }
 
-    if (unitId) load();
+    void loadOrders();
+    return () => controller.abort();
   }, [unitId]);
 
-  const filtered =
-    useMemo(() => {
-      return rows.filter(
-        (x) => {
-          const txt =
-            `${x.order_number} ${x.customer_name} ${x.product_name}`.toLowerCase();
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return rows;
 
-          return txt.includes(
-            search.toLowerCase()
-          );
-        }
-      );
-    }, [rows, search]);
-
-function getCurrentIndex(
-  current?: string
-) {
-  const i =
-    STATUS_ORDER.indexOf(
-      (current ||
-        "queue") as any
+    return rows.filter((row) =>
+      `${row.order_number} ${row.customer_name} ${row.product_name}`
+        .toLowerCase()
+        .includes(query),
     );
-
-  return i < 0 ? 0 : i;
-}
-
-function askUpdate(
-  row: Row,
-  status: string
-) {
-  setSelectedRow(row);
-  setNextStatus(status);
-  setConfirmOpen(true);
-}
-
-async function confirmUpdate() {
-  if (!selectedRow) return;
-
-  const prev = [...rows];
-
-  const now =
-    new Date().toISOString();
-
-  const patchTime: any = {
-    process:
-      "production_started_at",
-    qc: "qc_checked_at",
-    packing: "packed_at",
-    done: "production_finished_at",
-  };
-
-  const field =
-    patchTime[nextStatus];
-
-  setRows((old) =>
-    old.map((x) =>
-      x.order_item_id ===
-      selectedRow.order_item_id
-        ? {
-            ...x,
-            production_status:
-              nextStatus,
-            ...(field
-              ? {
-                  [field]:
-                    now,
-                }
-              : {}),
-          }
-        : x
-    )
-  );
-
-  try {
-    await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/production/${selectedRow.order_id}/status`,
-      {
-        method: "PATCH",
-        credentials:
-          "include",
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-        body: JSON.stringify({
-          status: nextStatus,
-        }),
-      }
-    );
-  } catch {
-    setRows(prev);
-  }
-
-  setConfirmOpen(false);
-}
+  }, [rows, search]);
 
   const selected =
-    filtered.find(
-      (x) =>
-        x.order_item_id ===
-        selectedId
-    ) ||
+    filtered.find((row) => row.order_item_id === selectedId) ||
     filtered[0] ||
     null;
 
-  const count = (
-    s: string
-  ) =>
-    rows.filter(
-      (x) =>
-        String(
-          x.production_status
-        ).toLowerCase() === s
-    ).length;
+  const count = (status: ProductionStatus) =>
+    rows.filter((row) => normalizeStatus(row.production_status) === status)
+      .length;
 
-  const progress = (
-    s: string
-  ) => {
-    const v = String(
-      s || ""
-    ).toLowerCase();
+  function askUpdate(row: Row, status: ProductionStatus) {
+    setSelectedRow(row);
+    setNextStatus(status);
+    setConfirmOpen(true);
+    setError("");
+  }
 
-    if (v === "done")
-      return 100;
-    if (
-      v === "packing"
-    )
-      return 85;
-    if (v === "qc")
-      return 72;
-    if (
-      v === "process"
-    )
-      return 55;
+  async function confirmUpdate() {
+    if (!selectedRow || !nextStatus || updating) return;
 
-    return 20;
-  };
+    const previousRows = rows;
+    const now = new Date().toISOString();
+    const timeField = STATUS_TIME_FIELD[nextStatus];
 
-  const fmtDate = (
-    d?: string,
-    t?: string
-  ) => {
-    if (!d)
-      return "-";
+    setUpdating(true);
+    setError("");
+    setRows((current) =>
+      current.map((row) =>
+        row.order_item_id === selectedRow.order_item_id
+          ? {
+              ...row,
+              production_status: nextStatus,
+              ...(timeField ? { [timeField]: now } : {}),
+            }
+          : row,
+      ),
+    );
 
-    const x =
-      new Date(d);
-
-    const dd = String(
-      x.getDate()
-    ).padStart(2, "0");
-
-    const mm = String(
-      x.getMonth() + 1
-    ).padStart(2, "0");
-
-    const yy =
-      x.getFullYear();
-
-    return `${dd}-${mm}-${yy} || ${
-      t || "-"
-    }`;
-  };
-
-  const makeEvents =
-    (
-      row: Row
-    ): EventItem[] => {
-      const p =
-        String(
-          row.production_status
-        ).toLowerCase();
-
-      return [
+    try {
+      const response = await fetch(
+        `${API_URL}/production/${encodeURIComponent(selectedRow.order_id)}/status`,
         {
-          time:
-            row.created_at ||
-            "",
-          title:
-            "Pesanan Dibuat",
-          desc:
-            row.order_number,
-          done: true,
-          icon: ClipboardList,
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: nextStatus }),
         },
-        {
-          time:
-            row.created_at ||
-            "",
-          title:
-            "Masuk Queue",
-          desc:
-            "Menunggu produksi",
-          done: true,
-          icon: Clock3,
-        },
-        {
-          time:
-            row.production_started_at ||
-            "",
-          title:
-            "Produksi Dimulai",
-          desc:
-            row.production_pic ||
-            "-",
-          done: [
-            "process",
-            "qc",
-            "packing",
-            "done",
-          ].includes(p),
-          icon: PlayCircle,
-        },
-        {
-          time:
-            row.qc_checked_at ||
-            "",
-          title:
-            "Quality Control",
-          desc:
-            "Pengecekan hasil",
-          done: [
-            "qc",
-            "packing",
-            "done",
-          ].includes(p),
-          icon: ShieldCheck,
-        },
-        {
-          time:
-            row.packed_at ||
-            "",
-          title: "Packing",
-          desc:
-            "Siap kirim",
-          done: [
-            "packing",
-            "done",
-          ].includes(p),
-          icon: PackageCheck,
-        },
-        {
-          time:
-            row.production_finished_at || "",
-          title: "Selesai",
-          desc: "Closed",
-          done:
-            p === "done",
-          icon: CheckCircle2,
-        },
-      ];
-    };
+      );
+
+      if (!response.ok) {
+        throw new Error("Status produksi gagal diperbarui.");
+      }
+
+      setConfirmOpen(false);
+      setSelectedRow(null);
+      setNextStatus(null);
+    } catch (updateError) {
+      console.error("Gagal memperbarui status produksi:", updateError);
+      setRows(previousRows);
+      setError("Status tidak berhasil disimpan. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setUpdating(false);
+    }
+  }
 
   if (loading) {
     return (
-      <div className="p-10 text-center">
-        Memuat timeline...
+      <div className="grid min-h-56 place-items-center rounded-2xl border border-[var(--border-soft)] bg-[var(--card)] text-sm font-medium text-[var(--text-soft)]">
+        Memuat timeline produksi…
       </div>
     );
   }
 
   return (
-    <div className="p-4 pb-24 space-y-6">
-
+    <div className="space-y-6 pb-12">
       <PageHeader
         title="Production Timeline"
-        subtitle="Audit trail & perjalanan order produksi"
-        icon={
-          <Factory size={22} />
-        }
+        subtitle="Pantau progres, jadwal, dan riwayat setiap pesanan produksi."
+        icon={Factory}
+        badge="OPERASIONAL"
+        gradient
       />
 
-      {/* KPI */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_25%,transparent)] bg-[color-mix(in_srgb,var(--danger)_7%,var(--card))] px-4 py-3 text-sm text-[var(--danger)]"
+        >
+          {error}
+        </div>
+      )}
 
-        <StatCard
-          title="Total Job"
-          value={
-            rows.length
-          }
-        />
-
-        <StatCard
-          title="Queue"
-          value={count(
-            "queue"
-          )}
-        />
-
-        <StatCard
-          title="Process"
-          value={count(
-            "process"
-          )}
-        />
-
-        <StatCard
-          title="Done"
-          value={count(
-            "done"
-          )}
-        />
-
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
+        <StatCard title="Total Job" value={rows.length} />
+        <StatCard title="Antrean" value={count("queue")} />
+        <StatCard title="Produksi" value={count("process")} />
+        <StatCard title="Selesai" value={count("done")} />
       </div>
 
-      {/* SEARCH */}
-      <GlassCard className="p-3">
+      <GlassCard className="p-3 sm:p-4">
         <SearchInput
-          placeholder="Cari order / customer / produk"
+          placeholder="Cari nomor order, customer, atau produk…"
           value={search}
           onChange={setSearch}
         />
       </GlassCard>
 
-      <div className="grid xl:grid-cols-[420px_1fr] gap-6">
-
-        {/* LEFT LIST */}
-        <div className="space-y-4">
-
-          {filtered.map(
-            (row) => {
-              const active =
-                selectedId ===
-                row.order_item_id;
-
-              const p =
-                progress(
-                  row.production_status
-                );
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)] xl:gap-6">
+        <section aria-label="Daftar pesanan produksi" className="space-y-3">
+          {filtered.length === 0 ? (
+            <GlassCard className="p-8 text-center">
+              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-primary-soft)] text-[var(--primary)]">
+                <Search size={19} />
+              </div>
+              <p className="text-sm font-semibold text-[var(--fg)]">
+                {rows.length ? "Pesanan tidak ditemukan" : "Belum ada pesanan produksi"}
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-soft)]">
+                {rows.length
+                  ? "Coba kata kunci atau nomor order yang berbeda."
+                  : "Pesanan produksi akan muncul di sini."}
+              </p>
+            </GlassCard>
+          ) : (
+            filtered.map((row) => {
+              const active = selected?.order_item_id === row.order_item_id;
+              const progress = getProgress(row.production_status);
 
               return (
                 <InteractiveCard
-                  key={
-                    row.order_item_id
-                  }
-                  onClick={() =>
-                    setSelectedId(
-                      row.order_item_id
-                    )
-                  }
-                  className={`p-4 cursor-pointer border transition ${
+                  key={row.order_item_id}
+                  onClick={() => setSelectedId(row.order_item_id)}
+                  className={`cursor-pointer border p-4 transition ${
                     active
-                      ? "border-primary ring-2 ring-primary/20"
-                      : ""
+                      ? "border-[var(--primary)] ring-2 ring-[var(--brand-primary-soft)]"
+                      : "border-[var(--border-soft)]"
                   }`}
                 >
-                  <div className="space-y-3">
-
-                    <div className="flex justify-between gap-3">
-                      <div>
-                        <div className="font-bold">
-                          {
-                            row.order_number
-                          }
-                        </div>
-
-                        <div className="text-sm text-muted-foreground">
-                          {
-                            row.product_name
-                          }
-                        </div>
+                  <div className="space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[var(--fg)] sm:text-base">
+                          {row.order_number}
+                        </p>
+                        <p className="mt-1 truncate text-xs text-[var(--text-soft)]">
+                          {row.product_name}
+                        </p>
                       </div>
+                      <StatusPill status={normalizeStatus(row.production_status)} />
+                    </div>
 
-                      <StatusPill
-                        status={
-                          row.production_status
-                        }
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="truncate font-medium text-[var(--fg)]">
+                        {row.customer_name}
+                      </span>
+                      <span className="shrink-0 text-[var(--text-soft)]">
+                        Qty {row.quantity}
+                      </span>
+                    </div>
+
+                    <div
+                      className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-soft)]"
+                      role="progressbar"
+                      aria-valuenow={progress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progres produksi ${progress}%`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-500"
+                        style={{ width: `${progress}%` }}
                       />
                     </div>
 
-                    <div className="text-sm">
-                      {
-                        row.customer_name
-                      }
+                    <ProductionStepper
+                      status={row.production_status}
+                      onAdvance={(status) => askUpdate(row, status)}
+                    />
+
+                    <div className="flex items-center gap-2 border-t border-[var(--border-soft)] pt-3 text-[11px] text-[var(--text-soft)]">
+                      <CalendarDays size={13} className="shrink-0" />
+                      <span className="truncate">
+                        Jadwal pengambilan: {formatDate(row.pickup_date, row.pickup_time)}
+                      </span>
                     </div>
-
-<div className="grid grid-cols-5 gap-2">
-  {timelineSteps.map(
-    (step, i) => {
-      const current =
-        getCurrentIndex(
-          row.production_status
-        );
-
-      const isDone =
-        i < current;
-
-      const isActive =
-        i === current;
-
-      const isNext =
-        i === current + 1;
-
-      const Icon =
-        step.icon;
-
-      return (
-        <button
-          key={step.key}
-          disabled={!isNext}
-          onClick={(e) => {
-            e.stopPropagation();
-            askUpdate(
-              row,
-              step.key
-            );
-          }}
-          className="flex flex-col items-center text-center disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <div
-            className={`h-8 w-8 rounded-full flex items-center justify-center ${
-              isDone
-                ? "bg-emerald-500 text-white"
-                : isActive
-                ? "bg-white border-2 border-emerald-500 text-emerald-600"
-                : isNext
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-400"
-            }`}
-          >
-            {isDone ? (
-              <CheckCircle2
-                size={16}
-              />
-            ) : (
-              <Icon size={15} />
-            )}
-          </div>
-
-          <div className="mt-1 text-[10px] font-semibold">
-            {step.label}
-          </div>
-        </button>
-      );
-    }
-  )}
-</div>
-
-                    <div className="text-xs opacity-60">
-                      Deadline:{" "}
-                      {fmtDate(
-                        row.pickup_date,
-                        row.pickup_time
-                      )}
-                    </div>
-
                   </div>
                 </InteractiveCard>
               );
-            }
+            })
           )}
+        </section>
 
-        </div>
-
-        {/* RIGHT DETAIL */}
-        <div>
+        <section aria-label="Detail timeline produksi" className="min-w-0">
           {!selected ? (
-            <GlassCard className="p-10 text-center text-muted-foreground">
-              Tidak ada data
+            <GlassCard className="grid min-h-64 place-items-center p-8 text-center">
+              <div>
+                <ClipboardList
+                  size={26}
+                  className="mx-auto mb-3 text-[var(--text-soft)]"
+                />
+                <p className="text-sm font-semibold text-[var(--fg)]">
+                  Pilih pesanan untuk melihat detail
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-soft)]">
+                  Timeline setiap tahap akan ditampilkan di sini.
+                </p>
+              </div>
             </GlassCard>
           ) : (
-            <GlassCard className="p-6 space-y-6">
-
-              {/* HEADER */}
-              <div className="grid md:grid-cols-2 gap-4">
-
-                <div>
-                  <div className="text-2xl font-bold">
-                    {
-                      selected.order_number
-                    }
-                  </div>
-
-                  <div className="text-sm text-muted-foreground mt-1">
-                    {
-                      selected.product_name
-                    }
-                  </div>
+            <GlassCard className="space-y-6 p-4 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-soft)]">
+                    Detail produksi
+                  </p>
+                  <h2 className="mt-1 truncate text-xl font-bold text-[var(--fg)] sm:text-2xl">
+                    {selected.order_number}
+                  </h2>
+                  <p className="mt-1 truncate text-sm text-[var(--text-soft)]">
+                    {selected.product_name}
+                  </p>
                 </div>
-
-                <div className="space-y-2 text-sm">
-
-                  <Info
-                    icon={
-                      <User size={15} />
-                    }
-                    text={
-                      selected.customer_name
-                    }
-                  />
-
-                  <Info
-                    icon={
-                      <CalendarDays size={15} />
-                    }
-                    text={fmtDate(
-                      selected.pickup_date,
-                      selected.pickup_time
-                    )}
-                  />
-
-                </div>
-
+                <StatusPill status={normalizeStatus(selected.production_status)} />
               </div>
 
-              {/* TIMELINE */}
-<div className="grid grid-cols-5 gap-3">
-  {timelineSteps.map(
-    (step, i) => {
-      const current =
-        getCurrentIndex(
-          selected.production_status
-        );
+              <div className="grid gap-2 sm:grid-cols-2">
+                <InfoRow
+                  icon={UserRound}
+                  label="Customer"
+                  value={selected.customer_name}
+                />
+                <InfoRow
+                  icon={CalendarDays}
+                  label="Jadwal pengambilan"
+                  value={formatDate(selected.pickup_date, selected.pickup_time)}
+                />
+                <InfoRow
+                  icon={PackageCheck}
+                  label="Jumlah produk"
+                  value={String(selected.quantity)}
+                />
+                <InfoRow
+                  icon={ClipboardList}
+                  label="PIC produksi"
+                  value={selected.production_pic || "Belum ditentukan"}
+                />
+              </div>
 
-      const isDone =
-        i < current;
+              <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-soft)] p-3 sm:p-4">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[var(--fg)]">
+                      Perjalanan pesanan
+                    </h3>
+                    <p className="mt-1 text-[11px] text-[var(--text-soft)]">
+                      Pembaruan status tercatat pada setiap tahap.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[var(--brand-primary-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--primary)]">
+                    {getProgress(selected.production_status)}%
+                  </span>
+                </div>
 
-      const isActive =
-        i === current;
+                <div className="space-y-3">
+                  {TIMELINE_STEPS.map((step, index) => {
+                    const Icon = step.icon;
+                    const currentIndex = STATUS_ORDER.indexOf(
+                      normalizeStatus(selected.production_status),
+                    );
+                    const complete = index < currentIndex;
+                    const current = index === currentIndex;
+                    const field = STATUS_TIME_FIELD[step.key];
+                    const timestamp = field ? selected[field] : undefined;
 
-      const Icon =
-        step.icon;
-
-      const times: any = {
-        queue:
-          selected.created_at,
-        process:
-          selected.production_started_at,
-        qc:
-          selected.qc_checked_at,
-        packing:
-          selected.packed_at,
-        done:
-          selected.production_finished_at,
-      };
-
-      return (
-        <div
-          key={step.key}
-          className="text-center"
-        >
-          <div
-            className={`mx-auto h-10 w-10 rounded-full flex items-center justify-center ${
-              isDone
-                ? "bg-emerald-500 text-white"
-                : isActive
-                ? "border-2 border-emerald-500 text-emerald-600"
-                : "bg-slate-100 text-slate-400"
-            }`}
-          >
-            {isDone ? (
-              <CheckCircle2 size={18} />
-            ) : (
-              <Icon size={18} />
-            )}
-          </div>
-
-          <div className="mt-2 text-sm font-semibold">
-            {step.label}
-          </div>
-
-          <div className="text-[11px] text-slate-400">
-            {times[step.key]
-              ? new Date(
-                  times[
-                    step.key
-                  ]
-                ).toLocaleString(
-                  "id-ID",
-                  {
-                    day: "2-digit",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }
-                )
-              : "-"}
-          </div>
-        </div>
-      );
-    }
-  )}
-</div>
-
+                    return (
+                      <div
+                        key={step.key}
+                        className="flex items-center gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--card)] p-3"
+                      >
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                            complete
+                              ? "bg-[var(--success)] text-white"
+                              : current
+                                ? "bg-[var(--brand-primary-soft)] text-[var(--primary)]"
+                                : "bg-[var(--surface-soft)] text-[var(--text-soft)]"
+                          }`}
+                        >
+                          {complete ? <CheckCircle2 size={17} /> : <Icon size={17} />}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-[var(--fg)]">
+                            {step.label}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-[var(--text-soft)]">
+                            {formatTimestamp(timestamp)}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${
+                            complete
+                              ? "bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]"
+                              : current
+                                ? "bg-[var(--brand-primary-soft)] text-[var(--primary)]"
+                                : "bg-[var(--surface-soft)] text-[var(--text-soft)]"
+                          }`}
+                        >
+                          {complete ? "Selesai" : current ? "Berjalan" : "Menunggu"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </GlassCard>
           )}
-        </div>
-
+        </section>
       </div>
-<BaseModal
-  open={confirmOpen}
-  onClose={() =>
-    setConfirmOpen(false)
-  }
-  title="Konfirmasi Update Status"
->
-  <div className="space-y-5">
-    <div>
-      Order:
-      <span className="font-bold ml-2">
-        {selectedRow?.order_number}
-      </span>
-    </div>
 
-    <div>
-      Ubah status ke
-      <span className="font-bold text-emerald-600 ml-2 capitalize">
-        {nextStatus}
-      </span>
-      ?
-    </div>
-
-    <div className="flex justify-end gap-3">
-      <button
-        onClick={() =>
-          setConfirmOpen(false)
-        }
-        className="h-10 px-4 rounded-xl border"
+      <BaseModal
+        open={confirmOpen}
+        onClose={() => {
+          if (!updating) setConfirmOpen(false);
+        }}
+        title="Konfirmasi perubahan status"
       >
-        Batal
-      </button>
+        <div className="space-y-5 text-[var(--fg)]">
+          <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)] p-4">
+            <p className="text-xs text-[var(--text-soft)]">Nomor pesanan</p>
+            <p className="mt-1 text-sm font-bold">{selectedRow?.order_number}</p>
+            <p className="mt-3 text-xs text-[var(--text-soft)]">Status berikutnya</p>
+            <p className="mt-1 text-sm font-bold capitalize text-[var(--primary)]">
+              {TIMELINE_STEPS.find((step) => step.key === nextStatus)?.label || nextStatus}
+            </p>
+          </div>
 
-      <button
-        onClick={
-          confirmUpdate
-        }
-        className="h-10 px-4 rounded-xl bg-slate-900 text-white"
-      >
-        Ya, Update
-      </button>
-    </div>
-  </div>
-</BaseModal>      
-    </div>
-  );
-}
+          <p className="text-sm text-[var(--text-soft)]">
+            Status produksi pesanan akan diperbarui dan dicatat pada timeline.
+          </p>
 
-function Info({
-  icon,
-  text,
-}: any) {
-  return (
-    <div className="flex items-center gap-2">
-      {icon}
-      <span>{text}</span>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmOpen(false)}
+              disabled={updating}
+              className="h-10 rounded-xl border border-[var(--border-soft)] bg-[var(--card)] px-4 text-xs font-semibold text-[var(--fg)] transition hover:bg-[var(--surface-soft)] disabled:opacity-50"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={() => void confirmUpdate()}
+              disabled={updating}
+              className="h-10 rounded-xl bg-[var(--primary)] px-4 text-xs font-semibold text-[var(--primary-foreground)] shadow-sm transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            >
+              {updating ? "Menyimpan…" : "Ya, perbarui"}
+            </button>
+          </div>
+        </div>
+      </BaseModal>
     </div>
   );
 }

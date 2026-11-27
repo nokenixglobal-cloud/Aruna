@@ -11,22 +11,8 @@ import {
 } from "@nestjs/common";
 
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname } from "path";
-import { randomUUID } from "crypto";
-
-/* =========================================================
-   SAFE FILE NAME
-========================================================= */
-
-function safeFileName(prefix: string, file: Express.Multer.File) {
-
-  const uuid = randomUUID();
-  const timestamp = Date.now();
-  const ext = extname(file.originalname);
-
-  return `${prefix}-${uuid}-${timestamp}${ext}`;
-}
+import { memoryStorage } from "multer";
+import { uploadAssetFile } from "./asset-upload.s3";
 
 /* =========================================================
    FILTER FOTO
@@ -58,7 +44,14 @@ function documentFilter(
   cb: any
 ) {
 
-  if (!file.mimetype.match(/\/(pdf|doc|docx|xls|xlsx)$/)) {
+  const allowedTypes = new Set([
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ]);
+  if (!allowedTypes.has(file.mimetype)) {
     return cb(
       new BadRequestException("Format dokumen tidak valid"),
       false
@@ -82,12 +75,7 @@ export class AssetRegistrationsUploadController {
   @Post("foto")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-company",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset-foto", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: imageFilter,
       limits: {
         fileSize: 5 * 1024 * 1024,
@@ -100,11 +88,7 @@ export class AssetRegistrationsUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-company/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-company", "asset-foto", file);
   }
 
   /* =========================================================
@@ -114,12 +98,7 @@ export class AssetRegistrationsUploadController {
   @Post("document")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-company",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset-doc", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: documentFilter,
       limits: {
         fileSize: 10 * 1024 * 1024,
@@ -132,10 +111,6 @@ export class AssetRegistrationsUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-company/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-company", "asset-doc", file);
   }
 }

@@ -2,33 +2,47 @@
 // apps\api\src\settings\security\services\access.service.ts
 //===================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Inject,
+  BadRequestException,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+import { isStandardPermissionAction } from "../../../core/permissions/permission-actions";
 
 import {
   CreatePermissionDto,
   AssignPermissionDto,
   UnassignPermissionDto,
-  GetRolePermissionsDto
-} from '../dto/access.dto';
+  GetRolePermissionsDto,
+} from "../dto/access.dto";
 
 @Injectable()
 export class AccessService {
-  
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   // ======================================================
   // 1. Create a new permission
   // ======================================================
   async createPermission(dto: CreatePermissionDto) {
+    const action = String(dto.action ?? "").trim().toLowerCase();
+    if (!isStandardPermissionAction(action)) {
+      throw new BadRequestException(
+        "Tindakan hak akses harus salah satu dari: Lihat, Tambah, Ubah, Hapus, Setujui, atau Ekspor.",
+      );
+    }
+
     const res = await this.pool.query(
       `
       INSERT INTO core.permissions (feature_key, action)
       VALUES ($1,$2)
       RETURNING *
       `,
-      [dto.feature_key, dto.action],
+      [dto.feature_key, action],
     );
     return res.rows[0];
   }
@@ -51,6 +65,19 @@ export class AccessService {
   // 3. Assign permission to role
   // ======================================================
   async assignPermission(dto: AssignPermissionDto) {
+    const permission = await this.pool.query(
+      `SELECT action FROM core.permissions WHERE id = $1 LIMIT 1`,
+      [dto.permission_id],
+    );
+    if (!permission.rows[0]) {
+      throw new BadRequestException("Hak akses tidak ditemukan.");
+    }
+    if (permission.rows[0].action === "manage") {
+      throw new BadRequestException(
+        "Izin Kelola penuh adalah izin lama dan tidak dapat diberikan lagi. Pilih tindakan standar yang tersedia.",
+      );
+    }
+
     const res = await this.pool.query(
       `
       INSERT INTO core.role_permissions (role_id, permission_id)

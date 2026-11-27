@@ -1,128 +1,98 @@
-//============================================================
-// apps\web\app\dashboard\(company)\keuangan\pemasukan\page.tsx
-//============================================================
-
 "use client";
 
-import Link from "next/link";
-import {
-  DollarSign,
-  TrendingUp,
-  CreditCard,
-  CardSimIcon,
-  ArrowUpCircle,
-  List,
-  Repeat,
-  BarChart3,
-  Plus,
-} from "lucide-react";
-
-import { useEffect, useState } from "react";
-import axios from "@/lib/axios";
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowDownToLine, ArrowUpRight, History, Plus, ReceiptText, WalletCards } from "lucide-react";
 import PageHeader from "@/components/ui/common/PageHeader";
-import StatCard from "@/components/ui/cards/StatCard";
-import GlassCard from "@/components/ui/cards/GlassCard";
+import EmptyState from "@/components/ui/common/EmptyState";
 import ActionButton from "@/components/ui/buttons/ActionButton";
+import SummaryCard from "@/components/ui/cards/SummaryCard";
+import GlassCard from "@/components/ui/cards/GlassCard";
+import StickyActionCard from "@/components/ui/cards/StickyActionCard";
+import IncomeRecordsTable from "./components/IncomeRecordsTable";
+import { useIncomeRecords } from "./hooks/useIncomeRecords";
+import type { IncomeSourceKind } from "./types/income";
+import { currentMonthKey, incomeAmount } from "./utils/income-format";
 
-export default function DashboardPemasukan() {
-  const base = "/dashboard/keuangan/pemasukan";
-  const [total, setTotal] = useState(0);
-  const [methods, setMethods] = useState<any[]>([]);
+export default function IncomeDashboardPage() {
+  const router = useRouter();
+  const { records, loading, error, reload } = useIncomeRecords();
+  const month = currentMonthKey();
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await axios.get(
-          "/company/accounting/income-records/summary"
-        );
+  const currentMonthRecords = useMemo(
+    () => records.filter((record) => String(record.income_date ?? "").slice(0, 7) === month),
+    [records, month],
+  );
 
-        setTotal(Number(res.data.total || 0));
-        setMethods(res.data.methods || []);
-      } catch (e) {
-        console.error("FETCH PEMASUKAN SUMMARY ERROR", e);
-      }
-    })();
-  }, []);
+  const summary = useMemo(() => {
+    const totalBy = (source: IncomeSourceKind) => currentMonthRecords
+      .filter((record) => record.source_kind === source)
+      .reduce((sum, record) => sum + Number(record.amount ?? 0), 0);
 
+    return {
+      total: currentMonthRecords.reduce((sum, record) => sum + Number(record.amount ?? 0), 0),
+      operational: totalBy("OPERATIONAL"),
+      manual: totalBy("MANUAL"),
+      receivable: totalBy("RECEIVABLE"),
+    };
+  }, [currentMonthRecords]);
+
+  const recent = records.slice(0, 6);
 
   return (
-    <div className="px-2 pb-24 space-y-6">
-
+    <div className="space-y-6 px-2 pb-32 text-[var(--fg)]">
       <PageHeader
-        title="Dashboard Pemasukan"
-        subtitle="Ringkasan pendapatan & arus masuk perusahaan"
-        icon={<CardSimIcon size={24} />}
-        className="mt-8"
-        actions={
-          <div className="flex gap-2 flex-wrap">
-            <Link href={`${base}/tambah`}>
-              <ActionButton
-                label="Pemasukan"
-                variant="secondary"
-                icon={<Plus size={20} />}
-              />
-            </Link>
-
-            <Link href={`${base}/list`}>
-              <ActionButton
-                label="Lihat Daftar"
-                variant="outline"
-                icon={<List size={16} />}
-              />
-            </Link>
-
-            <Link href={`${base}/recurring`}>
-              <ActionButton
-                label="Berulang"
-                variant="outline"
-                icon={<Repeat size={16} />}
-              />
-            </Link>
-
-            <Link href={`${base}/analitik`}>
-              <ActionButton
-                label="Analitik"
-                variant="outline"
-                icon={<BarChart3 size={16} />}
-              />
-            </Link>
-          </div>
-        }
+        title="Pemasukan"
+        subtitle="Pantau kas masuk dari transaksi unit dan pencatatan manual perusahaan."
+        icon={<WalletCards size={24} />}
+        gradient
+        className="mt-6"
       />
 
-      {/* STAT */}
-      <div className="grid md:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Bulan Ini"
-          value={`Rp ${total.toLocaleString("id-ID")}`}
-          icon={<TrendingUp size={18} />}
-          variant="success"
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard title="Kas Masuk Bulan Ini" value={incomeAmount(summary.total)} icon={ArrowDownToLine} />
+        <SummaryCard title="Penjualan Unit" value={incomeAmount(summary.operational)} icon={ArrowUpRight} />
+        <SummaryCard title="Pemasukan Manual" value={incomeAmount(summary.manual)} icon={WalletCards} />
+        <SummaryCard title="Pelunasan Piutang" value={incomeAmount(summary.receivable)} icon={ReceiptText} />
+      </section>
+
+      {error ? (
+        <EmptyState
+          title="Data pemasukan belum dapat dimuat"
+          description={error}
+          action={<ActionButton variant="outline" onClick={reload}>Coba Lagi</ActionButton>}
         />
-        {methods.map((m, i) => (
-          <StatCard
-            key={i}
-            title={m.name}
-            value={`Rp ${Number(m.total).toLocaleString("id-ID")}`}
-            icon={<CreditCard size={18} />}
-            color="blue"
-          />
-        ))}
-      </div>
+      ) : (
+        <GlassCard className="space-y-4 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
+            <div>
+              <h2 className="text-sm font-semibold">Transaksi Terbaru</h2>
+              <p className="mt-1 text-xs text-[var(--text-soft)]">Sumber operasional, pelunasan piutang, dan pencatatan manual.</p>
+            </div>
+            <ActionButton variant="outline" icon={History} onClick={() => router.push("/dashboard/keuangan/pemasukan/list")}>
+              Riwayat
+            </ActionButton>
+          </div>
 
+          {loading ? (
+            <IncomeRecordsTable records={[]} loading />
+          ) : recent.length ? (
+            <IncomeRecordsTable records={recent} />
+          ) : (
+            <EmptyState
+              title="Belum ada pemasukan"
+              description="Penerimaan kas dari operasional unit atau pencatatan manual akan muncul di sini."
+            />
+          )}
+        </GlassCard>
+      )}
 
-      {/* INFO */}
-      <GlassCard>
-        <div className="text-sm text-gray-600 dark:text-gray-300">
-          Pemasukan akan otomatis:
-          <ul className="list-disc ml-5 mt-2 space-y-1">
-            <li>Menambah saldo di Kas & Bank</li>
-            <li>Masuk laporan Arus Kas</li>
-            <li>Membentuk Jurnal Akuntansi</li>
-            <li>Meningkatkan Laba perusahaan</li>
-          </ul>
-        </div>
-      </GlassCard>
-
+      <StickyActionCard
+        icon={<Plus size={17} />}
+        title="Catat Pemasukan Manual"
+        description="Gunakan untuk penerimaan yang belum tercatat otomatis dari transaksi unit atau pelunasan piutang."
+        action={<ActionButton icon={Plus} onClick={() => router.push("/dashboard/keuangan/pemasukan/tambah")}>Catat Pemasukan</ActionButton>}
+      />
     </div>
   );
 }

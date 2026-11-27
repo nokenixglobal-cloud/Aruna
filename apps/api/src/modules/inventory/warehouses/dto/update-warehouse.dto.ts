@@ -13,6 +13,18 @@ import {
 import { Type } from "class-transformer";
 
 export class UpdateWarehouseDto {
+  // Ownership
+
+  @IsOptional()
+  @IsUUID()
+  tenant_id?: string;
+
+  @IsOptional()
+  @IsUUID()
+  unit_uuid?: string;
+
+  // Warehouse
+
   @IsOptional()
   @IsString()
   name?: string;
@@ -27,7 +39,9 @@ export class UpdateWarehouseDto {
 
   @IsOptional()
   @IsString()
-  type?: string;
+  description?: string;
+
+  // Capacity
 
   @IsOptional()
   @Type(() => Number)
@@ -47,3 +61,4 @@ export class UpdateWarehouseDto {
   @IsBoolean()
   is_active?: boolean;
 }
+

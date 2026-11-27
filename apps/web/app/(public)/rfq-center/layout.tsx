@@ -11,7 +11,7 @@ export default function RFQLayout({
 }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white dark:from-neutral-950 dark:to-black">
-      <section className="max-w-[1536px] mx-auto px-8 py-8">
+      <section className="mx-auto w-full max-w-[1440px] px-2 py-8 sm:px-4 lg:px-6">
         {children}
       </section>
     </div>

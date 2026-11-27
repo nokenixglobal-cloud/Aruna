@@ -1,10 +1,13 @@
-//=======================================================================
-// apps\api\src\marketplace\chat\entities\conversation.entity.ts
-//=======================================================================
+//===========================================================
+//apps\api\src\marketplace\chat\entities\conversation.entity.ts
+//===========================================================
 
 import {
-  Entity, PrimaryGeneratedColumn, Column,
-  CreateDateColumn, OneToMany
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
 } from "typeorm";
 import { Message } from "./message.entity";
 
@@ -13,18 +16,24 @@ export class Conversation {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ default: "direct" })
+  @Column({ type: "varchar", length: 20, default: "direct" })
   type: string;
 
-  @Column({ type: "uuid", nullable: true })
-  tenant_id: string;
+  @Column("uuid", { nullable: true })
+  rfq_id: string | null;
 
-  @Column({ type: "uuid", nullable: true })
-  unit_uuid: string;
+  @Column("uuid", { nullable: true })
+  rfq_offer_id: string | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamp without time zone" })
   created_at: Date;
 
-  @OneToMany(() => Message, (m) => m.conversation)
+  @Column("uuid")
+  buyer_id: string;
+
+  @Column("uuid")
+  seller_id: string;
+
+  @OneToMany(() => Message, (message) => message.conversation)
   messages: Message[];
 }

@@ -1,12 +1,15 @@
 //============================================
-// apps\web\components\ui\common\ActionBar.tsx
+// apps/web/components/ui/common/ActionBar.tsx
 //============================================
 
 "use client";
 
 import clsx from "clsx";
 
-export type ActionBarAlign = "left" | "center" | "right";
+export type ActionBarAlign =
+  | "left"
+  | "center"
+  | "right";
 
 export type ActionBarProps = {
   title?: string;
@@ -15,7 +18,12 @@ export type ActionBarProps = {
 
   status?: {
     label: string;
-    tone?: "success" | "warning" | "danger" | "info" | "neutral";
+    tone?:
+      | "success"
+      | "warning"
+      | "danger"
+      | "info"
+      | "neutral";
   };
 
   actions?: React.ReactNode;
@@ -23,10 +31,12 @@ export type ActionBarProps = {
 
   compact?: boolean;
   noDivider?: boolean;
-  layout?: "grid" | "custom";
 
-  // NEW ✨
-  align?: ActionBarAlign; // alignment for actions & children
+  layout?:
+    | "grid"
+    | "custom";
+
+  align?: ActionBarAlign;
 };
 
 export default function ActionBar({
@@ -36,107 +46,280 @@ export default function ActionBar({
   status,
   actions,
   children,
+
   compact = false,
   noDivider = false,
+
   layout = "grid",
   align = "left",
 }: ActionBarProps) {
+
+  // =====================================================
+  // STATUS TONE
+  // =====================================================
+
   const toneMap = {
-    success: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-    warning: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
-    danger: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300",
-    info: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300",
-    neutral: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+    success: `
+      bg-[color-mix(in_srgb,var(--success)_12%,transparent)]
+      text-[var(--success)]
+      border
+      border-[color-mix(in_srgb,var(--success)_20%,transparent)]
+    `,
+
+    warning: `
+      bg-[color-mix(in_srgb,var(--warning)_12%,transparent)]
+      text-[var(--warning)]
+      border
+      border-[color-mix(in_srgb,var(--warning)_20%,transparent)]
+    `,
+
+    danger: `
+      bg-[color-mix(in_srgb,var(--danger)_12%,transparent)]
+      text-[var(--danger)]
+      border
+      border-[color-mix(in_srgb,var(--danger)_20%,transparent)]
+    `,
+
+    info: `
+      bg-[color-mix(in_srgb,var(--info)_12%,transparent)]
+      text-[var(--info)]
+      border
+      border-[color-mix(in_srgb,var(--info)_20%,transparent)]
+    `,
+
+    neutral: `
+      bg-[var(--surface-soft)]
+      text-[var(--text-soft)]
+      border
+      border-[var(--border-soft)]
+    `,
   } as const;
+
+  // =====================================================
+  // ALIGNMENT
+  // =====================================================
 
   const alignMap = {
-    left: "justify-start text-left",
-    center: "justify-center text-center",
-    right: "justify-end text-right",
+    left:
+      "justify-start text-left",
+
+    center:
+      "justify-center text-center",
+
+    right:
+      "justify-end text-right",
   } as const;
 
-  return (
-    <div className={clsx("space-y-4", compact ? "pt-2" : "pt-4")}>
+  // =====================================================
+  // RENDER
+  // =====================================================
 
-      {/* ================= HEADER ================= */}
+  return (
+    <div
+      className={clsx(
+        "space-y-4",
+        compact
+          ? "pt-2"
+          : "pt-4",
+      )}
+    >
+
+      {/* =================================================
+          HEADER
+      ================================================= */}
+
       {(title || actions) && (
         <div
           className={clsx(
-            "flex flex-col md:flex-row md:items-center gap-3",
-            align === "right" && "md:justify-between",
-            align === "left" && "md:justify-between",
-            align === "center" && "md:justify-center"
+            `
+              flex
+              flex-col
+              gap-3
+              md:flex-row
+              md:items-center
+            `,
+
+            align === "left" &&
+              "md:justify-between",
+
+            align === "right" &&
+              "md:justify-between",
+
+            align === "center" &&
+              "md:justify-center",
           )}
         >
 
-          {/* LEFT SIDE */}
-          <div className={clsx("flex items-start gap-3", align === "center" && "mx-auto")}> 
+          {/* =============================================
+              TITLE SIDE
+          ============================================= */}
+
+          <div
+            className={clsx(
+              "flex items-start gap-3",
+
+              align === "center" &&
+                "mx-auto",
+            )}
+          >
+
+            {/* ICON */}
 
             {icon && (
-              <div className="mt-1 text-slate-500 dark:text-slate-400">
+              <div
+                className="
+                  mt-1
+                  shrink-0
+                  text-[var(--brand-primary)]
+                "
+              >
                 {icon}
               </div>
             )}
 
+            {/* TITLE CONTENT */}
+
             <div className="space-y-1">
+
+              {/* TITLE + STATUS */}
+
               {title && (
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+                <div
+                  className="
+                    flex
+                    flex-wrap
+                    items-center
+                    gap-2
+                  "
+                >
+
+                  <h2
+                    className="
+                      text-lg
+                      font-semibold
+                      tracking-tight
+                      text-[var(--fg)]
+                    "
+                  >
                     {title}
                   </h2>
+
+                  {/* STATUS */}
 
                   {status && (
                     <span
                       className={clsx(
-                        "px-2 py-0.5 text-xs rounded-full font-medium",
-                        toneMap[status.tone || "neutral"]
+                        `
+                          inline-flex
+                          items-center
+                          rounded-full
+                          px-2.5
+                          py-1
+                          text-xs
+                          font-medium
+                          transition-colors
+                        `,
+
+                        toneMap[
+                          status.tone ??
+                            "neutral"
+                        ],
                       )}
                     >
                       {status.label}
                     </span>
                   )}
+
                 </div>
               )}
 
+              {/* SUBTITLE */}
+
               {subtitle && (
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p
+                  className="
+                    text-sm
+                    leading-5
+                    text-[var(--text-soft)]
+                  "
+                >
                   {subtitle}
                 </p>
               )}
+
             </div>
 
           </div>
 
-          {/* ACTIONS */}
+
+          {/* =============================================
+              ACTIONS
+          ============================================= */}
+
           {actions && (
             <div
               className={clsx(
-                "flex flex-wrap items-center gap-2",
-                alignMap[align]
+                `
+                  flex
+                  flex-wrap
+                  items-center
+                  gap-2
+                `,
+                alignMap[align],
               )}
             >
               {actions}
             </div>
           )}
+
         </div>
       )}
 
-      {/* ================= CONTENT ================= */}
+
+      {/* =================================================
+          CONTENT
+      ================================================= */}
+
       {children && (
         <div
           className={clsx(
-            layout === "grid" && "grid grid-cols-2 md:grid-cols-4 gap-3",
-            layout === "custom" && "flex flex-wrap gap-3",
-            alignMap[align]
+
+            layout === "grid" &&
+              `
+                grid
+                grid-cols-2
+                gap-3
+                md:grid-cols-4
+              `,
+
+            layout === "custom" &&
+              `
+                flex
+                flex-wrap
+                gap-3
+              `,
+
+            alignMap[align],
           )}
         >
           {children}
         </div>
       )}
 
-      {/* ================= DIVIDER ================= */}
+
+      {/* =================================================
+          DIVIDER
+      ================================================= */}
+
       {!noDivider && (
-        <div className="border-b border-slate-200 dark:border-slate-700" />
+        <div
+          className="
+            h-px
+            w-full
+            bg-[var(--border-soft)]
+            opacity-80
+          "
+        />
       )}
 
     </div>

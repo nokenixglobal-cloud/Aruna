@@ -1,168 +1,507 @@
+"use client";
+
 // ===============================================
 // apps\web\components\ui\charts\BarChartUsage.tsx
 // ===============================================
 
-"use client";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from "react";
 
 import {
-  BarChart, Bar, ResponsiveContainer,
-  XAxis, YAxis, Tooltip, CartesianGrid, LabelList
+  BarChart,
+  Bar,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  LabelList,
 } from "recharts";
 
-import { useEffect, useState, useMemo } from "react";
+// ==========================================================
+// TYPE DEFINITIONS
+// ==========================================================
 
-export default function BarChartUsage({ data }: { data: any[] }) {
-  // ==========================================================
-  // 1) DETEKSI DARK MODE langsung dari element <html>
-  // ==========================================================
-  const [isDark, setIsDark] = useState(false);
+export interface BarChartUsageItem {
+  nama: string;
+  total: number;
+  [key: string]: string | number;
+}
 
-  useEffect(() => {
-    const detectMode = () => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    };
+interface ChartProps {
+  data?: BarChartUsageItem[];
+  unitLabel?: string;
+  height?: number;
+  className?: string;
+}
 
-    // cek saat mount
-    detectMode();
+type ChartTheme = {
+  text: string;
+  grid: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  surface: string;
+  border: string;
+};
 
-    // cek ulang jika class <html> berubah
-    const observer = new MutationObserver(detectMode);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
+// ==========================================================
+// COMPONENT
+// ==========================================================
+
+export default function BarChartUsage({
+  data,
+  unitLabel = "item",
+  height = 320,
+  className = "",
+}: ChartProps) {
+  // ========================================================
+  // THEME STATE
+  // ========================================================
+
+  const [theme, setTheme] =
+    useState<ChartTheme>({
+      text: "#111827",
+      grid: "rgba(0,0,0,0.08)",
+      primary: "#3B82F6",
+      secondary: "#1E40AF",
+      accent: "#60A5FA",
+      surface: "#ffffff",
+      border: "#e5e7eb",
     });
 
-    return () => observer.disconnect();
+  const [isDark, setIsDark] =
+    useState(false);
+
+  // ========================================================
+  // UNIQUE ID
+  // ========================================================
+
+  const chartId =
+    useId().replace(
+      /:/g,
+      "",
+    );
+
+  const gradientId =
+    `glassBar-${chartId}`;
+
+  // ========================================================
+  // READ CSS THEME VARIABLES
+  // ========================================================
+
+  useEffect(() => {
+    const readTheme = () => {
+      const root =
+        document.documentElement;
+
+      const styles =
+        getComputedStyle(root);
+
+      const dark =
+        root.classList.contains(
+          "dark",
+        );
+
+      const getVariable = (
+        name: string,
+        fallback: string,
+      ) => {
+        const value =
+          styles
+            .getPropertyValue(name)
+            .trim();
+
+        return value || fallback;
+      };
+
+      setIsDark(dark);
+
+      setTheme({
+        text: getVariable(
+          "--chart-text-color",
+          dark
+            ? "#ffffff"
+            : "#111827",
+        ),
+
+        grid: getVariable(
+          "--chart-grid-color",
+          dark
+            ? "rgba(255,255,255,0.12)"
+            : "rgba(0,0,0,0.08)",
+        ),
+
+        primary: getVariable(
+          "--primary",
+          "#3B82F6",
+        ),
+
+        secondary: getVariable(
+          "--secondary",
+          "#1E40AF",
+        ),
+
+        accent: getVariable(
+          "--accent",
+          "#60A5FA",
+        ),
+
+        surface: getVariable(
+          "--surface",
+          dark
+            ? "#020617"
+            : "#ffffff",
+        ),
+
+        border: getVariable(
+          "--border-soft",
+          dark
+            ? "#334155"
+            : "#e5e7eb",
+        ),
+      });
+    };
+
+    readTheme();
+
+    const observer =
+      new MutationObserver(
+        readTheme,
+      );
+
+    observer.observe(
+      document.documentElement,
+      {
+        attributes: true,
+        attributeFilter: [
+          "class",
+          "style",
+          "data-theme-mode",
+        ],
+      },
+    );
+
+    const interval =
+      window.setInterval(
+        readTheme,
+        500,
+      );
+
+    return () => {
+      observer.disconnect();
+      window.clearInterval(
+        interval,
+      );
+    };
   }, []);
 
-  // ==========================================================
-  // 2) Paksa Re-Render grafik ketika mode berubah
-  // ==========================================================
-  const chartKey = isDark ? "chart-dark" : "chart-light";
+  // ========================================================
+  // DATA NORMALIZATION
+  // ========================================================
 
-  // ==========================================================
-  // 3) Warna — langsung HEX tanpa CSS var (paling stabil)
-  // ==========================================================
-  const C = {
-    text: isDark ? "#ffffff" : "#111111",
-    grid: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
-    bar1: isDark ? "#48c4b7" : "#0ea5e9",
-    bar2: isDark ? "#3aa7c7" : "#38bdf8",
-  };
+  const dataset =
+    useMemo<BarChartUsageItem[]>(
+      () => {
+        if (!Array.isArray(data)) {
+          return [];
+        }
 
-  // ==========================================================
-  // 4) Data: total 0 → tampil kecil (agar tetap kelihatan)
-  // ==========================================================
-  const dataset = useMemo(
-    () =>
-      (data ?? []).map((item: any) => {
-        const t = Number(item.total ?? 0);
-        return {
-          ...item,
-          total: t,
-          display: t === 0 ? 0.1 : t,
-        };
-      }),
-    [data]
-  );
+        return data.map(
+          (item) => {
+            const total =
+              Number(
+                item?.total ?? 0,
+              );
 
-  // ==========================================================
-  // 5) Dynamic Y-Axis — ruang atas + step nyaman
-  // ==========================================================
-  const maxVal = Math.max(...dataset.map((d: any) => d.display), 0);
-  const top = maxVal + 1;
-  const step = 1;
-  const ticks = Array.from(
-    { length: Math.ceil(top / step) + 2 },
-    (_, i) => +(i * step).toFixed(1)
-  ).filter((v) => v <= top);
+            return {
+              ...item,
 
-  // ==========================================================
-  // 6) FINAL CHART
-  // ✦ outline-none & focus-none = hilang border putih di dark mode
-  // ==========================================================
+              nama: String(
+                item?.nama ?? "-",
+              ),
+
+              total:
+                Number.isFinite(
+                  total,
+                )
+                  ? total
+                  : 0,
+            };
+          },
+        );
+      },
+      [data],
+    );
+
+  // ========================================================
+  // DYNAMIC Y AXIS
+  // ========================================================
+
+  const maxVal =
+    Math.max(
+      ...dataset.map(
+        (item) =>
+          Math.max(
+            item.total,
+            0,
+          ),
+      ),
+      0,
+    );
+
+  const top =
+    Math.max(
+      1,
+      Math.ceil(
+        maxVal + 1,
+      ),
+    );
+
+  const step =
+    top <= 10
+      ? 1
+      : Math.ceil(
+          top / 10,
+        );
+
+  const ticks =
+    Array.from(
+      {
+        length:
+          Math.floor(
+            top / step,
+          ) + 1,
+      },
+      (_, index) =>
+        index * step,
+    ).filter(
+      (value) =>
+        value <= top,
+    );
+
+  // ========================================================
+  // CHART KEY
+  // ========================================================
+
+  const chartKey =
+    `${chartId}-${isDark ? "dark" : "light"}`;
+
+  // ========================================================
+  // RENDER
+  // ========================================================
+
   return (
-    <div className="w-full h-[320px] select-none outline-none focus:outline-none focus:ring-0">
+    <div
+      key={chartKey}
+      className={`
+        w-full
+        select-none
+        outline-none
+        focus:outline-none
+        focus:ring-0
+        ${className}
+      `}
+      style={{
+        height,
+      }}
+    >
       <ResponsiveContainer
         width="100%"
         height="100%"
-        className="outline-none focus:outline-none"
-        style={{ outline: "none" }}
+        className="
+          outline-none
+          focus:outline-none
+        "
+        style={{
+          outline: "none",
+        }}
       >
         <BarChart
           data={dataset}
           barSize={48}
-
-          // === bar/grafik NAIK ke atas, ruang bawah luas ===
           margin={{
-            top: 6,        // <= sedikit ruang atas
-            bottom: 55,     // <= cukup besar biar label miring muat
+            top: 8,
+            right: 4,
+            bottom: 55,
             left: 0,
-            right: 0,
           }}
         >
+          {/* ==================================================
+              GRADIENT
+          ================================================== */}
 
           <defs>
-            <linearGradient id="glassBar" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor={C.bar1} stopOpacity={0.55} />
-              <stop offset="100%" stopColor={C.bar2} stopOpacity={0.82} />
+            <linearGradient
+              id={gradientId}
+              x1="0"
+              y1="1"
+              x2="0"
+              y2="0"
+            >
+              <stop
+                offset="0%"
+                stopColor={
+                  theme.primary
+                }
+                stopOpacity={0.55}
+              />
+
+              <stop
+                offset="55%"
+                stopColor={
+                  theme.accent
+                }
+                stopOpacity={0.72}
+              />
+
+              <stop
+                offset="100%"
+                stopColor={
+                  theme.secondary
+                }
+                stopOpacity={0.92}
+              />
             </linearGradient>
           </defs>
 
-          <CartesianGrid stroke={C.grid} vertical={false} />
+          {/* ==================================================
+              GRID
+          ================================================== */}
+
+          <CartesianGrid
+            stroke={
+              theme.grid
+            }
+            vertical={false}
+            strokeDasharray="3 4"
+          />
+
+          {/* ==================================================
+              Y AXIS
+          ================================================== */}
 
           <YAxis
-            tick={{ fill: C.text, fontSize: 12 }}
+            tick={{
+              fill: theme.text,
+              fontSize: 12,
+            }}
             axisLine={false}
             tickLine={false}
-            width={30}
-            domain={[0, top]}
+            width={34}
+            domain={[
+              0,
+              top,
+            ]}
             ticks={ticks}
-            allowDecimals
+            allowDecimals={false}
           />
+
+          {/* ==================================================
+              X AXIS
+          ================================================== */}
 
           <XAxis
             dataKey="nama"
             interval={0}
             axisLine={false}
             tickLine={false}
-
-            // === Miringkan teks kategori ===
             tick={{
-              fill: C.text,
+              fill: theme.text,
               fontSize: 10,
-              angle: -35,        // <= miring ke kiri (rekomendasi dashboard)
-              textAnchor: "end", // <= tetap rapih & rapi ujung kanan
-              dy: 12,             // <= geser sedikit turun biar ga mentok bar
+              angle: -35,
+              textAnchor: "end",
+              dy: 12,
             }}
           />
+
+          {/* ==================================================
+              TOOLTIP
+          ================================================== */}
 
           <Tooltip
-            contentStyle={{
-              background: isDark
-                ? "rgba(14,17,21,0.85)"
-                : "rgba(255,255,255,0.85)",
-              borderRadius: "12px",
-              border: `1px solid ${C.grid}`,
-              backdropFilter: "blur(8px)",
-              color: C.text,
+            cursor={{
+              fill: "transparent",
             }}
-            wrapperStyle={{ outline: "none" }}
-            cursor={{ fill: "transparent" }}
-            formatter={(val: any, _: any, p: any) => [`${p.payload.total} perusahaan`, p.payload.nama]}
+            wrapperStyle={{
+              outline: "none",
+            }}
+            contentStyle={{
+              background:
+                theme.surface,
+              border:
+                `1px solid ${theme.border}`,
+              borderRadius:
+                "14px",
+              boxShadow:
+                isDark
+                  ? "0 20px 50px rgba(0,0,0,0.35)"
+                  : "0 20px 50px rgba(0,0,0,0.12)",
+              backdropFilter:
+                "blur(12px)",
+              color:
+                theme.text,
+            }}
+            labelStyle={{
+              color:
+                theme.text,
+              fontWeight: 600,
+              marginBottom: 4,
+            }}
+            itemStyle={{
+              color:
+                theme.primary,
+            }}
+            formatter={(
+              value: number | string | undefined,
+            ) => {
+              const numericValue =
+                Number(value);
+
+              return [
+                `${
+                  Number.isFinite(
+                    numericValue,
+                  )
+                    ? numericValue
+                    : 0
+                } ${unitLabel}`,
+                "Total",
+              ];
+            }}
           />
 
-          <Bar dataKey="display" fill="url(#glassBar)" radius={[6, 6, 3, 3]}>
+          {/* ==================================================
+              BAR
+          ================================================== */}
+
+          <Bar
+            dataKey="total"
+            fill={`url(#${gradientId})`}
+            radius={[
+              7,
+              7,
+              3,
+              3,
+            ]}
+            animationDuration={650}
+            animationEasing="ease-out"
+          >
             <LabelList
               dataKey="total"
-              fill={C.text}
+              fill={theme.text}
               fontSize={11}
+              fontWeight={600}
               position="top"
             />
           </Bar>
-          
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 }
+

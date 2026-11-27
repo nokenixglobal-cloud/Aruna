@@ -9,7 +9,7 @@ import { TenantSettingsService } from './tenant-settings.service';
 import { TenantSettingsController } from './tenant-settings.controller';
 
 // ⬇️ IMPORT MODULE IDENTITAS TENANT (BUKAN SERVICE LANGSUNG)
-import { TenantIdentityModule } from '../../tenant/tenant-identity/tenant-identity.module';
+import { TenantIdentityModule } from '../../system/onboarding/tenant-identity/tenant-identity.module';
 
 @Module({
   imports: [

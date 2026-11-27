@@ -18,9 +18,8 @@ export class CreateManpowerDto {
   @IsString()
   nama: string;
 
-  @IsOptional()
   @IsEmail()
-  email?: string;
+  email: string;
 
   @IsOptional()
   @IsString()

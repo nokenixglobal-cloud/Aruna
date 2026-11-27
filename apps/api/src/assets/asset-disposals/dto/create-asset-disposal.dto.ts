@@ -5,7 +5,7 @@
 export class CreateAssetDisposalDto {
   asset_id: string;
   tanggal_pengajuan: string;
-  alasan?: string;
-  nilai_buku?: number;
-  nilai_sisa?: number;
+  alasan: string;
+  nilai_buku: number;
+  nilai_sisa: number;
 }

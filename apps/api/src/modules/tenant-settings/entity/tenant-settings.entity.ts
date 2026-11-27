@@ -1,5 +1,5 @@
 //======================================================================
-// apps\api\src\modules\tenant-settings\entity\tenant-settings.entity.ts
+// apps\api\src\modules\tenant-settings\entity\tenant-settings.entity.ts sector_id
 //======================================================================
 
 import {
@@ -23,8 +23,12 @@ export class TenantSettingsEntity {
   @Column({ type: 'text' })
   name: string;
 
-	@Column({ type: 'uuid', nullable: true })
-	sector_uuid: string | null;
+  @Column({
+    name: 'sector_uuid',
+    type: 'uuid',
+    nullable: true,
+  })
+  sector_id: string | null;
 
   @Column({ type: 'text', nullable: true })
   description: string | null;

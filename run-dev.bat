@@ -19,15 +19,22 @@ echo Starting Backend (NestJS DEV)...
 start wt -w 0 new-tab --title "API DEV" -d "D:\development\aruna\apps\api" powershell -NoExit -Command "npm run start:dev"
 
 REM -------------------------------
-REM 3. START FRONTEND (Next.js DEV)
+REM 3. START FRONTEND (Next.js)
 REM -------------------------------
 echo Starting Frontend (NextJS DEV)...
 start wt -w 0 new-tab --title "WEB DEV" -d "D:\development\aruna\apps\web" powershell -NoExit -Command "npm run dev"
+
+REM -------------------------------
+REM 4. START MOBILE (Expo)
+REM -------------------------------
+echo Starting Mobile (Expo)...
+start wt -w 0 new-tab --title "MOBILE EXPO" -d "D:\development\aruna\apps\mobile" powershell -NoExit -Command "npx expo start --lan"
 
 echo.
 echo DEV ENVIRONMENT IS READY!
 echo Frontend: http://localhost:3000
 echo Backend : http://localhost:4000/api
+echo Mobile  : Expo Metro Bundler
 echo Domain  : http://aruna.test (backend only)
 echo.
 pause

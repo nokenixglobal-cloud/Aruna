@@ -12,7 +12,7 @@ import { useSystemFormat } from "@/hooks/useSystemFormat";
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import TextInput from "@/components/ui/forms/TextInput";
 import FormSection from "@/components/ui/forms/FormSection";
 import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
@@ -160,7 +160,7 @@ export default function FormatSettingsPage() {
 
           <FormSection title="Format Angka">
 
-            <SelectDropdown
+            <SearchableSelect
               label="Pemisah Ribuan"
               value={thousandSeparator}
               onChange={(v) => setThousandSeparator(String(v))}                     
@@ -172,7 +172,7 @@ export default function FormatSettingsPage() {
               ]}
             />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Pemisah Desimal"
               value={decimalSeparator}
               onChange={(v) => setDecimalSeparator(String(v))}                      
@@ -182,7 +182,7 @@ export default function FormatSettingsPage() {
               ]}
             />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Jumlah Digit Desimal"
               value={decimalDigits}
               onChange={(v) => setDecimalDigits(String(v))}                   
@@ -207,7 +207,7 @@ export default function FormatSettingsPage() {
               onChange={setCurrencySymbol}
             />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Posisi Simbol"
               value={currencyPosition}
               onChange={(v) => setCurrencyPosition(String(v))}                 
@@ -251,7 +251,7 @@ export default function FormatSettingsPage() {
 
           <FormSection title="Format Persentase">
 
-            <SelectDropdown
+            <SearchableSelect
               label="Digit Desimal Persentase"
               value={percentDigits}
               onChange={(v) => setPercentDigits(String(v))}                  
@@ -283,7 +283,7 @@ export default function FormatSettingsPage() {
 
         <div className="px-6 py-4 border-t border-gray-200/60 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.03] flex justify-between items-center">
 
-          <Link href="/dashboard/pengaturan/sistem">
+          <Link href="/dashboard/pengaturan/system">
             <ActionButton variant="secondary">
               Batal
             </ActionButton>

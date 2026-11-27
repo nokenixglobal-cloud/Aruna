@@ -1,56 +1,59 @@
 //==================================
-// D:\aruna\apps\web\app\layout.tsx
+// apps/web/app/layout.tsx
 //==================================
 
 import type { Metadata } from "next";
+import Script from "next/script";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import "./globals.css";
-import AuthGate from "../components/public/auth/AuthGate";
 
-// =======================
-// Metadata (SERVER SIDE)
-// =======================
+import "./globals.css";
+
+import { ThemeProvider } from "@/components/ui/theme/ThemeProvider";
+
 export const metadata: Metadata = {
   title: "Nokenik Dashboard",
   description: "Dashboard Multi Unit Usaha",
 };
 
-// =======================
-// Theme Wrapper (CLIENT)
-// =======================
-function ClientWrapper({ children }: { children: React.ReactNode }) {
-  "use client";
-  const { ThemeProvider } = require("@/components/ui/theme/ThemeProvider");
-  return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <AuthGate />
-      {children}
-    </ThemeProvider>
-  );
-}
-
-// =======================
-// Root Layout (SERVER)
-// =======================
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
-      lang="en"
+      lang="id"
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
-      <body
-        className="
-          antialiased
-          transition-all
-          duration-300
-          bg-background
-          text-foreground
-          min-h-screen
-        "
-      >
-        <ClientWrapper>{children}</ClientWrapper>
+      <head>
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                const savedMode = localStorage.getItem("aruna-theme-mode");
+                const mode =
+                  savedMode === "light" || savedMode === "dark"
+                    ? savedMode
+                    : window.matchMedia("(prefers-color-scheme: dark)").matches
+                      ? "dark"
+                      : "light";
+
+                document.documentElement.classList.toggle("dark", mode === "dark");
+                document.documentElement.classList.toggle("light", mode === "light");
+                document.documentElement.dataset.themeMode = mode;
+              } catch {}
+            `,
+          }}
+        />
+      </head>
+      <body>
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

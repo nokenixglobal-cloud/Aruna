@@ -6,6 +6,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getIdentityRedirect } from "@/lib/auth/identity-readiness";
 
 export default function EntryPage() {
   const router = useRouter();
@@ -33,31 +34,80 @@ export default function EntryPage() {
         const role = (user.role || "").toLowerCase();
         const status = user.status_setup;
 
+        if (status === "waiting_verification") {
+          const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+          const tenantResponse = await fetch(`${API}/tenant/onboarding/mine`, { credentials: "include", cache: "no-store" }).catch(() => null);
+          const tenantBody = tenantResponse?.ok ? await tenantResponse.json().catch(() => null) : null;
+          if (tenantBody?.application?.status === "WAITING_VERIFICATION") {
+            router.replace("/setup-awal/tenant-waiting-approval");
+            return;
+          }
+          router.replace("/setup-awal/verification-menunggu");
+          return;
+        }
+        if (status === "ready_for_payment") {
+          router.replace("/setup-awal/payment/method");
+          return;
+        }
+
         // ==========================================
-        // 🔵 PREMIUM FLOW (tenant onboarding)
+        // 🔵 COMPANY PREMIUM ONBOARDING
         // ==========================================
 
-        // 1️⃣ SUDAH BAYAR → MENUNGGU APPROVAL ADMIN
+        // 1️⃣ Setup company sudah diajukan dan menunggu approval.
         if (status === "waiting_approval") {
+          const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+          const tenantResponse = await fetch(`${API}/tenant/onboarding/mine`, { credentials: "include", cache: "no-store" }).catch(() => null);
+          const tenantBody = tenantResponse?.ok ? await tenantResponse.json().catch(() => null) : null;
+          if (["PENDING", "REJECTED"].includes(tenantBody?.application?.status)) {
+            router.replace("/setup-awal/tenant-waiting-approval");
+            return;
+          }
           router.replace("/setup-awal/waiting-approval");
           return;
         }
 
-        // 2️⃣ MASIH PROSES SETUP PREMIUM
-        if (status === "draft") {
-          router.replace("/setup-awal/step1-company");
-          return;
-        }
-
-        // 3️⃣ SUDAH ISI DATA TAPI BELUM BAYAR
+        // 2️⃣ Setup company menunggu pembayaran.
         if (status === "waiting_payment") {
-          router.replace("/setup-awal/step5-payment/method");
+          router.replace("/setup-awal/payment/method");
           return;
         }
 
         // 4️⃣ SUDAH DISETUJUI → OWNER
         if (status === "approved" && user.is_approved) {
-          router.replace("/welcome");
+          router.replace(user.tenant_id ? "/welcome/tenant" : "/welcome");
+          return;
+        }
+
+        // Tenant standar menggunakan approval terpisah dari company.
+        const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+        try {
+          const tenantRequestResponse = await fetch(`${API}/tenant/onboarding/mine`, {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (tenantRequestResponse.ok) {
+            const tenantRequestBody = await tenantRequestResponse.json();
+            const application = tenantRequestBody?.application;
+            if (application?.status === "WAITING_VERIFICATION" || application?.status === "PENDING" || application?.status === "REJECTED") {
+              router.replace("/setup-awal/tenant-waiting-approval");
+              return;
+            }
+            if (application?.status === "APPROVED" && application?.tenant_id) {
+              router.replace("/welcome/tenant");
+              return;
+            }
+          }
+        } catch { /* Keep existing premium and buyer routing available. */ }
+
+        // 4️⃣ Masih melanjutkan setup company premium.
+        if (status === "draft") {
+          const identityRedirect = await getIdentityRedirect("/setup-awal/step1-company");
+          if (identityRedirect) {
+            router.replace(identityRedirect);
+            return;
+          }
+          router.replace("/setup-awal/step1-company");
           return;
         }
 
@@ -65,6 +115,11 @@ export default function EntryPage() {
         // 🟢 STANDARD DASHBOARD (SELLER)
         // ==========================================
         if (role === "seller") {
+          const identityRedirect = await getIdentityRedirect("/entry");
+          if (identityRedirect) {
+            router.replace(identityRedirect);
+            return;
+          }
           router.replace("/dashboard");
           return;
         }
@@ -81,6 +136,11 @@ export default function EntryPage() {
         // 🔴 OWNER (sudah lewat welcome)
         // ==========================================
         if (role === "owner") {
+          const identityRedirect = await getIdentityRedirect("/entry");
+          if (identityRedirect) {
+            router.replace(identityRedirect);
+            return;
+          }
           router.replace("/dashboard");
           return;
         }

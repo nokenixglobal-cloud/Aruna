@@ -1,6 +1,6 @@
-//======================================================
+//=============================================
 // apps\api\src\marketplace\chat\chat.module.ts
-//======================================================
+//=============================================
 
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -9,9 +9,10 @@ import { ChatController } from "./chat.controller";
 import { ChatGateway } from "./gateways/chat.gateway";
 import { Message } from "./entities/message.entity";
 import { Conversation } from "./entities/conversation.entity";
+import { NotificationsModule } from "../../notifications/notifications.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Message, Conversation])],
+  imports: [TypeOrmModule.forFeature([Message, Conversation]), NotificationsModule],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway],
   exports: [ChatService],

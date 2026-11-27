@@ -2,7 +2,7 @@
 // apps\api\src\company\company-legalitas\company-legalitas.service.ts
 //====================================================================
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThanOrEqual } from 'typeorm';
 
@@ -19,10 +19,20 @@ export class CompanyLegalitasService {
 
   // ================= CREATE =================
   async create(dto: CreateCompanyLegalitasDto, companyId: string) {
+    const normalizedName = dto.nama.trim().toLocaleLowerCase('id-ID');
+    const sourceKey = normalizedName === 'npwp' ? 'npwp' : normalizedName === 'nib' ? 'nib' : null;
+
+    if (sourceKey) {
+      const existing = await this.repo.findOne({ where: { company_id: companyId, source_key: sourceKey } });
+      if (existing) {
+        throw new BadRequestException(`${sourceKey.toUpperCase()} sudah terdaftar. Ubah data melalui dokumen yang sudah ada.`);
+      }
+    }
 
     const entity = this.repo.create({
       ...dto,
       company_id: companyId,
+      ...(sourceKey ? { source_key: sourceKey } : {}),
     });
 
     return this.repo.save(entity);
@@ -57,7 +67,19 @@ export class CompanyLegalitasService {
   ) {
     const data = await this.findOne(id, companyId);
 
-    Object.assign(data, dto);
+    if (data.source_key) {
+      if (dto.nama !== undefined && dto.nama !== data.nama) {
+        throw new BadRequestException('Jenis legalitas NIB/NPWP tidak dapat diubah.');
+      }
+      if (dto.nomor !== undefined) data.nomor = dto.nomor;
+      if (dto.tanggal_terbit !== undefined) data.tanggal_terbit = dto.tanggal_terbit;
+      if (dto.tanggal_berakhir !== undefined) data.tanggal_berakhir = dto.tanggal_berakhir;
+      if (dto.instansi_penerbit !== undefined) data.instansi_penerbit = dto.instansi_penerbit;
+      if (dto.file_url !== undefined) data.file_url = dto.file_url;
+      if (dto.keterangan !== undefined) data.keterangan = dto.keterangan;
+    } else {
+      Object.assign(data, dto);
+    }
 
     return this.repo.save(data);
   }
@@ -65,6 +87,10 @@ export class CompanyLegalitasService {
   // ================= DELETE (SECURE) =================
   async remove(id: string, companyId: string) {
     const data = await this.findOne(id, companyId);
+
+    if (data.source_key) {
+      throw new BadRequestException('Dokumen dari setup awal tidak dapat dihapus.');
+    }
 
     await this.repo.softRemove(data);
 

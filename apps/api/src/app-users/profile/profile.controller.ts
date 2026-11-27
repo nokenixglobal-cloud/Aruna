@@ -1,5 +1,5 @@
 //===================================================
-// apps\api\src\app-users\profile\profile.controller.ts
+// apps/api/src/app-users/profile/profile.controller.ts
 //===================================================
 
 import {
@@ -16,136 +16,132 @@ import {
   UploadedFile,
   BadRequestException,
 } from "@nestjs/common";
+
 import { AuthGuard } from "@nestjs/passport";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import * as path from "path";
-import * as fs from "fs";
-import { v4 as uuid } from "uuid";
+import { memoryStorage } from "multer";
 
 import { ProfileService } from "./profile.service";
+import { UpdateProfileDto } from "./dto/update-profile.dto";
+import { SubmitUserVerificationDto } from "./dto/submit-user-verification.dto";
 import { UpdatePreferencesDto } from "./dto/update-preferences.dto";
 import { ChangePasswordDto } from "./dto/change-password.dto";
+import { VerificationUploadService } from "./verification-upload.service";
+import { UploadService } from "../../upload/company-logo/upload.service";
 
-/**
- * ===================================================
- * KONSTANTA PATH (SATU SUMBER KEBENARAN)
- * ===================================================
- */
-const AVATAR_UPLOAD_DIR = path.resolve(
-  process.cwd(),
-  "uploads",
-  "avatars"
-);
+const verificationUploadOptions = () => ({
+  storage: memoryStorage(),
+  fileFilter: (_req: any, file: Express.Multer.File, callback: (error: Error | null, acceptFile: boolean) => void) => {
+    if (!file.mimetype.startsWith("image/")) {
+      callback(new BadRequestException("File harus berupa gambar."), false);
+      return;
+    }
+    callback(null, true);
+  },
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 @UseGuards(AuthGuard("jwt-user"))
 @Controller("user")
 export class ProfileController {
-  constructor(private readonly service: ProfileService) {}
+  constructor(
+    private readonly service: ProfileService,
+    private readonly verificationUploadService: VerificationUploadService,
+    private readonly uploadService: UploadService,
+  ) {}
 
-  // =================================================
+  //=================================================
   // GET PROFILE
-  // =================================================
+  //=================================================
+
   @Get("profile")
   async getProfile(@Req() req: any) {
-    const profile = await this.service.getProfile(req.user.id);
+    const profile = await this.service.getProfile(
+      req.user.id,
+    );
 
     return {
       ...profile,
       role: req.user.role,
-      roles: req.user.roles, // ⬅ INI YANG HILANG SELAMA INI
+      roles: req.user.roles,
     };
   }
 
+  //=================================================
+  // UPDATE PROFILE
+  //=================================================
 
-  // =================================================
-  // UPDATE PROFILE (TEXT DATA)
-  // =================================================
   @Put("profile")
   @UsePipes(
     new ValidationPipe({
-      whitelist: false,
-      forbidNonWhitelisted: false,
-      transform: false,
-    })
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
   )
-  updateProfile(@Req() req: any, @Body() body: any) {
-    return this.service.updateProfile(req.user.id, body);
+  updateProfile(
+    @Req() req: any,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.service.updateProfile(
+      req.user.id,
+      dto,
+    );
   }
 
-  // =================================================
-  // UPLOAD AVATAR (REPLACE FILE LAMA)
-  // =================================================
+  //=================================================
+  // UPLOAD AVATAR
+  //=================================================
+
   @Post("profile/avatar")
   @UseInterceptors(
     FileInterceptor("avatar", {
-      storage: diskStorage({
-        destination: (_req, _file, cb) => {
-          // pastikan folder ada
-          if (!fs.existsSync(AVATAR_UPLOAD_DIR)) {
-            fs.mkdirSync(AVATAR_UPLOAD_DIR, { recursive: true });
-          }
-          cb(null, AVATAR_UPLOAD_DIR);
-        },
-        filename: (_req, file, cb) => {
-          const ext = path.extname(file.originalname).toLowerCase();
-          cb(null, `${uuid()}${ext}`);
-        },
-      }),
+      storage: memoryStorage(),
+
       fileFilter: (_req, file, cb) => {
-        if (!file.mimetype.startsWith("image/")) {
+        if (!["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"].includes(file.mimetype)) {
           cb(
-            new BadRequestException("File harus berupa gambar"),
-            false
+            new BadRequestException(
+              "File harus berupa gambar",
+            ),
+            false,
           );
         } else {
           cb(null, true);
         }
       },
+
       limits: {
-        fileSize: 2 * 1024 * 1024, // 2 MB
+        fileSize: 2 * 1024 * 1024,
       },
-    })
+    }),
   )
   async uploadAvatar(
     @Req() req: any,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFile() file: Express.Multer.File,
   ) {
     if (!file) {
-      throw new BadRequestException("File avatar tidak ditemukan");
-    }
-
-    // ===============================
-    // Ambil profile lama
-    // ===============================
-    const oldProfile = await this.service.getProfile(req.user.id);
-
-    // ===============================
-    // Hapus avatar lama (PASTI KENA)
-    // ===============================
-    if (oldProfile?.avatar_url) {
-      const oldFilePath = path.join(
-        AVATAR_UPLOAD_DIR,
-        path.basename(oldProfile.avatar_url)
+      throw new BadRequestException(
+        "File avatar tidak ditemukan",
       );
-
-      if (fs.existsSync(oldFilePath)) {
-        try {
-          fs.unlinkSync(oldFilePath);
-        } catch {
-          // sengaja diabaikan
-        }
-      }
     }
 
-    // ===============================
-    // Simpan avatar baru
-    // ===============================
-    const avatarUrl = `/uploads/avatars/${file.filename}`;
+    // Ambil data profile lama
+    const oldProfile =
+      await this.service.getProfile(req.user.id);
 
-    await this.service.updateProfile(req.user.id, {
-      avatar_url: avatarUrl,
-    });
+    const avatarUrl = await this.uploadService.saveAvatar(file);
+    try {
+      await this.service.updateProfile(req.user.id, { avatar_url: avatarUrl });
+    } catch (error) {
+      await this.uploadService.deleteAvatar(avatarUrl).catch(() => undefined);
+      throw error;
+    }
+    if (oldProfile?.avatar_url && oldProfile.avatar_url !== avatarUrl) {
+      await this.uploadService.deleteAvatar(oldProfile.avatar_url).catch((error) => {
+        console.warn("Gagal menghapus avatar lama dari S3:", error);
+      });
+    }
 
     return {
       success: true,
@@ -153,25 +149,77 @@ export class ProfileController {
     };
   }
 
-  // =================================================
+  //=================================================
+  // IDENTITY VERIFICATION
+  //=================================================
+
+  @Get("verification")
+  getLatestVerification(@Req() req: any) {
+    return this.service.getLatestVerification(req.user.id);
+  }
+
+  @Post("verification/ktp")
+  @UseInterceptors(FileInterceptor("ktp", verificationUploadOptions()))
+  async uploadVerificationKtp(
+    @Req() req: any,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.verificationUploadResult(req.user.id, file);
+  }
+
+  @Post("verification/selfie")
+  @UseInterceptors(FileInterceptor("selfie", verificationUploadOptions()))
+  async uploadVerificationSelfie(
+    @Req() req: any,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.verificationUploadResult(req.user.id, file);
+  }
+
+  @Post("verification/submit")
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
+  submitVerification(
+    @Req() req: any,
+    @Body() dto: SubmitUserVerificationDto,
+  ) {
+    return this.service.submitVerification(req.user.id, dto);
+  }
+
+  private async verificationUploadResult(userId: string, file?: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException("File gambar tidak ditemukan.");
+    }
+    const url = await this.verificationUploadService.upload(userId, file);
+    return { success: true, url };
+  }
+
+  //=================================================
   // UPDATE PREFERENCES
-  // =================================================
+  //=================================================
+
   @Put("preferences")
   updatePreferences(
     @Req() req: any,
-    @Body() dto: UpdatePreferencesDto
+    @Body() dto: UpdatePreferencesDto,
   ) {
-    return this.service.updatePreferences(req.user.id, dto);
+    return this.service.updatePreferences(
+      req.user.id,
+      dto,
+    );
   }
 
-  // =================================================
+  //=================================================
   // CHANGE PASSWORD
-  // =================================================
+  //=================================================
+
   @Put("change-password")
   changePassword(
     @Req() req: any,
-    @Body() dto: ChangePasswordDto
+    @Body() dto: ChangePasswordDto,
   ) {
-    return this.service.changePassword(req.user.id, dto);
+    return this.service.changePassword(
+      req.user.id,
+      dto,
+    );
   }
 }

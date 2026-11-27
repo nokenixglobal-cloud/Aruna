@@ -2,14 +2,20 @@
 // apps\api\src\koperasi\penarikan\penarikan.service.ts
 //=====================================================
 
-import { Injectable, BadRequestException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  BadRequestException,
+} from "@nestjs/common";
+
 import { Pool } from "pg";
 
 @Injectable()
 export class PenarikanService {
-  private db = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
+  constructor(
+    @Inject("PG_POOL")
+    private readonly db: Pool,
+  ) {}
 
   /* ============================================================
    * HELPER: INSERT AUDIT PENARIKAN

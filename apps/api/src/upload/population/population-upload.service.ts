@@ -1,83 +1,59 @@
-//=====================================================================
-// apps\api\src\upload\population\population-upload.service.ts
-//=====================================================================
+import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { promises as fs } from "node:fs";
+import type { Express } from "express";
 
-import { Injectable } from "@nestjs/common";
-import { join } from "path";
-import * as fs from "fs";
+const POPULATION_TYPES = new Set(["documents", "gallery", "images", "videos"]);
 
 @Injectable()
 export class PopulationUploadService {
-  /* ==================================
-   * BASE PATH
-   * ================================== */
-  private readonly basePath = join(
-    process.cwd(),
-    "uploads",
-    "population"
-  );
+  private s3Client: S3Client | null = null;
 
-  /* ==================================
-   * ENSURE DIRECTORY
-   * ================================== */
-  ensureDir(type: string): void {
-    const dir = join(
-      this.basePath,
-      type
-    );
-
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, {
-        recursive: true,
-      });
-    }
+  private getClient() {
+    if (this.s3Client) return this.s3Client;
+    const region = process.env.AWS_REGION?.trim();
+    if (!region) throw new InternalServerErrorException("AWS_REGION wajib diisi.");
+    this.s3Client = new S3Client({ region });
+    return this.s3Client;
   }
 
-  /* ==================================
-   * FULL FILE PATH
-   * ================================== */
-  getFilePath(
-    type: string,
-    filename: string
-  ): string {
-    return join(
-      this.basePath,
-      type,
-      filename
-    );
+  private getBucket() {
+    const bucket = process.env.AWS_S3_BUCKET?.trim();
+    if (!bucket) throw new InternalServerErrorException("AWS_S3_BUCKET wajib diisi.");
+    return bucket;
   }
 
-  /* ==================================
-   * DELETE FILE SAFE
-   * ================================== */
-  deleteIfExists(
-    type: string,
-    filename: string
-  ): void {
-    const filePath =
-      this.getFilePath(
-        type,
-        filename
-      );
+  async upload(type: string, filename: string, file: Express.Multer.File) {
+    if (!POPULATION_TYPES.has(type)) throw new InternalServerErrorException("Jenis file populasi tidak valid.");
+    const body = file.buffer ?? (file.path ? await fs.readFile(file.path) : null);
+    if (!body) throw new InternalServerErrorException("File upload populasi tidak memiliki data.");
 
-    if (
-      fs.existsSync(
-        filePath
-      )
-    ) {
-      fs.unlinkSync(
-        filePath
-      );
-    }
+    await this.getClient().send(new PutObjectCommand({
+      Bucket: this.getBucket(),
+      Key: `population/${type}/${filename}`,
+      Body: body,
+      ContentType: file.mimetype || "application/octet-stream",
+      CacheControl: "private, max-age=300",
+    }));
+    return this.getPublicUrl(type, filename);
   }
 
-  /* ==================================
-   * PUBLIC URL
-   * ================================== */
-  getPublicUrl(
-    type: string,
-    filename: string
-  ): string {
+  getPublicUrl(type: string, filename: string): string {
+    if (!POPULATION_TYPES.has(type)) throw new InternalServerErrorException("Jenis file populasi tidak valid.");
     return `/uploads/population/${type}/${filename}`;
+  }
+
+  async deletePublicUrl(value: unknown) {
+    const raw = String(value ?? "").trim().split("?", 1)[0];
+    const match = raw.match(/^\/uploads\/population\/(documents|gallery|images|videos)\/([^/]+)$/i);
+    if (!match || !/^population-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.[a-z0-9]{1,10}$/i.test(match[2])) return;
+    await this.getClient().send(new DeleteObjectCommand({
+      Bucket: this.getBucket(),
+      Key: `population/${match[1].toLowerCase()}/${match[2]}`,
+    }));
   }
 }

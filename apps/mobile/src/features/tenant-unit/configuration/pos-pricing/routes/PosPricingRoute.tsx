@@ -1,0 +1,4 @@
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { ConfigurationContextRoute, type ConfigurationContext } from '../../routes/ConfigurationContextRoute';
+import { PosPricingScreen } from '../screens/PosPricingScreen';
+export function PosPricingRoute() { const p = useLocalSearchParams<{ contextUuid: string; mode?: string; contextName?: string }>(); const mode: ConfigurationContext['mode'] = p.mode === 'UNIT' ? 'UNIT' : 'TENANT'; const fallback: ConfigurationContext = { mode, name: p.contextName || (mode === 'TENANT' ? 'Tenant' : 'Unit usaha') }; return <ConfigurationContextRoute contextUuid={p.contextUuid} fallbackContext={fallback}>{(c) => c.mode === 'UNIT' ? <PosPricingScreen contextUuid={p.contextUuid} contextName={c.name} mode={c.mode} /> : <Redirect href={`/dashboard/${encodeURIComponent(p.contextUuid)}/unit-konfigurasi` as any} />}</ConfigurationContextRoute>; }

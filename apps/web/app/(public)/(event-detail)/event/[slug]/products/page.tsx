@@ -39,7 +39,7 @@ export default function EventProductsPage() {
   }, [slug]);
 
   return (
-    <main className="max-w-[1440px] mx-auto px-6 py-10 space-y-10">
+    <main className="mx-auto w-full max-w-[1600px] space-y-10 px-2 py-10 sm:px-4 lg:px-6">
 
       <SectionTitle
         title="Produk di Event Ini"

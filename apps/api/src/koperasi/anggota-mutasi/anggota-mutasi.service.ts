@@ -12,6 +12,7 @@ import {
   DeepPartial,
   In,
   Between,
+  DataSource,
 } from "typeorm";
 
 import {
@@ -22,11 +23,8 @@ import {
 } from "./entities/anggota-mutasi.entity";
 
 import { CreateAnggotaMutasiDto } from "./dto/create-anggota-mutasi.dto";
-import {
-  Anggota,
-  StatusAnggotaEnum,
-} from "../anggota/entities/anggota.entity";
-import { AnggotaService } from "../anggota/anggota.service";
+import { Anggota } from "../anggota/entities/anggota.entity";
+import { ApprovalEngineService } from "../../core/approval-engine/approval-engine.service";
 
 @Injectable()
 export class AnggotaMutasiService {
@@ -36,34 +34,18 @@ export class AnggotaMutasiService {
 
     @InjectRepository(Anggota)
     private readonly anggotaRepo: Repository<Anggota>,
-    private readonly anggotaService: AnggotaService,
+    private readonly dataSource: DataSource,
+    private readonly approvalEngine: ApprovalEngineService,
   ) {}
-
-  /* ================= MAP STATUS ================= */
-  private mapStatusKeAnggota(
-    status: StatusAnggotaMutasi
-  ): StatusAnggotaEnum {
-    switch (status) {
-      case StatusAnggotaMutasi.AKTIF:
-        return StatusAnggotaEnum.AKTIF;
-      case StatusAnggotaMutasi.PASIF:
-        return StatusAnggotaEnum.NONAKTIF;
-      case StatusAnggotaMutasi.KELUAR:
-        return StatusAnggotaEnum.NONAKTIF;
-      default:
-        throw new BadRequestException(
-          "Status mutasi tidak valid"
-        );
-    }
-  }
 
   /* ================= CREATE DRAFT ================= */
   async create(
     dto: CreateAnggotaMutasiDto,
-    userId?: string
+    userId: string,
+    companyId: string,
   ) {
     const anggota = await this.anggotaRepo.findOne({
-      where: { id: dto.anggota_id },
+      where: { id: dto.anggota_id, company_id: companyId },
     });
 
     if (!anggota) {
@@ -101,6 +83,11 @@ export class AnggotaMutasiService {
           "Status sebelum dan sesudah tidak boleh sama"
         );
       }
+
+      const currentStatus = this.toMutationStatus(anggota.status);
+      if (String(currentStatus) !== String(dto.status_sebelum)) {
+        throw new BadRequestException("Status anggota berubah. Muat ulang data sebelum membuat mutasi.");
+      }
     }
 
     if (
@@ -112,6 +99,13 @@ export class AnggotaMutasiService {
       );
     }
 
+    if (dto.jenis_mutasi === "masuk" && anggota.status !== "nonaktif") {
+      throw new BadRequestException("Mutasi masuk hanya dapat dibuat untuk anggota nonaktif.");
+    }
+    if (dto.jenis_mutasi === "masuk" && String(dto.status_sebelum) !== StatusAnggotaMutasi.PASIF) {
+      throw new BadRequestException("Mutasi masuk harus mencatat status awal anggota sebagai pasif.");
+    }
+
     if (
       dto.jenis_mutasi === "keluar" &&
       dto.status_sesudah !== "keluar"
@@ -119,6 +113,13 @@ export class AnggotaMutasiService {
       throw new BadRequestException(
         "Mutasi KELUAR harus berstatus KELUAR"
       );
+    }
+
+    if (dto.jenis_mutasi === "keluar" && anggota.status !== "aktif") {
+      throw new BadRequestException("Mutasi keluar hanya dapat dibuat untuk anggota aktif.");
+    }
+    if (dto.jenis_mutasi === "keluar" && String(dto.status_sebelum) !== StatusAnggotaMutasi.AKTIF) {
+      throw new BadRequestException("Mutasi keluar harus mencatat status awal anggota sebagai aktif.");
     }
 
     // ================= GENERATE NOMOR MUTASI (FIX) =================
@@ -169,25 +170,107 @@ export class AnggotaMutasiService {
 
       created_by: userId ?? null,
       status_approval: StatusApprovalMutasi.DRAFT,
-      sumber_mutasi: "manual",
+      sumber_mutasi: dto.sumber_mutasi?.trim() || "manual",
     };
 
     return this.mutasiRepo.save(payload);
   }
 
+  private toMutationStatus(status: string): StatusAnggotaMutasi | null {
+    if (status === "aktif") return StatusAnggotaMutasi.AKTIF;
+    if (status === "nonaktif") return StatusAnggotaMutasi.PASIF;
+    if (status === "keluar") return StatusAnggotaMutasi.KELUAR;
+    return null;
+  }
+
   /* ================= SUBMIT ================= */
-  async markAsPending(mutasiId: string) {
-    await this.mutasiRepo.update(
-      { id: mutasiId },
-      { status_approval: StatusApprovalMutasi.PENDING }
-    );
+  async submit(mutasiId: string, companyId: string, requesterId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const rows = await manager.query(
+        `SELECT mutation.id, mutation.jenis_mutasi, mutation.status_approval,
+                member.company_id
+         FROM koperasi.anggota_mutasi mutation
+         INNER JOIN koperasi.anggota member ON member.id = mutation.anggota_id
+         WHERE mutation.id = $1::uuid AND member.company_id = $2::uuid
+         FOR UPDATE OF mutation, member`,
+        [mutasiId, companyId],
+      );
+      const mutation = rows?.[0];
+      if (!mutation) throw new BadRequestException("Draf mutasi anggota tidak ditemukan.");
+      if (mutation.status_approval !== StatusApprovalMutasi.DRAFT) {
+        throw new BadRequestException("Hanya draf yang dapat diajukan.");
+      }
+
+      const routeSuffixByType: Record<string, string> = {
+        masuk: "/anggota-shu/mutasi/mutasi-masuk",
+        keluar: "/anggota-shu/mutasi/mutasi-keluar",
+        perubahan_status: "/anggota-shu/mutasi/perubahan-status",
+      };
+      const suffix = routeSuffixByType[String(mutation.jenis_mutasi)];
+      if (!suffix) throw new BadRequestException("Jenis mutasi tidak didukung Approval Engine.");
+
+      const menuRows = await manager.query(
+        `SELECT menu.id, menu.route
+         FROM core.menus menu
+         LEFT JOIN companies.approval_config system_config
+           ON system_config.company_id IS NULL AND system_config.menu_id = menu.id
+         LEFT JOIN companies.approval_config company_config
+           ON company_config.company_id = $3::uuid AND company_config.menu_id = menu.id
+         WHERE regexp_replace(LOWER(BTRIM(COALESCE(menu.route, ''))), '/+$', '') LIKE $1
+            OR regexp_replace(LOWER(BTRIM(COALESCE(menu.route, ''))), '/+$', '') LIKE $2
+         ORDER BY CASE
+                    WHEN system_config.support_approval = TRUE AND company_config.need_approval = TRUE THEN 0
+                    WHEN system_config.support_approval = TRUE THEN 1
+                    ELSE 2
+                  END,
+                  CASE
+                    WHEN regexp_replace(LOWER(BTRIM(COALESCE(menu.route, ''))), '/+$', '') LIKE $1 THEN 0
+                    ELSE 1
+                  END,
+                  LENGTH(menu.route) ASC
+         LIMIT 1`,
+        [`%${suffix}`, "%/anggota-shu/mutasi", companyId],
+      );
+      const menuId = menuRows?.[0]?.id;
+      if (!menuId) {
+        throw new BadRequestException(`Menu untuk mutasi ${mutation.jenis_mutasi} belum terdaftar di master menu.`);
+      }
+
+      const context = {
+        company_id: companyId,
+        menu_id: String(menuId),
+        reference_id: mutasiId,
+        requester_id: requesterId,
+      };
+      const result = await this.approvalEngine.startApproval(context, undefined, manager);
+
+      if (result.required) {
+        await manager.query(
+          `UPDATE koperasi.anggota_mutasi
+           SET status_approval = 'pending'
+           WHERE id = $1::uuid AND status_approval = 'draft'`,
+          [mutasiId],
+        );
+        return { ...result, status_approval: StatusApprovalMutasi.PENDING };
+      }
+
+      const processed = await this.approvalEngine.processWithoutApproval(context, manager);
+      return {
+        ...result,
+        status: "APPROVED",
+        status_approval: StatusApprovalMutasi.APPROVED,
+        message: "Mutasi diproses langsung karena approval tidak diaktifkan.",
+        result: processed,
+      };
+    });
   }
 
   /* ================= BATALKAN DRAFT ================= */  
-  async deleteDraft(id: string) {
+  async deleteDraft(id: string, companyId: string) {
     const draft = await this.mutasiRepo.findOne({
       where: {
         id,
+        anggota: { company_id: companyId },
         status_approval: StatusApprovalMutasi.DRAFT,
       },
     });
@@ -200,52 +283,6 @@ export class AnggotaMutasiService {
 
     await this.mutasiRepo.delete(id);
     return { success: true };
-  }
-
-/* ================= APPROVE ================= */
-async approve(mutasiId: string) {
-  const mutasi = await this.mutasiRepo.findOne({
-    where: { id: mutasiId },
-    relations: ["anggota"],
-  });
-
-  if (!mutasi || !mutasi.anggota) {
-    throw new BadRequestException("Data mutasi tidak ditemukan");
-  }
-
-  // 1️⃣ Setujui mutasi
-  await this.mutasiRepo.update(
-    { id: mutasiId },
-    { status_approval: StatusApprovalMutasi.APPROVED }
-  );
-
-  // 2️⃣ EKSEKUSI STATUS ANGGOTA (FIX, PASTI JALAN)
-  await this.anggotaRepo.update(
-    { id: mutasi.anggota.id },
-    {
-      status: this.mapStatusKeAnggota(mutasi.status_sesudah),
-      tanggal_keluar: new Date(),
-    }
-  );
-}
-
-
-  /* ================= REJECT ================= */
-  async reject(mutasiId: string) {
-    const mutasi = await this.mutasiRepo.findOne({
-      where: { id: mutasiId },
-    });
-
-    if (!mutasi) {
-      throw new BadRequestException(
-        "Data mutasi tidak ditemukan"
-      );
-    }
-
-    await this.mutasiRepo.update(
-      { id: mutasiId },
-      { status_approval: StatusApprovalMutasi.REJECTED }
-    );
   }
 
   /* ================= LIST ================= */
@@ -264,14 +301,11 @@ COALESCE(
         a.nama            AS anggota,
         m.jenis_mutasi    AS jenis,
         m.alasan, 
-        COALESCE(ap.status, m.status_approval) AS status, -- ✅ SUMBER BENAR
+        m.status_approval AS status,
         COALESCE(m.estimasi_dampak_shu, 0) AS dampak_shu,
         COALESCE(u.nama, 'Sistem') AS dibuat_oleh
       FROM koperasi.anggota_mutasi m
       JOIN koperasi.anggota a ON a.id = m.anggota_id
-      LEFT JOIN companies.approvals ap
-        ON ap.entity_id = m.id
-      AND ap.entity_type = 'anggota_mutasi'
       LEFT JOIN core.users u ON u.id = m.created_by
       WHERE a.company_id = $1
       ORDER BY m.created_at DESC
@@ -279,13 +313,14 @@ COALESCE(
   }
 
   /* ================= CHECK DRAFT ================= */
-  async checkDraft(anggotaId: string) {
+  async checkDraft(anggotaId: string, companyId: string) {
     if (!anggotaId || anggotaId === "null") {
       return { hasDraft: false, draftId: null, status: null, message: null };
     }    
     const active = await this.mutasiRepo.findOne({
       where: {
         anggota_id: anggotaId,
+          anggota: { company_id: companyId },
         status_approval: In([
           StatusApprovalMutasi.DRAFT,
           StatusApprovalMutasi.PENDING,
@@ -308,9 +343,9 @@ COALESCE(
   }
 
   /* ================= DETAIL ================= */
-  async findOne(id: string) {
+  async findOne(id: string, companyId: string) {
     const data = await this.mutasiRepo.findOne({
-      where: { id },
+      where: { id, anggota: { company_id: companyId } },
       relations: ["anggota"],
     });
 
@@ -324,9 +359,9 @@ COALESCE(
   }
 
   /* ================= RIWAYAT PER ANGGOTA ================= */
-  async findByAnggota(anggotaId: string) {
+  async findByAnggota(anggotaId: string, companyId: string) {
     return this.mutasiRepo.find({
-      where: { anggota_id: anggotaId },
+      where: { anggota_id: anggotaId, anggota: { company_id: companyId } },
       order: { created_at: "DESC" },
     });
   }

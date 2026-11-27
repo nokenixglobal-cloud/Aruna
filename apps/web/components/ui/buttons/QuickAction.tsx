@@ -1,12 +1,12 @@
 //===============================================
-// apps\web\components\ui\buttons\QuickAction.tsx
+// apps/web/components/ui/buttons/QuickAction.tsx
 //===============================================
 
 "use client";
 
 import Link from "next/link";
 import clsx from "clsx";
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import React from "react";
 
 interface QuickActionProps {
@@ -16,17 +16,31 @@ interface QuickActionProps {
   label: string;
   onClick?: () => void;
 
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?:
+    | "primary"
+    | "secondary"
+    | "ghost"
+    | "danger";
+
   size?: "sm" | "md" | "lg";
-  iconPosition?: "left" | "right";
+
+  iconPosition?:
+    | "left"
+    | "right";
 
   badge?: number | string;
+
   fullWidth?: boolean;
+  iconOnly?: boolean;
 
   disabled?: boolean;
   loading?: boolean;
-  type?: "button" | "submit";
-  className?: string;  
+
+  type?:
+    | "button"
+    | "submit";
+
+  className?: string;
 }
 
 export default function QuickAction({
@@ -34,105 +48,447 @@ export default function QuickAction({
   icon: Icon,
   label,
   onClick,
+
   variant = "secondary",
   size = "md",
   iconPosition = "left",
+
   badge,
+
   fullWidth = false,
+  iconOnly = false,
+
   disabled = false,
   loading = false,
+
   type = "button",
+
   className,
 }: QuickActionProps) {
-  const isDisabled = disabled || loading;
 
-  // ===== SIZE =====
+  // =====================================================
+  // STATE
+  // =====================================================
+
+  const isDisabled =
+    disabled || loading;
+
+
+  // =====================================================
+  // SIZE
+  // =====================================================
+
   const sizeClass = {
-    sm: "px-3 py-2 text-xs rounded-lg",
-    md: "px-5 py-2.5 text-sm rounded-xl",
-    lg: "px-6 py-3 text-base rounded-xl",
+    sm: `
+      min-h-9
+      px-3
+      py-2
+      text-xs
+      rounded-lg
+    `,
+
+    md: `
+      min-h-10
+      px-5
+      py-2.5
+      text-sm
+      rounded-xl
+    `,
+
+    lg: `
+      min-h-12
+      px-6
+      py-3
+      text-base
+      rounded-xl
+    `,
   }[size];
 
-  // ===== BASE STYLE =====
+
+  // =====================================================
+  // BASE
+  // =====================================================
+
   const baseClass = clsx(
-    className,
-    "relative group inline-flex items-center justify-center gap-2 overflow-hidden",
-    "font-semibold transition-all duration-300 ease-out",
-    "active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-emerald-400/50",
+    `
+      relative
+      group
+      inline-flex
+      items-center
+      justify-center
+      gap-2
+      overflow-hidden
+
+      font-semibold
+      transition-all
+      duration-300
+      ease-out
+
+      active:scale-[0.97]
+
+      focus:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-[var(--primary)]
+      focus-visible:ring-offset-2
+      focus-visible:ring-offset-[var(--bg)]
+
+      disabled:cursor-not-allowed
+    `,
+
     sizeClass,
-    fullWidth && "w-full",
-    isDisabled && "opacity-60 cursor-not-allowed pointer-events-none",
 
-    variant === "primary" && [
-      "bg-gradient-to-r from-cyan-600 to-emerald-500 text-white",
-      "shadow-[0_6px_24px_-6px_rgba(16,185,129,0.55)]",
-      "hover:shadow-[0_8px_30px_-6px_rgba(16,185,129,0.7)]",
-    ],
+    fullWidth &&
+      "w-full",
 
-    variant === "secondary" && [
-      "bg-white/70 text-gray-800 backdrop-blur-xl border border-black/5",
-      "dark:bg-slate-900/40 dark:text-gray-200 dark:border-white/10",
-      "hover:bg-white hover:border-black/10 hover:text-gray-900",
-    ],
+    iconOnly &&
+      "h-9 w-9 min-h-9 !p-0",
 
-    variant === "ghost" && [
-      "bg-transparent text-gray-700 dark:text-gray-300",
-      "hover:bg-black/5 dark:hover:bg-white/10",
-    ],
+    isDisabled &&
+      "pointer-events-none opacity-60",
 
-    variant === "danger" && [
-      "bg-gradient-to-r from-rose-600 to-red-500 text-white",
-      "shadow-[0_6px_24px_-6px_rgba(239,68,68,0.5)]",
-      "hover:shadow-[0_8px_30px_-6px_rgba(239,68,68,0.65)]",
-    ]
+
+    // ===================================================
+    // PRIMARY
+    // ===================================================
+
+    variant === "primary" && `
+      border
+      border-[var(--primary)]
+
+      bg-[var(--primary)]
+
+      text-[var(--primary-foreground)]
+
+      shadow-[0_8px_28px_-8px_var(--primary)]
+
+      hover:brightness-110
+      hover:shadow-[0_12px_35px_-8px_var(--primary)]
+    `,
+
+
+    // ===================================================
+    // SECONDARY
+    // ===================================================
+
+    variant === "secondary" && `
+      border
+      border-[var(--border-soft)]
+
+      bg-[var(--surface)]
+
+      text-[var(--fg)]
+
+      shadow-sm
+
+      hover:border-[var(--primary)]
+      hover:bg-[var(--brand-primary-soft)]
+    `,
+
+
+    // ===================================================
+    // GHOST
+    // ===================================================
+
+    variant === "ghost" && `
+      border
+      border-transparent
+
+      bg-transparent
+
+      text-[var(--fg)]
+
+      hover:border-[var(--border-soft)]
+      hover:bg-[var(--brand-primary-soft)]
+      hover:text-[var(--primary)]
+    `,
+
+
+    // ===================================================
+    // DANGER
+    // ===================================================
+    variant === "danger" && `
+      border
+      border-transparent
+
+      bg-transparent
+
+      text-[var(--danger)]
+
+      hover:border-red-200
+      hover:bg-red-50
+      hover:text-red-600
+
+      hover:shadow-sm
+    `,
+
+    className,
   );
+
+
+  // =====================================================
+  // GLOW
+  // =====================================================
 
   const glowClass = clsx(
-    "absolute -inset-1 rounded-xl opacity-0 blur-xl transition-opacity duration-700",
-    variant === "primary" && "bg-emerald-400/40 group-hover:opacity-60",
-    variant === "secondary" && "bg-cyan-300/10 group-hover:opacity-40",
-    variant === "ghost" && "bg-white/10 group-hover:opacity-20",
-    variant === "danger" && "bg-red-400/30 group-hover:opacity-50"
+    `
+      pointer-events-none
+      absolute
+      -inset-1
+      rounded-[inherit]
+      opacity-0
+      blur-xl
+      transition-opacity
+      duration-700
+    `,
+
+
+    variant === "primary" &&
+      `
+        bg-[var(--primary)]
+        group-hover:opacity-30
+      `,
+
+
+    variant === "secondary" &&
+      `
+        bg-[var(--primary)]
+        group-hover:opacity-10
+      `,
+
+
+    variant === "ghost" &&
+      `
+        bg-[var(--primary)]
+        group-hover:opacity-10
+      `,
+
+
+    variant === "danger" &&
+      `
+        bg-[var(--danger)]
+        group-hover:opacity-25
+      `,
   );
 
+
+  // =====================================================
+  // ICON
+  // =====================================================
+
   const iconClass = clsx(
-    "w-[18px] h-[18px] transition-transform duration-300 group-hover:scale-110",
-    variant === "primary" && "drop-shadow-[0_0_6px_rgba(255,255,255,0.7)]",
-    variant === "secondary" && "text-cyan-600 dark:text-emerald-400",
-    variant === "danger" && "text-white"
+    `
+      h-[18px]
+      w-[18px]
+      shrink-0
+
+      transition-transform
+      duration-300
+
+      group-hover:scale-110
+    `,
+
+
+    variant === "primary" &&
+      `
+        text-[var(--primary-foreground)]
+        drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]
+      `,
+
+
+    variant === "secondary" &&
+      `
+        text-[var(--primary)]
+      `,
+
+
+    variant === "ghost" &&
+      `
+        text-[var(--primary)]
+      `,
+
+
+    variant === "danger" &&
+      `
+        text-[var(--danger)]
+        group-hover:text-red-600
+      `,
   );
+
+
+  // =====================================================
+  // LOADING
+  // =====================================================
+
+  const loadingColor =
+    variant === "primary"
+      ? `
+        border-[color-mix(in_srgb,var(--primary-foreground)_40%,transparent)]
+        border-t-[var(--primary-foreground)]
+      `
+      : variant === "danger"
+        ? `
+          border-white/40
+          border-t-white
+        `
+        : `
+          border-[var(--brand-primary-soft)]
+          border-t-[var(--primary)]
+        `;
+
+
+  // =====================================================
+  // CONTENT
+  // =====================================================
 
   const content = (
     <>
-      <span className={glowClass} />
+      {/* ================================================
+          GLOW
+      ================================================= */}
 
-      <span className="relative z-10 inline-flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className={glowClass}
+      />
+
+
+      {/* ================================================
+          CONTENT
+      ================================================= */}
+
+      <span
+        className="
+          relative
+          z-10
+          inline-flex
+          items-center
+          justify-center
+          gap-2
+        "
+      >
+
+        {/* ==============================================
+            LOADING
+        ============================================== */}
+
         {loading ? (
-          <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+
+          <span
+            aria-hidden="true"
+            className={clsx(
+              `
+                h-4
+                w-4
+                rounded-full
+                border-2
+                animate-spin
+              `,
+              loadingColor,
+            )}
+          />
+
         ) : (
+
           <>
-            {Icon && iconPosition === "left" && <Icon className={iconClass} />}
-            <span>{label}</span>
-            {Icon && iconPosition === "right" && <Icon className={iconClass} />}
+            {/* ==========================================
+                LEFT ICON
+            ========================================== */}
+
+            {Icon &&
+              iconPosition === "left" && (
+                <Icon
+                  className={iconClass}
+                  aria-hidden="true"
+                />
+              )}
+
+
+            {/* ==========================================
+                LABEL
+            ========================================== */}
+
+            <span className={iconOnly ? "sr-only" : undefined}>
+              {label}
+            </span>
+
+
+            {/* ==========================================
+                RIGHT ICON
+            ========================================== */}
+
+            {Icon &&
+              iconPosition === "right" && (
+                <Icon
+                  className={iconClass}
+                  aria-hidden="true"
+                />
+              )}
           </>
+
         )}
 
-        {badge && (
-          <span className="ml-2 px-2 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full">
-            {badge}
-          </span>
-        )}
+
+        {/* ==============================================
+            BADGE
+        ============================================== */}
+
+        {badge !== undefined &&
+          badge !== null && (
+
+            <span
+              className="
+                ml-1
+                inline-flex
+                min-w-5
+                items-center
+                justify-center
+                rounded-full
+                border
+                border-[var(--danger)]
+                bg-[var(--danger)]
+                px-1.5
+                py-0.5
+                text-[10px]
+                font-bold
+                leading-none
+                text-white
+              "
+            >
+              {badge}
+            </span>
+
+          )}
+
       </span>
     </>
   );
 
-  if (href && !isDisabled) {
+
+  // =====================================================
+  // LINK
+  // =====================================================
+
+  if (
+    href &&
+    !isDisabled
+  ) {
     return (
-      <Link href={href} className={baseClass}>
+      <Link
+        href={href}
+        className={baseClass}
+        aria-disabled={isDisabled}
+        aria-label={iconOnly ? label : undefined}
+        title={iconOnly ? label : undefined}
+      >
         {content}
       </Link>
     );
   }
+
+
+  // =====================================================
+  // BUTTON
+  // =====================================================
 
   return (
     <button
@@ -140,6 +496,9 @@ export default function QuickAction({
       className={baseClass}
       onClick={onClick}
       disabled={isDisabled}
+      aria-busy={loading}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
     >
       {content}
     </button>

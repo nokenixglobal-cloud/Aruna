@@ -31,6 +31,22 @@ export class CreateCompanyLegalitasDto {
 
   @IsOptional()
   @IsString()
+  nama_notaris?: string;
+
+  @IsOptional()
+  @IsString()
+  kedudukan_notaris?: string;
+
+  @IsOptional()
+  @IsString()
+  klasifikasi?: string;
+
+  @IsOptional()
+  @IsString()
+  kualifikasi?: string;
+
+  @IsOptional()
+  @IsString()
   keterangan?: string;
 
   @IsOptional()

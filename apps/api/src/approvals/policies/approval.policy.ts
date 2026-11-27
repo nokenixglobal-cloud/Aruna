@@ -3,48 +3,23 @@
 //=================================================
 
 export const APPROVAL_POLICY = {
-  company_manpower: {
+
+  setup_draft: {
     approverRoles: [
-      'owner',
-      'tenant_admin',
+      'super_admin',
     ],
   },
 
-  jabatan: {
+  setup_draft_verification: {
     approverRoles: [
-      'owner',
-      'tenant_admin',
+      'super_admin',
     ],
   },
 
-  struktur_posisi: {
+  tenant_onboarding_request: {
     approverRoles: [
-      'owner',
-      'tenant_admin',
+      'super_admin',
     ],
   },
 
-  // ===== HRD MUTASI =====
-  company_mutasi: {
-    approverRoles: [
-      'owner',
-      'tenant_admin',
-    ],
-  },
-
-  // ===== KOPERASI MUTASI =====
-  anggota_mutasi: {
-    approverRoles: [
-      'owner',
-      'tenant_admin',
-    ],
-  },
-
-  // ===== EMPLOYEE REQUEST (LEMBUR / IZIN / CUTI) =====
-  employee_request: {
-    approverRoles: [
-      'owner',
-      'tenant_admin',
-    ],
-  },
 };

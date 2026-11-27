@@ -1,0 +1,7 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/auth-context';
+import type { PosPricingDraft, PosPricingScope } from '../types/pos-pricing.types';
+import { getPosPricing, savePosPricing } from '../services/pos-pricing.service';
+export function usePosPricing(scope: PosPricingScope) { const { token } = useAuth(); const [draft, setDraft] = useState<PosPricingDraft | null>(null); const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false); const [saving, setSaving] = useState(false); const [error, setError] = useState('');
+ const reload = useCallback(async (refresh = false) => { if (!token) return; refresh ? setRefreshing(true) : setLoading(true); setError(''); try { setDraft(await getPosPricing(token, scope)); } catch (e) { setError(e instanceof Error ? e.message : 'Pengaturan harga POS gagal dimuat.'); } finally { setLoading(false); setRefreshing(false); } }, [scope.contextUuid, token]); useEffect(() => { void reload(); }, [reload]);
+ const save = async () => { if (!token || !draft) return; setSaving(true); setError(''); try { await savePosPricing(token, scope, draft); } catch (e) { const message = e instanceof Error ? e.message : 'Pengaturan gagal disimpan.'; setError(message); throw e; } finally { setSaving(false); } }; return { draft, setDraft, loading, refreshing, saving, error, reload, save }; }

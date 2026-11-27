@@ -15,7 +15,7 @@ import {
 import { BudgetItem } from "./budget-item.entity";
 import { BudgetRevision } from "./budget-revision.entity";
 import { BudgetAllocation } from "../../budget-allocations/entities/budget-allocation.entity";
-import { AccountingPeriod } from "../../../../settings/system/entities/accounting-period.entity";
+import { AccountingPeriod } from "../../../../settings/periode/entities/accounting-period.entity";
 
 @Entity({ schema: "finance", name: "budgets" })
 export class Budget {

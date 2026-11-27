@@ -1,5 +1,5 @@
 //============================================================================================
-// apps\api\src\company\accounting\accounting-setting\controllers\limit-approval.controller.ts
+// apps/api/src/company/accounting/accounting-setting/controllers/limit-approval.controller.ts
 //============================================================================================
 
 import {
@@ -14,74 +14,126 @@ import {
   UseGuards,
   BadRequestException,
 } from "@nestjs/common";
+
 import { AuthGuard } from "@nestjs/passport";
-import { CompanyGuard } from "../../../company.guard";
+
+import { CompanyGuard } from "../../../../system/guards/company.guard";
+
 import { LimitApprovalService } from "../services/limit-approval.service";
+
 import { CreateLimitApprovalDto } from "../dto/create-limit-approval.dto";
 import { UpdateLimitApprovalDto } from "../dto/update-limit-approval.dto";
 
-@UseGuards(AuthGuard("jwt-user"), CompanyGuard)
+@UseGuards(
+  AuthGuard("jwt-user"),
+  CompanyGuard,
+)
 @Controller("company/accounting/limit-approval")
 export class LimitApprovalController {
-  constructor(private readonly service: LimitApprovalService) {}
+  constructor(
+    private readonly service: LimitApprovalService,
+  ) {}
 
-  // ================= GET ALL =================
+  // =====================================================
+  // GET ALL
+  // =====================================================
+
   @Get()
   findAll(@Req() req: any) {
-    const companyId = req.companyId;
+    const companyId =
+      req.companyId;
 
     if (!companyId) {
-      throw new BadRequestException("Company tidak terdeteksi");
+      throw new BadRequestException(
+        "Company tidak terdeteksi",
+      );
     }
 
-    return this.service.findAll(companyId);
+    return this.service.findAll(
+      companyId,
+    );
   }
 
-  // ================= CREATE =================
+  // =====================================================
+  // CREATE
+  // =====================================================
+
   @Post()
   create(
     @Req() req: any,
-    @Body() dto: CreateLimitApprovalDto,
+    @Body()
+    dto: CreateLimitApprovalDto,
   ) {
-    const companyId = req.companyId;
+    const companyId =
+      req.companyId;
 
     if (!companyId) {
-      throw new BadRequestException("Company tidak terdeteksi");
+      throw new BadRequestException(
+        "Company tidak terdeteksi",
+      );
     }
 
     return this.service.create({
-      nominal: dto.nominal,
-      keterangan: dto.keterangan,
+      role_id:
+        dto.role_id,
+
+      nominal:
+        dto.nominal,
+
+      keterangan:
+        dto.keterangan,
+
       companyId,
     });
   }
 
-  // ================= UPDATE =================
+  // =====================================================
+  // UPDATE
+  // =====================================================
+
   @Put(":id")
   update(
     @Req() req: any,
-    @Param("id") id: string,
-    @Body() dto: UpdateLimitApprovalDto,
+    @Param("id")
+    id: string,
+    @Body()
+    dto: UpdateLimitApprovalDto,
   ) {
-    const companyId = req.companyId;
+    const companyId =
+      req.companyId;
 
     if (!companyId) {
-      throw new BadRequestException("Company tidak terdeteksi");
+      throw new BadRequestException(
+        "Company tidak terdeteksi",
+      );
     }
 
-    return this.service.update(id, {
-      ...dto,
-      companyId,
-    });
+    return this.service.update(
+      id,
+      {
+        ...dto,
+        companyId,
+      },
+    );
   }
 
-  // ================= DELETE =================
+  // =====================================================
+  // DELETE
+  // =====================================================
+
   @Delete(":id")
-  remove(@Req() req: any, @Param("id") id: string) {
-    const companyId = req.companyId;
+  remove(
+    @Req() req: any,
+    @Param("id")
+    id: string,
+  ) {
+    const companyId =
+      req.companyId;
 
     if (!companyId) {
-      throw new BadRequestException("Company tidak terdeteksi");
+      throw new BadRequestException(
+        "Company tidak terdeteksi",
+      );
     }
 
     return this.service.remove(

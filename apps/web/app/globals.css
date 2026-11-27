@@ -10,59 +10,205 @@
 @tailwind utilities;
 
 /* ======================================================
+   GLOBAL THEME BORDER
+   Semua border default mengikuti theme
+====================================================== */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    outline: none;
+  }
+
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid color-mix(
+      in srgb,
+      var(--primary) 45%,
+      transparent
+    );
+    outline-offset: 2px;
+  }
+}
+
+/* ======================================================
    🌍 ROOT THEME VARIABLES (LIGHT & DARK)
    ====================================================== */
 
-/* ---------------- LIGHT MODE ---------------- */
-:root {
-  /* Base */
-  --bg: #ffffff;
-  --fg: #0f172a;                /* slate-900 */
-  --card: #ffffff;
-  --border: #e5e7eb;            /* slate-200 */
+/* ======================================================
+   🌍 ROOT THEME VARIABLES
+   MODE  : Light / Dark
+   COLOR : Dynamic via ThemeProvider
+====================================================== */
 
-  /* Titan Premium */
+:root {
+  color-scheme: light;
+
+  /* ====================================================
+     BASE
+  ==================================================== */
+
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --card: #ffffff;
+  --border: #e5e7eb;
+
+  /* ====================================================
+     SURFACE
+  ==================================================== */
+
   --surface: #ffffff;
-  --surface-soft: #f8fafc;      /* slate-50 */
+  --surface-soft: #f8fafc;
   --border-soft: #e5e7eb;
 
-  /* 🌿 Brand – Emerald (Light = lebih gelap) */
-  --brand-primary: #065f46;         /* emerald-800 */
-  --brand-primary-hover: #047857;   /* emerald-700 */
-  --brand-primary-soft: #d1fae5;    /* emerald-100 */
+  /* ====================================================
+     BRAND
+     
+     Fallback sebelum ThemeProvider aktif.
+  ==================================================== */
 
-  /* Text */
-  --text-soft: rgba(15, 23, 42, 0.6);
-  --text-muted: rgba(15, 23, 42, 0.45);
+  --brand-primary: #3b82f6;
+  --brand-primary-hover: #1e40af;
+  --brand-primary-soft: rgba(59, 130, 246, 0.12);
 
-  /* Chart */
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+
+  --secondary: var(--brand-primary-hover);
+  --secondary-foreground: #ffffff;
+
+  --accent: #60a5fa;
+  --accent-foreground: #ffffff;
+
+  /* ====================================================
+    TEXT
+    Light Mode — lebih kontras dan mudah dibaca
+  ==================================================== */
+
+  --text-soft: rgba(15, 23, 42, 0.72);
+  --text-muted: rgba(15, 23, 42, 0.58);
+
+  /* ====================================================
+     INPUT
+  ==================================================== */
+
+  --input-label: #1e293b;
+  --input-text: #0f172a;
+  --input-placeholder: #64748b;
+
+  /* ====================================================
+     SEMANTIC
+  ==================================================== */
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #0ea5e9;
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  /* ====================================================
+     CHART
+  ==================================================== */
+
   --chart-text-color: #111827;
   --chart-grid-color: rgba(0, 0, 0, 0.1);
 }
 
-/* ---------------- DARK MODE ---------------- */
+
+/* ======================================================
+   DARK MODE
+====================================================== */
+
 html.dark {
-  /* Base */
+  color-scheme: dark;
+
+  /* ====================================================
+     BASE
+  ==================================================== */
+
   --bg: #020617;
   --fg: #f8fafc;
-  --card: #0f172a;              /* slate-900 */
-  --border: #334155;            /* slate-700 */
+  --card: #0f172a;
+  --border: #334155;
 
-  /* Titan Premium */
+  /* ====================================================
+     SURFACE
+  ==================================================== */
+
   --surface: #020617;
   --surface-soft: #0f172a;
   --border-soft: #334155;
 
-  /* 🌿 Brand – Emerald (Dark = neon hidup) */
-  --brand-primary: #34d399;         /* emerald-400 */
-  --brand-primary-hover: #6ee7b7;   /* emerald-300 */
+  /* ====================================================
+     BRAND
+     
+     Fallback Dark.
+     ThemeProvider akan menggantinya berdasarkan
+     pilihan warna user.
+  ==================================================== */
+
+  --brand-primary: #34d399;
+  --brand-primary-hover: #6ee7b7;
   --brand-primary-soft: rgba(52, 211, 153, 0.15);
 
-  /* Text */
+  --primary: var(--brand-primary);
+  --primary-foreground: #020617;
+
+  --secondary: var(--brand-primary-hover);
+  --secondary-foreground: #020617;
+
+  --accent: #6ee7b7;
+  --accent-foreground: #022c22;
+
+  /* ====================================================
+     TEXT
+  ==================================================== */
+
   --text-soft: rgba(248, 250, 252, 0.65);
   --text-muted: rgba(248, 250, 252, 0.45);
 
-  /* Chart */
+  /* ====================================================
+     INPUT
+  ==================================================== */
+
+  --input-label: #cbd5e1;
+  --input-text: #f8fafc;
+  --input-placeholder: #64748b;
+
+  /* ====================================================
+     SEMANTIC
+  ==================================================== */
+
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #38bdf8;
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  /* ====================================================
+     CHART
+  ==================================================== */
+
   --chart-text-color: #ffffff;
   --chart-grid-color: rgba(255, 255, 255, 0.15);
 }
@@ -72,7 +218,11 @@ html.dark {
    ====================================================== */
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -95,6 +245,46 @@ body {
 
 .border-theme {
   border-color: var(--border);
+}
+
+.bg-theme {
+  background: var(--bg);
+}
+
+.bg-card-theme {
+  background: var(--card);
+}
+
+.bg-surface-theme {
+  background: var(--surface);
+}
+
+.bg-surface-soft {
+  background: var(--surface-soft);
+}
+
+.text-theme {
+  color: var(--fg);
+}
+
+.text-primary-theme {
+  color: var(--primary);
+}
+
+.text-secondary-theme {
+  color: var(--secondary);
+}
+
+.text-accent-theme {
+  color: var(--accent);
+}
+
+.border-theme {
+  border-color: var(--border);
+}
+
+.border-primary-theme {
+  border-color: var(--primary);
 }
 
 /* ======================================================
@@ -145,9 +335,9 @@ body {
   height: 100%;
   background: linear-gradient(
     90deg,
-    rgba(52, 211, 153, 0.18),
-    rgba(52, 211, 153, 0.06),
-    rgba(52, 211, 153, 0.18)
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    color-mix(in srgb, var(--primary) 6%, transparent),
+    color-mix(in srgb, var(--primary) 18%, transparent)
   );
   filter: blur(38px);
   animation: papuaMove 12s linear infinite;
@@ -302,7 +492,7 @@ body.sidebar-open {
 .total-core .amount {
   font-size: 56px;
   font-weight: 800;
-  color: #34d399;
+  color: var(--primary);
 }
 
 .console-bar {
@@ -315,16 +505,18 @@ body.sidebar-open {
   padding: 14px 26px;
   border-radius: 12px;
   font-weight: 700;
-  color: white;
+  color: var(--primary-foreground);
 }
-.pay-console.cash { background:#16a34a; }
-.pay-console.qris { background:#7c3aed; display:flex; gap:8px; align-items:center; }
 
-.bank-console {
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.1);
-  padding: 12px;
-  border-radius: 12px;
+.pay-console.cash {
+  background: var(--primary);
+}
+
+.pay-console.qris {
+  background: var(--secondary);
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 
@@ -469,4 +661,44 @@ body.sidebar-open {
   .gap-6 {
     gap: 10px !important;
   }
+}
+
+
+/* ======================================================
+   HARD RESET — CLICK / FOCUS VISUAL
+====================================================== */
+
+button,
+a,
+[role="button"],
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:focus,
+button:focus-visible,
+a:focus,
+a:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Tailwind ring variables */
+button,
+a,
+[role="button"] {
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
 }

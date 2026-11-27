@@ -17,14 +17,18 @@ export class AddAssembledComponentDto {
   @IsUUID()
   product_id?: string | null;
 
+  @IsOptional()
+  @IsUUID()
+  variant_id?: string | null;
+
   /* ================= BASIC ================= */
 
   @IsString()
   name: string;
 
   @IsOptional()
-  @IsUUID()
-  unit_uuid?: string | null;
+  @IsString()
+  unit_name?: string | null;
 
   /* ================= QUANTITY ================= */
 

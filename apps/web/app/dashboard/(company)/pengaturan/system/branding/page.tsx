@@ -27,8 +27,8 @@ export default function BrandingSystemPage() {
     <div className="w-full px-4 pb-28 space-y-8">
       {/* ================= HEADER (LEVEL 2 SERAGAM) ================= */}
       <PageHeader
-        title="Branding Sistem"
-        subtitle="Kelola identitas visual dan warna utama aplikasi"
+        title="Branding Perusahaan"
+        subtitle="Kelola logo dan warna identitas visual perusahaan"
         icon={<Brush size={18} />}
         gradient
         actions={
@@ -43,7 +43,7 @@ export default function BrandingSystemPage() {
       {/* ================= CONTENT ================= */}
       <GlassCard className="p-0 overflow-hidden">
         <div className="p-6 space-y-12">
-          <FormSection title="Logo Utama Sistem">
+          <FormSection title="Logo Perusahaan">
             <UploadField
               label="Upload Logo"
               description="PNG / JPG, disarankan rasio 1:1"
@@ -63,7 +63,7 @@ export default function BrandingSystemPage() {
             />
           </FormSection>
 
-          <FormSection title="Warna Identitas Sistem">
+          <FormSection title="Warna Identitas Perusahaan">
             <ColorField
               label="Warna Utama (Primary)"
               value={primaryColor}
@@ -79,7 +79,7 @@ export default function BrandingSystemPage() {
 
         {/* ================= FOOTER ================= */}
         <div className="px-6 py-4 border-t border-gray-200/60 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.03] flex justify-between items-center">
-          <Link href="/dashboard/pengaturan/sistem">
+          <Link href="/dashboard/pengaturan/system">
             <ActionButton variant="secondary">
               Batal
             </ActionButton>

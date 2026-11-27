@@ -2,29 +2,38 @@
 // apps\api\src\settings\security\services\api-keys.service.ts
 //=====================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { randomBytes, createHash } from 'crypto';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+
+import { randomBytes, createHash } from "crypto";
+
 import {
   CreateApiKeyDto,
   RevokeApiKeyDto,
   ValidateApiKeyDto,
-} from '../dto/api-keys.dto';
+} from "../dto/api-keys.dto";
 
 @Injectable()
 export class ApiKeysService {
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
-  // Generate API KEY (string mentah)
+  // Generate API KEY
   private generateApiKey() {
-    return randomBytes(32).toString('hex'); // 64 chars
+    return randomBytes(32).toString("hex");
   }
 
   // Hash agar tidak tersimpan plain text
   private hashApiKey(key: string) {
-    return createHash('sha256').update(key).digest('hex');
+    return createHash("sha256")
+      .update(key)
+      .digest("hex");
   }
 
   // ======================================================

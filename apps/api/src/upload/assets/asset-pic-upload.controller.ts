@@ -11,22 +11,8 @@ import {
 } from "@nestjs/common";
 
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname } from "path";
-import { randomUUID } from "crypto";
-
-/* =========================================================
-   SAFE FILE NAME
-========================================================= */
-
-function safeFileName(prefix: string, file: Express.Multer.File) {
-
-  const uuid = randomUUID();
-  const timestamp = Date.now();
-  const ext = extname(file.originalname);
-
-  return `${prefix}-${uuid}-${timestamp}${ext}`;
-}
+import { memoryStorage } from "multer";
+import { uploadAssetFile } from "./asset-upload.s3";
 
 /* =========================================================
    FILTER FOTO
@@ -82,12 +68,7 @@ export class AssetPicUploadController {
   @Post("foto")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-serah-terima-foto",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset-pic", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: imageFilter,
       limits: {
         fileSize: 5 * 1024 * 1024,
@@ -100,11 +81,7 @@ export class AssetPicUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-serah-terima-foto/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-serah-terima-foto", "asset-pic", file);
   }
 
   /* =========================================================
@@ -114,12 +91,7 @@ export class AssetPicUploadController {
   @Post("document")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-serah-terima-document",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset-bast", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: documentFilter,
       limits: {
         fileSize: 10 * 1024 * 1024,
@@ -132,10 +104,6 @@ export class AssetPicUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-serah-terima-document/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-serah-terima-document", "asset-bast", file);
   }
 }

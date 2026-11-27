@@ -4,7 +4,7 @@
 
 import { Controller, Get, Post, Req, Query, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { UserGuard } from "../../users/user.guard";
+import { UserGuard } from "../../../core/users/user.guard";
 import { VAService } from "./va.service";
 
 @Controller("system/billing/va")
@@ -18,9 +18,10 @@ export class VAController {
   @Get()
   getVA(
     @Req() req: any,
-    @Query("bank") bankCode?: string
+    @Query("bank") bankCode?: string,
+    @Query("accountId") bankAccountId?: string,
   ) {
-    return this.service.getOrCreateVA(req.user.id, bankCode);
+    return this.service.getOrCreateVA(req.user.id, bankCode, bankAccountId);
   }
 
   // =================================================
@@ -29,13 +30,18 @@ export class VAController {
   // =================================================
   @Post("callback")
   confirmVACallback(@Req() req: any) {
-    return this.service.confirmPayment(req.body.user_id);
+    return this.service.confirmPayment(
+      req.body.user_id,
+      req.body.bankCode ?? req.body.bank_code,
+      req.body.accountId ?? req.body.account_id,
+      req.body.invoiceId ?? req.body.invoice_id,
+    );
   }
 
   @UseGuards(AuthGuard("jwt-user"), UserGuard)
   @Post("confirm")
   confirmVA(@Req() req: any) {
-    return this.service.confirmPayment(req.user.id);
+    return this.service.confirmPayment(req.user.id, req.body?.bankCode, req.body?.accountId, req.body?.invoiceId);
   }
 
   // =================================================
@@ -43,7 +49,7 @@ export class VAController {
   // =================================================
   @UseGuards(AuthGuard("jwt-user"), UserGuard)
   @Get("status")
-  getStatus(@Req() req: any) {
-    return this.service.getStatus(req.user.id);
+  getStatus(@Req() req: any, @Query("invoiceId") invoiceId?: string) {
+    return this.service.getStatus(req.user.id, invoiceId);
   }
 }

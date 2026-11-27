@@ -1,22 +1,24 @@
-//=====================================================================================
-// apps\api\src\settings\notifications\controllers\notifications.controller.ts
-//=====================================================================================
+import { Body, Controller, ForbiddenException, Get, Post, Req, UseGuards } from "@nestjs/common";
+import { AuthGuard } from "@nestjs/passport";
+import { UpdateNotificationSettingsDto } from "../dto/notifications.dto";
+import { NotificationsService } from "../services/notifications.service";
 
-import { Controller, Get, Post, Body } from '@nestjs/common';
-import { NotificationsService } from '../services/notifications.service';
-import { UpdateNotificationSettingsDto } from '../dto/notifications.dto';
+type AdminRequest = { user: { id: string; isSuperAdmin: boolean } };
 
-@Controller('pengaturan/notifications')
+@UseGuards(AuthGuard("jwt-admin"))
+@Controller("pengaturan/notifications")
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
 
-  @Get('settings')
-  async getSettings() {
+  @Get("settings")
+  getSettings(@Req() request: AdminRequest) {
+    if (!request.user.isSuperAdmin) throw new ForbiddenException();
     return this.service.getSettings();
   }
 
-  @Post('settings/update')
-  async updateSettings(@Body() dto: UpdateNotificationSettingsDto) {
-    return this.service.updateSettings(dto);
+  @Post("settings/update")
+  updateSettings(@Req() request: AdminRequest, @Body() dto: UpdateNotificationSettingsDto) {
+    if (!request.user.isSuperAdmin) throw new ForbiddenException();
+    return this.service.updateSettings(dto, request.user.id);
   }
 }

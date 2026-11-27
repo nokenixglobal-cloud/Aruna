@@ -7,12 +7,12 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { CompanyStruktur } from "./entities/struktur.entity";
 import { StrukturService } from "./struktur.service";
 import { StrukturController } from "./struktur.controller";
-import { ApprovalModule } from "../../approvals/approval.module";
+import { ApprovalEngineModule } from "../../core/approval-engine/approval-engine.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([CompanyStruktur]),
-    ApprovalModule, // ✅ supaya ApprovalService bisa di-inject
+    ApprovalEngineModule,
   ],
   providers: [StrukturService],
   controllers: [StrukturController],

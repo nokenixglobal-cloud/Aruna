@@ -16,7 +16,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { CompanyGuard } from "../../../company.guard";
+import { CompanyGuard } from "../../../../system/guards/company.guard";
 
 import { ExpenseTypesService } from "../services/expense-types.service";
 import { CreateExpenseTypeDto } from "../dto/create-expense-type.dto";

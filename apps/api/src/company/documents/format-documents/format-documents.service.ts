@@ -8,7 +8,7 @@ import { Repository } from "typeorm";
 
 import { FormatDocument } from "./entities/format-document.entity";
 import { AssignFormatDto } from "./dto/assign-format.dto";
-import { TemplateDocument } from "../../../system/settings/templates/entities/template.entity";
+import { TemplateDocument } from "../../../master/template-documents/entities/template.entity";
 
 @Injectable()
 export class FormatDocumentsService {

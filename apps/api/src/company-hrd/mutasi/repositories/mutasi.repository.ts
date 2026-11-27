@@ -15,12 +15,6 @@ export class MutasiRepository {
     private readonly dataSource: DataSource,
   ) {}
 
-  /* ================= CREATE ================= */
-  async createMutasi(data: Partial<Mutasi>) {
-    const entity = this.repo.create(data);
-    return this.repo.save(entity);
-  }
-
   /* ================= LIST ================= */
   async list(companyId: string) {
     return this.repo.find({
@@ -78,80 +72,4 @@ export class MutasiRepository {
     return result[0] ?? null;
   }
 
-  /* ================= FIND BY ID ================= */
-  async findById(companyId: string, id: string) {
-    return this.repo.findOne({
-      where: { company_id: companyId, id },
-    });
-  }
-
-  /* ================= UPDATE STATUS ================= */
-  async updateStatus(
-    companyId: string,
-    id: string,
-    status: 'approved' | 'rejected',
-  ) {
-    const mutasi = await this.repo.findOne({
-      where: { company_id: companyId, id },
-    });
-
-    if (!mutasi) return null;
-
-    mutasi.status = status;
-    mutasi.updated_at = new Date();
-
-    return this.repo.save(mutasi);
-  }
-
-  /* ================= UPDATE MANPOWER POSITION ================= */
-  async updateManpowerPosition(params: {
-    companyId: string;
-    manpowerId: string;
-    jabatanId: string;
-    unitUsahaId?: string | null;
-    penempatanType: 'company' | 'unit';
-  }) {
-    await this.dataSource.query(
-      `
-      UPDATE companies.company_manpower
-      SET
-        jabatan_id = $1,
-        unit_usaha_id = $2,
-        penempatan_type = $3,
-        updated_at = now()
-      WHERE id = $4
-        AND company_id = $5
-      `,
-      [
-        params.jabatanId,
-        params.unitUsahaId ?? null,
-        params.penempatanType,
-        params.manpowerId,
-        params.companyId,
-      ],
-    );
-  }
-
-  /* ================= CREATE APPROVAL ================= */
-  async createApproval(params: {
-    companyId: string;
-    entityId: string;
-    requestedBy: string;
-  }) {
-    await this.dataSource.query(
-      `
-      INSERT INTO companies.approvals
-        (company_id, entity_type, entity_id, status, requested_by, note)
-      SELECT $1, 'company_mutasi', $2, 'pending', $3, 'Pengajuan Mutasi'
-      WHERE NOT EXISTS (
-        SELECT 1
-        FROM companies.approvals
-        WHERE entity_type = 'company_mutasi'
-          AND entity_id = $2
-          AND status = 'pending'
-      )
-      `,
-      [params.companyId, params.entityId, params.requestedBy],
-    );
-  }
 }

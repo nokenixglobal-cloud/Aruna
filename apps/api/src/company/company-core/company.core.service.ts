@@ -1,16 +1,21 @@
 //=========================================================
-// apps\api\src\company\company-core\company.core.service.ts
+// apps\api\src\company\company-core\company.core.service.ts sector_id
 //=========================================================
 
-import { Injectable, BadRequestException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  BadRequestException,
+} from "@nestjs/common";
+
 import { Pool } from "pg";
 
 @Injectable()
 export class CompanyCoreService {
-  private pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
-
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
   // =======================================================
   // GET COMPANY BY USER (UNTUK ADMIN / PROFILE / DETAIL)
   // =======================================================
@@ -26,6 +31,7 @@ export class CompanyCoreService {
         c.tagline,
         c.company_type_kode,
         c.company_address,
+        c.postal_code,
         c.company_email,
         c.no_telp,
         c.company_logo,
@@ -133,12 +139,16 @@ export class CompanyCoreService {
     for (const unit of unitsRes.rows) {
       const sectorsRes = await this.pool.query(
         `
-        SELECT 
-          cs.sector_uuid,
-          bu.nama AS sector_name
+        SELECT
+          cs.bidang_usaha_id AS sector_id,
+          bu.icon AS icon,
+          COALESCE(
+            bu.nama,
+            cs.sector_name
+          ) AS sector_name
         FROM companies.company_sectors cs
-        LEFT JOIN operations.bidang_usaha bu
-          ON bu.sector_uuid = cs.sector_uuid
+        LEFT JOIN master.bidang_usaha bu
+          ON bu.id = cs.bidang_usaha_id
         WHERE cs.unit_uuid = $1
         `,
         [unit.unit_uuid]
@@ -149,6 +159,102 @@ export class CompanyCoreService {
 
     company.units = unitsRes.rows;
 
+    return company;
+  }
+
+  async getIdentity(companyId: string) {
+    if (!companyId) throw new BadRequestException("company_id wajib");
+    const result = await this.pool.query(`
+      SELECT c.id, c.company_name, c.code, c.status, c.company_address, c.postal_code,
+             (SELECT cl.nomor FROM companies.company_legalities cl WHERE cl.company_id = c.id AND cl.source_key = 'npwp' AND cl.deleted_at IS NULL LIMIT 1) AS npwp,
+             (SELECT cl.nomor FROM companies.company_legalities cl WHERE cl.company_id = c.id AND cl.source_key = 'nib' AND cl.deleted_at IS NULL LIMIT 1) AS nib,
+             c.company_email, c.no_telp, c.company_logo, c.company_type_kode,
+             ct.nama AS company_type_name, c.tagline,
+             c.provinsi_id, p.name AS provinsi_name,
+             c.kabupaten_id, k.name AS kabupaten_name,
+             c.kecamatan_id, kc.name AS kecamatan_name,
+             c.desa_id, d.name AS desa_name,
+             c.website, c.instagram, c.facebook, c.tiktok,
+             c.is_active, c.legalitas_status, c.tax_status, c.verified_at, c.updated_at,
+             c.latitude, c.longitude
+      FROM companies.company c
+      LEFT JOIN settings.company_types ct ON ct.kode = c.company_type_kode
+      LEFT JOIN wilayah.provinsi p ON p.id = c.provinsi_id
+      LEFT JOIN wilayah.kabupaten k ON k.id = c.kabupaten_id
+      LEFT JOIN wilayah.kecamatan kc ON kc.id = c.kecamatan_id
+      LEFT JOIN wilayah.desa d ON d.id = c.desa_id
+      WHERE c.id = $1
+      LIMIT 1
+    `, [companyId]);
+    return result.rows[0] ?? null;
+  }
+
+  async updateIdentity(companyId: string, dto: any) {
+    if (!companyId) throw new BadRequestException("company_id wajib");
+    const companyName = String(dto?.company_name ?? "").trim();
+    const companyType = String(dto?.company_type_kode ?? "").trim();
+    const provinceId = String(dto?.provinsi_id ?? "").trim();
+    const kabupatenId = String(dto?.kabupaten_id ?? "").trim();
+    const postalCode = String(dto?.postal_code ?? "").trim();
+    const latitude = dto?.latitude == null ? null : Number(dto.latitude);
+    const longitude = dto?.longitude == null ? null : Number(dto.longitude);
+    if ((latitude == null) !== (longitude == null)) {
+      throw new BadRequestException("Latitude dan longitude harus diisi bersama.");
+    }
+    if (latitude != null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) {
+      throw new BadRequestException("Latitude harus berada di antara -90 dan 90.");
+    }
+    if (longitude != null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) {
+      throw new BadRequestException("Longitude harus berada di antara -180 dan 180.");
+    }
+    if (companyName.length < 2 || !companyType || !provinceId || !kabupatenId || !String(dto?.company_address ?? "").trim() || !/^\d{5}$/.test(postalCode)) {
+      throw new BadRequestException("Nama, bentuk badan usaha, alamat, wilayah, dan kode pos 5 digit wajib dilengkapi.");
+    }
+    const updated = await this.pool.query(`
+      UPDATE companies.company SET
+        company_name = $2,
+        company_type_kode = $3,
+        tagline = NULLIF($4, ''),
+        company_email = NULLIF($5, ''),
+        no_telp = NULLIF($6, ''),
+        company_address = NULLIF($7, ''),
+        postal_code = $8,
+        provinsi_id = $9,
+        kabupaten_id = $10,
+        kecamatan_id = NULLIF($11, ''),
+        desa_id = NULLIF($12, ''),
+        website = NULLIF($13, ''),
+        instagram = NULLIF($14, ''),
+        facebook = NULLIF($15, ''),
+        tiktok = NULLIF($16, ''),
+        latitude = COALESCE($17, latitude),
+        longitude = COALESCE($18, longitude),
+        updated_at = NOW()
+      WHERE id = $1
+      RETURNING id
+    `, [
+      companyId,
+      companyName,
+      companyType,
+      String(dto?.tagline ?? "").trim(),
+      String(dto?.company_email ?? "").trim(),
+      String(dto?.no_telp ?? "").trim(),
+      String(dto?.company_address ?? "").trim(),
+      postalCode,
+      provinceId,
+      kabupatenId,
+      String(dto?.kecamatan_id ?? "").trim(),
+      String(dto?.desa_id ?? "").trim(),
+      String(dto?.website ?? "").trim(),
+      String(dto?.instagram ?? "").trim(),
+      String(dto?.facebook ?? "").trim(),
+      String(dto?.tiktok ?? "").trim(),
+      latitude,
+      longitude,
+    ]);
+    if (!updated.rows.length) throw new BadRequestException("Data perusahaan tidak ditemukan.");
+    const company = await this.getIdentity(companyId);
+    if (!company) throw new BadRequestException("Data perusahaan tidak ditemukan.");
     return company;
   }
 
@@ -192,6 +298,9 @@ export class CompanyCoreService {
             u.unit_logo,
             u.slug,
             u.user_id,
+            u.is_active,
+            u.deactivated_at,
+            u.company_deactivated_at,
             us.is_published AS settings_is_published,
             u.created_at,
             u.updated_at
@@ -207,11 +316,13 @@ export class CompanyCoreService {
     // Ambil bidang usaha per unit dari operations.bidang_usaha
     for (const unit of units) {
       const sectorsRes = await this.pool.query(`
-        SELECT cs.sector_uuid,
-              bu.nama AS sector_name
+        SELECT
+          cs.bidang_usaha_id AS sector_id,
+          bu.icon AS icon,
+          bu.nama AS sector_name
         FROM companies.company_sectors cs
-        LEFT JOIN operations.bidang_usaha bu
-          ON bu.sector_uuid = cs.sector_uuid
+        LEFT JOIN master.bidang_usaha bu
+          ON bu.id = cs.bidang_usaha_id
         WHERE cs.unit_uuid = $1
       `, [unit.unit_uuid]);
 
@@ -261,6 +372,7 @@ export class CompanyCoreService {
         company_email     = COALESCE($5, company_email),
         no_telp           = COALESCE($6, no_telp),
         company_address   = COALESCE($7, company_address),
+        postal_code       = COALESCE($16, postal_code),
         provinsi_id       = COALESCE($8, provinsi_id),
         kabupaten_id      = COALESCE($9, kabupaten_id),
         kecamatan_id      = COALESCE($10, kecamatan_id),
@@ -289,6 +401,7 @@ export class CompanyCoreService {
         dto.instagram,
         dto.tiktok,
         dto.website,
+        dto.postal_code,
       ]
     );
 
@@ -332,16 +445,16 @@ async getTenantCompanies() {
       COALESCE(
         json_agg(
           DISTINCT jsonb_build_object(
-            'sector_uuid', cs.sector_uuid,
-            'sector_name', cs.sector_name,
+            'sector_id', cs.bidang_usaha_id,
+            'sector_name', cs.name,
             'unit_uuid', cs.unit_uuid
           )
-        ) FILTER (WHERE cs.sector_uuid IS NOT NULL),
+        ) FILTER (WHERE cs.bidang_usaha_id IS NOT NULL),
         '[]'
       ) AS bidang_list,
 
       -- BIDANG COUNT
-      COUNT(DISTINCT cs.sector_uuid) AS bidang_count
+      COUNT(DISTINCT cs.bidang_usaha_id) AS bidang_count
 
     FROM companies.company c
 
@@ -356,6 +469,9 @@ async getTenantCompanies() {
     -- BIDANG
     LEFT JOIN companies.company_sectors cs
       ON cs.unit_uuid = cu.unit_uuid
+
+    LEFT JOIN master.bidang_usaha bu
+      ON bu.id = cs.bidang_usaha_id
 
     -- PAYMENT
     LEFT JOIN system.system_invoices i

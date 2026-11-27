@@ -4,16 +4,19 @@
 
 import {
   Injectable,
+  Inject,
   BadRequestException,
   NotFoundException,
-} from '@nestjs/common';
-import { Pool } from 'pg';
+} from "@nestjs/common";
+
+import { Pool } from "pg";
 
 @Injectable()
 export class LemburService {
-  private pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   /* ===================================================== */
   /* APPROVE LEMBUR */

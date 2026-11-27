@@ -1,10 +1,13 @@
 //=================================================
-// apps\api\src\wilayah\wilayah.service.ts
+// apps/api/src/wilayah/wilayah.service.ts
 //=================================================
 
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import {
+  Repository,
+  ILike,
+} from "typeorm";
 
 import { Provinsi } from "./entities/provinsi.entity";
 import { Kabupaten } from "./entities/kabupaten.entity";
@@ -27,34 +30,112 @@ export class WilayahService {
     private readonly desaRepo: Repository<Desa>,
   ) {}
 
-  // ================= PROVINSI =================
+  // =====================================================
+  // PROVINSI
+  // =====================================================
+
   getProvinsi() {
     return this.provinsiRepo.find({
-      order: { name: "ASC" },
+      order: {
+        name: "ASC",
+      },
     });
   }
 
-  // ================= KABUPATEN =================
-  getKabupatenByProvinsi(provinsi_id: string) {
+  // =====================================================
+  // KABUPATEN / KOTA
+  //
+  // Bisa digunakan:
+  //
+  // 1. Berdasarkan provinsi
+  //    /wilayah/kabupaten?provinsi_id=xxx
+  //
+  // 2. Global + pencarian
+  //    /wilayah/kabupaten?search=bandung
+  //
+  // 3. Semua kabupaten/kota
+  //    /wilayah/kabupaten
+  // =====================================================
+
+  getKabupaten(
+    provinsi_id?: string,
+    search?: string,
+  ) {
+    const where: any = {};
+
+    if (provinsi_id?.trim()) {
+      where.provinsi_id =
+        provinsi_id.trim();
+    }
+
+    if (search?.trim()) {
+      where.name = ILike(
+        `%${search.trim()}%`,
+      );
+    }
+
     return this.kabupatenRepo.find({
-      where: { provinsi_id },
-      order: { name: "ASC" },
+      where,
+      order: {
+        name: "ASC",
+      },
+      // A selected province has a manageable, complete list; without a
+      // province, keep the global search response capped.
+      take: provinsi_id?.trim() ? undefined : 20,
     });
   }
 
-  // ================= KECAMATAN =================
-  getKecamatanByKabupaten(kabupaten_id: string) {
+  // =====================================================
+  // KABUPATEN BERDASARKAN PROVINSI
+  //
+  // Dipertahankan agar endpoint / fitur lama
+  // tetap kompatibel.
+  // =====================================================
+
+  getKabupatenByProvinsi(
+    provinsi_id: string,
+  ) {
+    return this.kabupatenRepo.find({
+      where: {
+        provinsi_id,
+      },
+      order: {
+        name: "ASC",
+      },
+    });
+  }
+
+  // =====================================================
+  // KECAMATAN
+  // =====================================================
+
+  getKecamatanByKabupaten(
+    kabupaten_id: string,
+  ) {
     return this.kecamatanRepo.find({
-      where: { kabupaten_id },
-      order: { name: "ASC" },
+      where: {
+        kabupaten_id,
+      },
+      order: {
+        name: "ASC",
+      },
     });
   }
 
-  // ================= DESA =================
-  getDesaByKecamatan(kecamatan_id: string) {
+  // =====================================================
+  // DESA
+  // =====================================================
+
+  getDesaByKecamatan(
+    kecamatan_id: string,
+  ) {
     return this.desaRepo.find({
-      where: { kecamatan_id },
-      order: { name: "ASC" },
+      where: {
+        kecamatan_id,
+      },
+      order: {
+        name: "ASC",
+      },
     });
   }
 }

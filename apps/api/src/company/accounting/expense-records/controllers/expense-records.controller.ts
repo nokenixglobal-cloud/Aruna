@@ -14,7 +14,7 @@ import {
 } from "@nestjs/common";
 
 import { AuthGuard } from "@nestjs/passport";
-import { CompanyGuard } from "../../../company.guard";
+import { CompanyGuard } from "../../../../system/guards/company.guard";
 
 import { ExpenseRecordsService } from "../services/expense-records.service";
 import { CreateExpenseRecordDto } from "../dto/create-expense.records";

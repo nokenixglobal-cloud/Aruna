@@ -1,104 +1,176 @@
 //=======================================
-// apps\web\app\(auth)\welcome\layout.tsx
+// apps/web/app/(auth)/welcome/layout.tsx
 //=======================================
 
 "use client";
 
-import Image from "next/image";
 import React from "react";
+import { usePathname } from "next/navigation";
+import { Check, ShieldCheck, Store } from "lucide-react";
+
+import AuthHeader from "@/components/auth/AuthHeader";
+import PublicFooter from "@/components/public/footer/PublicFooter";
+import { OnboardingGuide } from "@/components/onboarding/OnboardingGuide";
 
 export default function WelcomeLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const standardTenantWelcome = pathname === "/welcome/tenant";
   return (
-    <div className="min-h-screen bg-white text-[var(--fg)] flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
 
-      {/* ================= HEADER ================= */}
-      <header className="h-[72px] bg-white border-b">
-        <div className="h-full max-w-7xl mx-auto px-6 flex items-center justify-between">
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
-          {/* LEFT : BRAND */}
-          <div className="flex items-center gap-3">
-            <Image
-              src="/company/logo-app.png"
-              alt="PT Aruna Nokenix Global"
-              width={40}
-              height={40}
-              priority
-            />
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-wide">
-                ARUNA
-              </span>
-              <span className="text-[11px] text-[var(--text-soft)]">
-                Business Operating System
-              </span>
-            </div>
-          </div>
+      <AuthHeader />
 
-          {/* RIGHT : STATUS */}
-          <div className="hidden md:flex items-center gap-2 text-xs text-green-600 font-semibold">
-            <span className="w-2 h-2 rounded-full bg-green-500"></span>
-            Akun & Perusahaan Telah Aktif
-          </div>
 
-        </div>
-      </header>
+      {/* =================================================
+          MAIN
+      ================================================= */}
 
-      {/* ================= MAIN ================= */}
-      <main className="flex-1 bg-[var(--brand-primary)]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 px-6 py-16">
+      <main
+        className="
+          relative
+          flex-1
+          overflow-hidden
+          bg-[var(--bg)]
+          transition-colors
+          duration-300
+        "
+      >
 
-          {/* ================= LEFT : CONGRATS & ROLE ================= */}
-          <section className="hidden lg:flex flex-col justify-center text-white">
+        {/* =================================================
+            PRIMARY GLOW
+        ================================================= */}
 
-            <h1 className="text-4xl font-bold leading-tight">
-              Selamat Datang<br />
-              Pemilik Usaha Aruna
-            </h1>
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -left-40
+            top-20
+            h-96
+            w-96
+            rounded-full
+            bg-[var(--primary)]
+            opacity-[0.08]
+            blur-3xl
+          "
+        />
 
-            <p className="mt-4 text-lg text-white/90 max-w-xl">
-              Akun Anda telah <strong>resmi disetujui</strong> oleh sistem.
-              Anda kini berperan sebagai <strong>Owner</strong>,
-              dan perusahaan yang Anda daftarkan telah aktif sebagai
-              <strong> Tenant Bisnis</strong> di dalam ekosistem Aruna.
-            </p>
+        {/* =================================================
+            ACCENT GLOW
+        ================================================= */}
 
-            {/* ROLE INFO */}
-            <div className="mt-8 space-y-3 text-sm text-white/85">
-              <p className="font-semibold">
-                Status Anda Sekarang:
-              </p>
-              <ul className="space-y-2">
-                <li>✔️ Pemilik Sistem Dashboard Usaha</li>
-                <li>✔️ Kontrol penuh atas unit & tim</li>
-                <li>✔️ Akses fitur premium & laporan</li>
-                <li>✔️ Siap mengembangkan usaha secara profesional</li>
-              </ul>
-            </div>
+        <div
+          className="
+            pointer-events-none
+            absolute
+            -right-40
+            bottom-20
+            h-96
+            w-96
+            rounded-full
+            bg-[var(--accent)]
+            opacity-[0.08]
+            blur-3xl
+          "
+        />
 
-            {/* NEXT */}
-            <div className="mt-10 text-sm text-white/80 max-w-md">
-              Langkah selanjutnya adalah memasuki dashboard utama
-              untuk mulai mengelola usaha, tim, keuangan,
-              serta seluruh operasional bisnis Anda.
+        {/* =================================================
+            CONTENT
+        ================================================= */}
+
+        <div
+          className="
+            relative
+            z-10
+            mx-auto
+            grid
+            min-h-[calc(100vh-180px)]
+            max-w-7xl
+            grid-cols-1
+            items-start
+            gap-12
+            px-6
+            pt-6
+            pb-12
+            sm:px-8
+            lg:grid-cols-2
+            lg:px-10
+            lg:py-12
+          "
+        >
+
+          {/* ===============================================
+              LEFT : WELCOME & SETUP GUIDE
+          =============================================== */}
+
+          <section
+            className="
+              hidden
+              lg:flex
+            "
+          >
+            {standardTenantWelcome ? (
+              <div className="my-auto w-full rounded-[28px] border border-[var(--border-soft)] bg-[var(--card)]/80 p-7 shadow-xl backdrop-blur-xl sm:p-9">
+                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary-soft)] text-[var(--primary)]"><Store size={23} /></div>
+                <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[var(--primary)]">Dashboard Standar</p>
+                <h2 className="mt-3 text-3xl font-bold leading-tight text-[var(--fg)]">Usaha Anda siap melangkah lebih jauh.</h2>
+                <p className="mt-3 text-sm leading-6 text-[var(--text-soft)]">Pengajuan usaha dan identitas telah ditinjau. Sekarang Anda dapat mulai menata toko dan aktivitas penjualan di Aruna.</p>
+                <div className="mt-7 space-y-3">
+                  {["Persetujuan Super Admin tercatat", "Toko standar telah aktif", "Akses dashboard siap digunakan"].map((item) => (
+                    <div key={item} className="flex items-center gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)] px-3 py-3 text-xs font-medium text-[var(--text-soft)]"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><Check size={14} /></span>{item}</div>
+                  ))}
+                </div>
+                <div className="mt-7 flex items-center gap-2 text-[10px] font-semibold text-[var(--text-soft)]"><ShieldCheck size={14} className="text-[var(--primary)]" />Akses usaha sesuai persetujuan tenant standar</div>
+              </div>
+            ) : <OnboardingGuide />}
+          </section>
+
+
+          {/* ===============================================
+              RIGHT : PAGE CONTENT
+          =============================================== */}
+
+            <section
+              className="
+                flex
+                w-full
+                items-start
+                justify-center
+              "
+            >
+            <div className="w-full max-w-xl">
+              {children}
             </div>
           </section>
 
-          {/* ================= RIGHT : PAGE CONTENT ================= */}
-          <section className="flex justify-center items-center">
-            {children}
-          </section>
-
         </div>
+
       </main>
 
-      {/* ================= FOOTER ================= */}
-      <footer className="bg-white px-6 py-6 text-center text-xs text-[var(--text-muted)]">
-        © {new Date().getFullYear()} PT. Aruna Nokenix Global ·
-        Sistem Operasi Bisnis Terintegrasi
+
+      {/* =================================================
+          FOOTER
+      ================================================= */}
+
+      <footer
+        className="
+          border-t
+          border-[var(--border-soft)]
+          bg-[var(--surface)]
+          text-[var(--fg)]
+          transition-colors
+          duration-300
+        "
+      >
+        <PublicFooter />
       </footer>
 
     </div>

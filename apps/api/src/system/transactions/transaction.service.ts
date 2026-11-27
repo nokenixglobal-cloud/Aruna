@@ -2,7 +2,12 @@
 // apps\api\src\system\transactions\transaction.service.ts
 //==================================================================
 
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+} from "@nestjs/common";
+
 import { Pool, PoolClient } from "pg";
 
 // =========================================================
@@ -39,9 +44,10 @@ interface CreateTrxDTO {
 
 @Injectable()
 export class TransactionService {
-  private readonly pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   // =========================================================
   // CREATE TRANSACTION (ATOMIC & VERIFIED)

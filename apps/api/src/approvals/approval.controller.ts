@@ -1,5 +1,5 @@
 //==============================================
-// apps\api\src\approvals\approval.controller.ts
+// apps/api/src/approvals/approval.controller.ts
 //==============================================
 
 import {
@@ -11,111 +11,221 @@ import {
   Get,
   Query,
   UseGuards,
-} from '@nestjs/common';
+} from "@nestjs/common";
 
-import { ApprovalService } from './approval.service';
-import { ApproveDto } from './dto/approve.dto';
-import { ApproverGuard } from '../guards/approver.guard';
-import { AuthGuard } from '@nestjs/passport';
-import { AnggotaMutasiService } from '../koperasi/anggota-mutasi/anggota-mutasi.service';
+import { ApprovalService } from "./approval.service";
+import { ApproveDto } from "./dto/approve.dto";
 
+import { ApproverGuard } from "./guards/approver.guard";
 
-@UseGuards(AuthGuard('jwt-user'))
-@Controller('approvals')
+import { AuthContextGuard } from "../system/guards/auth-context.guard";
+
+/* =====================================================
+   CONTROLLER
+
+   AuthContextGuard:
+   - autentikasi user/admin
+   - menentukan authentication context
+   - System → System Company aktif
+   - Company → user.company_id
+
+   ApproverGuard:
+   - memastikan user boleh mengakses
+     endpoint approval
+===================================================== */
+
+@UseGuards(
+  AuthContextGuard,
+)
+@Controller(
+  "approvals",
+)
 export class ApprovalController {
+
   constructor(
-    private readonly service: ApprovalService,
-    private readonly anggotaMutasiService: AnggotaMutasiService,
+    private readonly service:
+      ApprovalService,
   ) {}
 
-  // =================================================
-  // REQUEST APPROVAL (USER)
-  // =================================================
+  /* ===================================================
+     REQUEST APPROVAL
+
+     Semua request menggunakan company context
+     yang sudah dibentuk oleh AuthContextGuard.
+  =================================================== */
+
   @Post()
   request(
-    @Req() req,
-    @Body() dto: ApproveDto,
+    @Req()
+    req: any,
+
+    @Body()
+    dto: ApproveDto,
   ) {
+
     return this.service.request(
-      req.user.company_id,
+      req.companyId,
       req.user.id,
       dto,
     );
+
   }
 
-  // =================================================
-  // APPROVER ACTIONS
-  // =================================================
-  @UseGuards(ApproverGuard)
-  @Post(':id/approve')
-  async approve(
-    @Param('id') id: string,
-    @Req() req,
-    @Body('note') note?: string,
+  /* ===================================================
+     APPROVE
+  =================================================== */
+
+  @UseGuards(
+    ApproverGuard,
+  )
+  @Post(
+    ":id/approve",
+  )
+  approve(
+
+    @Param("id")
+    id: string,
+
+    @Req()
+    req: any,
+
+    @Body("note")
+    note?: string,
+
   ) {
 
-    const result = 
-    await this.service.approve(
+    return this.service.approve(
       id,
       req.user.id,
+      req.companyId,
       note,
+      req.user,
     );
 
-    if (result.entity_type === 'anggota_mutasi') {
-      await this.anggotaMutasiService.approve(result.entity_id);
-    }
-
-    return result;
   }
 
-  @UseGuards(ApproverGuard)
-  @Post(':id/reject')
+  // Super Admin review of Company onboarding documents is a system decision,
+  // separate from a company's operational approval workflow.
+  @Post("system/company-verification/:id/approve")
+  approveCompanyVerification(@Param("id") id: string, @Req() req: any, @Body("note") note?: string) {
+    return this.service.decideCompanyVerification(id, req.user, "approve", note);
+  }
+
+  @Post("system/company-verification/:id/reject")
+  rejectCompanyVerification(@Param("id") id: string, @Req() req: any, @Body("note") note?: string) {
+    return this.service.decideCompanyVerification(id, req.user, "reject", note);
+  }
+
+  /* ===================================================
+     REJECT
+  =================================================== */
+
+  @UseGuards(
+    ApproverGuard,
+  )
+  @Post(
+    ":id/reject",
+  )
   reject(
-    @Param('id') id: string,
-    @Req() req,
-    @Body('note') note?: string,
+
+    @Param("id")
+    id: string,
+
+    @Req()
+    req: any,
+
+    @Body("note")
+    note?: string,
+
   ) {
+
     return this.service.reject(
       id,
       req.user.id,
+      req.companyId,
       note,
+      req.user,
     );
+
   }
 
-  // =================================================
-  // LIST & DETAIL
-  // =================================================
-  @UseGuards(ApproverGuard)
-  @Get('pending')
-  listPending(@Req() req) {
+  /* ===================================================
+     LIST PENDING
+  =================================================== */
+
+  @UseGuards(
+    ApproverGuard,
+  )
+  @Get(
+    "pending",
+  )
+  listPending(
+    @Req()
+    req: any,
+  ) {
+
     return this.service.listPending(
-      req.user.company_id,
+      req.companyId,
+      req.user,
     );
+
   }
 
-  @UseGuards(ApproverGuard)
+  /* ===================================================
+     LIST
+  =================================================== */
+
+  @UseGuards(
+    ApproverGuard,
+  )
   @Get()
   list(
-    @Req() req,
-    @Query('status') status?: string,
-    @Query('entity_type') entityType?: string,
+
+    @Req()
+    req: any,
+
+    @Query("status")
+    status?: string,
+
+    @Query("entity_type")
+    entityType?: string,
+
   ) {
+
     return this.service.list(
-      req.user.company_id,
+      req.companyId,
       status,
       entityType,
+      req.user,
     );
+
   }
 
-  @UseGuards(ApproverGuard)
-  @Get(':id')
+  /* ===================================================
+     DETAIL
+  =================================================== */
+
+  @UseGuards(
+    ApproverGuard,
+  )
+  @Get(
+    ":id",
+  )
   detail(
-    @Param('id') id: string,
-    @Req() req,
+
+    @Param("id")
+    id: string,
+
+    @Req()
+    req: any,
+
   ) {
+
     return this.service.detail(
       id,
-      req.user.company_id,
+      req.companyId,
+      req.user,
     );
+
   }
 }

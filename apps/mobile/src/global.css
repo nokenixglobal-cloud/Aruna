@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  --font-display:
+    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+    Segoe UI Symbol, Noto Color Emoji;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+
+  /* Shared web palette defaults; ThemeProvider updates these at runtime. */
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --border-soft: #e5e7eb;
+  --brand-primary: #10b981;
+  --brand-primary-hover: #047857;
+  --brand-primary-soft: rgba(16, 185, 129, 0.12);
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-primary-hover);
+  --secondary-foreground: #ffffff;
+  --accent: #6ee7b7;
+  --accent-foreground: #064e3b;
+  --theme-primary: var(--primary);
+  --theme-secondary: var(--secondary);
+  --theme-accent: var(--accent);
+  --theme-primary-foreground: var(--primary-foreground);
+  --theme-secondary-foreground: var(--secondary-foreground);
+  --theme-accent-foreground: var(--accent-foreground);
+  --text-soft: rgba(15, 23, 42, 0.72);
+  --text-muted: rgba(15, 23, 42, 0.58);
+  --input-label: #1e293b;
+  --input-text: #0f172a;
+  --input-placeholder: #64748b;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #0ea5e9;
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --chart-text-color: #111827;
+  --chart-grid-color: rgba(0, 0, 0, 0.1);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #020617;
+  --fg: #f8fafc;
+  --card: #0f172a;
+  --border: #334155;
+  --surface: #020617;
+  --surface-soft: #0f172a;
+  --border-soft: #334155;
+  --text-soft: rgba(248, 250, 252, 0.65);
+  --text-muted: rgba(248, 250, 252, 0.45);
+  --input-label: #cbd5e1;
+  --input-text: #f8fafc;
+  --input-placeholder: #64748b;
+  --chart-text-color: #ffffff;
+  --chart-grid-color: rgba(255, 255, 255, 0.15);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}

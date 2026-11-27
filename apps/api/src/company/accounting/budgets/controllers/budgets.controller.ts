@@ -16,13 +16,13 @@ import {
 
 import { AuthGuard } from "@nestjs/passport";
 
-import { CompanyGuard } from "../../../company.guard";
+import { CompanyGuard } from "../../../../system/guards/company.guard";
 import { BudgetsService } from "../services/budgets.service";
 
 import { CreateBudgetDto } from "../dto/create-budget.dto";
 import { ReviseBudgetDto } from "../dto/revise-budget.dto";
 
-import { OwnerPasswordGuard } from "../../../../guards/owner-password.guard";
+import { OwnerPasswordGuard } from "../../../../system/guards/owner-password.guard";
 
 @UseGuards(AuthGuard("jwt-user"), CompanyGuard)
 @Controller("company/accounting/budgets")
@@ -50,6 +50,24 @@ export class BudgetsController {
     });
   }
 
+
+  // ======================================================
+  // HISTORY BUDGET
+  // ======================================================
+  @Get(":id/history")
+  async getHistory(
+    @Param("id") id: string,
+    @Req() req: any,
+  ) {
+    return this.service.getHistory(
+      id,
+      {
+        company_id:
+          req.companyId,
+      },
+    );
+  }
+    
   // ======================================================
   // CREATE BUDGET
   // ======================================================
@@ -76,6 +94,36 @@ export class BudgetsController {
   }
 
   // ======================================================
+  // UPDATE EXISTING DRAFT
+  // ======================================================
+  @Put(":id")
+  async updateDraft(
+    @Param("id") id: string,
+    @Body() dto: CreateBudgetDto,
+    @Req() req: any,
+  ) {
+    return this.service.updateDraft(id, dto, {
+      company_id: req.companyId,
+    });
+  }
+
+
+  // ======================================================
+  // FINALIZE DRAFT BUDGET
+  // Draft → Active / Prepared
+  // ======================================================
+  @Post(":id/finalize")
+  async finalizeBudget(
+    @Param("id") id: string,
+    @Req() req: any,
+  ) {
+    return this.service.finalizeBudget(id, {
+      company_id: req.companyId,
+      user_id: String(req.user?.id ?? ""),
+    });
+  }
+    
+  // ======================================================
   // REVISE BUDGET
   // ======================================================
   @Post(":id/revise")
@@ -86,7 +134,7 @@ export class BudgetsController {
     @Req() req: any,
   ) {
 
-    if (!dto.items || dto.items.length === 0) {
+    if ((!dto.items || dto.items.length === 0) && (!dto.allocations || dto.allocations.length === 0)) {
       throw new BadRequestException(
         "Item revisi tidak boleh kosong",
       );
@@ -94,6 +142,7 @@ export class BudgetsController {
 
     return this.service.reviseBudget(id, dto, {
       company_id: req.companyId,
+      user_id: String(req.user?.id ?? ""),
     });
   }
 

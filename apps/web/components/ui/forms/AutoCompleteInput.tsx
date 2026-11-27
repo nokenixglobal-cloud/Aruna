@@ -1,19 +1,27 @@
 //===================================================
-// apps\web\components\ui\forms\AutoCompleteInput.tsx
+// apps/web/components/ui/forms/AutoCompleteInput.tsx
 //===================================================
 
 "use client";
 
-import { useEffect, useRef, useState, useLayoutEffect } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Check } from "lucide-react";
 import clsx from "clsx";
 
-export type AutoCompleteItem = Record<string, any>;
+export type AutoCompleteItem =
+  Record<string, any>;
 
 type Props<T extends AutoCompleteItem> = {
   label?: string;
   placeholder?: string;
+  icon?: ReactNode;
   value?: string | null;
   displayValue?: string;
 
@@ -24,21 +32,32 @@ type Props<T extends AutoCompleteItem> = {
   valueKey: keyof T;
   labelKey: keyof T;
 
-  /* 🔥 WAJIB ADA */
-  renderItem?: (item: T, active: boolean, selected: boolean) => React.ReactNode;
+  renderItem?: (
+    item: T,
+    active: boolean,
+    selected: boolean,
+  ) => React.ReactNode;
+
   searchKeys?: (keyof T)[];
 
   disabled?: boolean;
   minLength?: number;
 
-  onChange: (value: string | undefined, item?: T) => void;
+  onChange: (
+    value: string | undefined,
+    item?: T,
+  ) => void;
+
   onFocus?: () => void;
   onSelect?: (item: T) => void;
 };
 
-export default function AutoCompleteInput<T extends AutoCompleteItem>({
+export default function AutoCompleteInput<
+  T extends AutoCompleteItem
+>({
   label,
   placeholder = "Ketik di sini...",
+  icon,
   value,
   displayValue,
 
@@ -49,115 +68,283 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
   valueKey,
   labelKey,
 
-  renderItem,   
-  searchKeys, 
+  renderItem,
+  searchKeys,
 
   disabled,
   minLength = 0,
+
   onChange,
   onFocus,
   onSelect,
 }: Props<T>) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
 
-  const [mounted, setMounted] = useState(false);
-  const [input, setInput] = useState(displayValue || "");
-  const [allItems, setAllItems] = useState<T[]>([]);
-  const [filtered, setFiltered] = useState<T[]>([]);
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>(-1);
+  // =====================================================
+  // REFS
+  // =====================================================
 
-  useEffect(() => setMounted(true), []);
+  const inputRef =
+    useRef<HTMLInputElement>(null);
 
-  /* ================= CLICK OUTSIDE ================= */
+  const anchorRef =
+    useRef<HTMLDivElement>(null);
+
+  const listRef =
+    useRef<HTMLDivElement>(null);
+
+  // =====================================================
+  // STATE
+  // =====================================================
+
+  const [mounted, setMounted] =
+    useState(false);
+
+  const [input, setInput] =
+    useState(displayValue || "");
+
+  const [allItems, setAllItems] =
+    useState<T[]>([]);
+
+  const [filtered, setFiltered] =
+    useState<T[]>([]);
+
+  const [open, setOpen] =
+    useState(false);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const [activeIndex, setActiveIndex] =
+    useState(-1);
+
+  // =====================================================
+  // MOUNT
+  // =====================================================
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // =====================================================
+  // CLICK OUTSIDE
+  // =====================================================
+
   useEffect(() => {
     if (!open) return;
 
-    const handler = (e: MouseEvent) => {
-      const t = e.target as Node;
+    const handler = (
+      event: MouseEvent,
+    ) => {
+      const target =
+        event.target as Node;
+
       if (
-        inputRef.current?.contains(t) ||
-        listRef.current?.contains(t)
-      ) return;
+        inputRef.current?.contains(
+          target,
+        ) ||
+        listRef.current?.contains(
+          target,
+        )
+      ) {
+        return;
+      }
 
       setOpen(false);
     };
 
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener(
+      "mousedown",
+      handler,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handler,
+      );
+    };
   }, [open]);
 
-  /* ================= LOAD DATA ================= */
+  // =====================================================
+  // LOAD DATA
+  // =====================================================
+
   useEffect(() => {
     if (disabled) return;
 
-    // 🔥 MODE LOCAL (OPTIONS)
-    if (mode === "local" && options) {
+    // ---------------------------------------------------
+    // LOCAL
+    // ---------------------------------------------------
+
+    if (
+      mode === "local" &&
+      options
+    ) {
       setAllItems(options);
       return;
     }
 
-    // 🔥 MODE FETCH (DEFAULT - BACKWARD COMPATIBLE)
-    if (!fetchUrl) return;
+    // ---------------------------------------------------
+    // FETCH
+    // ---------------------------------------------------
+
+    if (!fetchUrl) {
+      setAllItems([]);
+      return;
+    }
+
+    let mountedRequest = true;
 
     setLoading(true);
-    fetch(fetchUrl, { credentials: "include", cache: "no-store" })
-      .then(res => res.json())
+
+    fetch(fetchUrl, {
+      credentials: "include",
+      cache: "no-store",
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(
+            "Gagal mengambil data.",
+          );
+        }
+
+        return res.json();
+      })
       .then((res) => {
-        const data = Array.isArray(res?.items)
-          ? res.items
-          : Array.isArray(res?.data)
-          ? res.data
-          : Array.isArray(res)
-          ? res
-          : [];
+        if (!mountedRequest) return;
+
+        const data =
+          Array.isArray(res?.items)
+            ? res.items
+            : Array.isArray(res?.data)
+              ? res.data
+              : Array.isArray(res)
+                ? res
+                : [];
 
         setAllItems(data);
 
+        // -----------------------------------------------
+        // RESTORE SELECTED VALUE
+        // -----------------------------------------------
+
         if (value) {
-          const found = data.find(
-            (i: any) => String(i[valueKey]) === String(value)
-          );
+          const found =
+            data.find(
+              (item: T) =>
+                String(
+                  item[valueKey],
+                ) ===
+                String(value),
+            );
 
           if (found) {
-            setInput(String(found[labelKey] ?? ""));
+            setInput(
+              String(
+                found[labelKey] ?? "",
+              ),
+            );
           }
         }
       })
-      .finally(() => setLoading(false));
-  }, [fetchUrl, disabled, mode, options]);
+      .catch(() => {
+        if (!mountedRequest) return;
 
-  /* ================= SYNC OPTIONS (WAJIB) ================= */
+        setAllItems([]);
+      })
+      .finally(() => {
+        if (mountedRequest) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mountedRequest = false;
+    };
+  }, [
+    fetchUrl,
+    disabled,
+    mode,
+    options,
+    value,
+    valueKey,
+    labelKey,
+  ]);
+
+  // =====================================================
+  // SYNC LOCAL OPTIONS
+  // =====================================================
+
   useEffect(() => {
-    if (mode === "local" && options) {
+    if (
+      mode === "local" &&
+      options
+    ) {
       setAllItems(options);
     }
-  }, [options, mode]);
+  }, [
+    options,
+    mode,
+  ]);
 
-  /* ================= SYNC INPUT ================= */
+  // =====================================================
+  // SYNC INPUT WITH VALUE
+  // =====================================================
+
   useEffect(() => {
     if (!value) {
       setInput("");
       return;
     }
 
-    if (!allItems.length) return;
+    if (!allItems.length) {
+      return;
+    }
 
-    const found = allItems.find(
-      (i) => String(i[valueKey]) === String(value)
-    );
+    const found =
+      allItems.find(
+        (item) =>
+          String(
+            item[valueKey],
+          ) === String(value),
+      );
 
     if (found) {
-      setInput(String(found[labelKey] ?? ""));
+      setInput(
+        String(
+          found[labelKey] ?? "",
+        ),
+      );
     }
-  }, [value, allItems, valueKey, labelKey]);
+  }, [
+    value,
+    allItems,
+    valueKey,
+    labelKey,
+  ]);
 
-  /* ================= FILTER ================= */
+  // =====================================================
+  // DISPLAY VALUE
+  // =====================================================
+
   useEffect(() => {
-    if (allItems.length === 0) {
+    if (
+      displayValue !== undefined &&
+      !value
+    ) {
+      setInput(displayValue);
+    }
+  }, [
+    displayValue,
+    value,
+  ]);
+
+  // =====================================================
+  // FILTER
+  // =====================================================
+
+  useEffect(() => {
+    if (!allItems.length) {
       setFiltered([]);
       setActiveIndex(-1);
       return;
@@ -165,47 +352,216 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
 
     if (input.length < minLength) {
       setFiltered(allItems);
-      setActiveIndex(0);
+      setActiveIndex(
+        allItems.length > 0
+          ? 0
+          : -1,
+      );
       return;
     }
 
-    const key = input.toLowerCase();
+    const keyword =
+      input.toLowerCase();
 
-    const f = allItems.filter((i) => {
-      if (!searchKeys || searchKeys.length === 0) {
-        return String(i?.[labelKey] ?? "").toLowerCase().includes(key);
-      }
+    const result =
+      allItems.filter(
+        (item) => {
 
-      return searchKeys.some((k) =>
-        String(i?.[k] ?? "").toLowerCase().includes(key)
+          if (
+            !searchKeys ||
+            searchKeys.length === 0
+          ) {
+            return String(
+              item?.[labelKey] ?? "",
+            )
+              .toLowerCase()
+              .includes(keyword);
+          }
+
+          return searchKeys.some(
+            (key) =>
+              String(
+                item?.[key] ?? "",
+              )
+                .toLowerCase()
+                .includes(keyword),
+          );
+        },
       );
-    });
 
-    setFiltered(f);
-    setActiveIndex(f.length > 0 ? 0 : -1);
-  }, [input, allItems, labelKey, minLength]);
+    setFiltered(result);
 
-  /* ================= SCROLL ================= */
+    setActiveIndex(
+      result.length > 0
+        ? 0
+        : -1,
+    );
+  }, [
+    input,
+    allItems,
+    labelKey,
+    minLength,
+    searchKeys,
+  ]);
+
+  // =====================================================
+  // SCROLL ACTIVE ITEM
+  // =====================================================
+
   useLayoutEffect(() => {
-    if (activeIndex < 0) return;
-    const el = listRef.current?.children[activeIndex] as HTMLElement;
-    el?.scrollIntoView({ block: "nearest" });
+    if (activeIndex < 0) {
+      return;
+    }
+
+    const element =
+      listRef.current
+        ?.children[
+          activeIndex
+        ] as HTMLElement | undefined;
+
+    element?.scrollIntoView({
+      block: "nearest",
+    });
   }, [activeIndex]);
 
-  const selectItem = (item: T) => {
-    setInput(String(item[labelKey]));
-    onChange(String(item[valueKey]), item);
-    if (onSelect) onSelect(item);
+  // =====================================================
+  // SELECT ITEM
+  // =====================================================
+
+  const selectItem = (
+    item: T,
+  ) => {
+    const selectedValue =
+      String(
+        item[valueKey],
+      );
+
+    const selectedLabel =
+      String(
+        item[labelKey] ?? "",
+      );
+
+    setInput(
+      selectedLabel,
+    );
+
+    onChange(
+      selectedValue,
+      item,
+    );
+
+    onSelect?.(item);
+
     setOpen(false);
   };
+
+  // =====================================================
+  // KEYBOARD
+  // =====================================================
+
+  const handleKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (!open) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      setActiveIndex(
+        (current) => {
+          if (!filtered.length) {
+            return -1;
+          }
+
+          if (current < 0) {
+            return 0;
+          }
+
+          return Math.min(
+            current + 1,
+            filtered.length - 1,
+          );
+        },
+      );
+
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      setActiveIndex(
+        (current) => {
+          if (!filtered.length) {
+            return -1;
+          }
+
+          if (current <= 0) {
+            return filtered.length - 1;
+          }
+
+          return current - 1;
+        },
+      );
+
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+
+      if (
+        activeIndex >= 0 &&
+        filtered[activeIndex]
+      ) {
+        selectItem(
+          filtered[activeIndex],
+        );
+      }
+
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+    }
+  };
+
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
     <>
       <div className="relative w-full">
+
+        {/* =================================================
+            LABEL
+        ================================================= */}
+
         {label && (
-          <label className="block text-sm font-medium mb-1 text-muted-foreground">
+          <label
+            className="
+              mb-1
+              block
+              text-sm
+              font-medium
+              text-[var(--fg)]
+            "
+          >
             {label}
           </label>
+        )}
+
+        {/* =================================================
+            INPUT
+        ================================================= */}
+
+        {icon && (
+          <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-[var(--text-soft)]">
+            {icon}
+          </span>
         )}
 
         <input
@@ -219,6 +575,7 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
           spellCheck={false}
 
           disabled={disabled}
+
           value={input}
           placeholder={placeholder}
 
@@ -228,109 +585,291 @@ export default function AutoCompleteInput<T extends AutoCompleteItem>({
             if (disabled) return;
 
             setFiltered(allItems);
-            setActiveIndex(allItems.length > 0 ? 0 : -1);
+
+            setActiveIndex(
+              allItems.length > 0
+                ? 0
+                : -1,
+            );
+
             setOpen(true);
           }}
 
-          onChange={e => {
-            const val = e.target.value;
-            setInput(val);
+          onChange={(event) => {
+            const nextValue =
+              event.target.value;
+
+            setInput(nextValue);
             setOpen(true);
+
             onChange(undefined);
           }}
 
-          onKeyDown={e => {
-            if (!open) return;
-
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setActiveIndex(i =>
-                i < 0 ? 0 : Math.min(i + 1, filtered.length - 1)
-              );
-            }
-
-            if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setActiveIndex(i =>
-                i <= 0 ? filtered.length - 1 : i - 1
-              );
-            }
-
-            if (e.key === "Enter") {
-              e.preventDefault();
-              if (activeIndex >= 0) {
-                selectItem(filtered[activeIndex]);
-              }
-            }
-
-            if (e.key === "Escape") {
-              setOpen(false);
-            }
-          }}
+          onKeyDown={
+            handleKeyDown
+          }
 
           onBlur={() => {
-            if (!value) setInput("");
+            if (!value) {
+              setInput("");
+            }
           }}
 
-          className="w-full h-11 px-4 rounded-xl text-sm
-                     bg-white/70 dark:bg-neutral-900/70
-                     border border-neutral-300 dark:border-neutral-700
-                     focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className={clsx(
+            `
+            h-11
+            w-full
+            rounded-xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface)]
+            text-sm
+            text-[var(--fg)]
+            outline-none
+            transition-all
+            duration-200
+            placeholder:text-[var(--text-soft)]
+            hover:border-[var(--brand-primary-hover)]
+            focus:border-[var(--brand-primary)]
+            focus:ring-2
+            focus:ring-[var(--brand-primary-soft)]
+            disabled:cursor-not-allowed
+            disabled:opacity-60
+            `,
+            icon ? "pl-10 pr-4" : "px-4",
+          )}
         />
 
-        <div ref={anchorRef} className="relative h-0 w-full" />
+        {/* =================================================
+            PORTAL ANCHOR
+        ================================================= */}
+
+        <div
+          ref={anchorRef}
+          className="
+            relative
+            h-0
+            w-full
+          "
+        />
+
       </div>
 
-      {mounted && open && anchorRef.current &&
+
+      {/* ===================================================
+          DROPDOWN PORTAL
+      =================================================== */}
+
+      {mounted &&
+        open &&
+        anchorRef.current &&
         createPortal(
+
           <div
             style={{
               position: "absolute",
-              top: anchorRef.current.getBoundingClientRect().top + window.scrollY,
-              left: anchorRef.current.getBoundingClientRect().left + window.scrollX,
-              width: anchorRef.current.getBoundingClientRect().width,
-            }}
-            className="z-[9999] rounded-2xl shadow-2xl
-                       bg-white dark:bg-neutral-900
-                       border border-neutral-200 dark:border-neutral-700"
-          >
-            {loading ? (
-              <div className="py-4 flex justify-center text-muted-foreground">
-                <Loader2 className="w-5 h-5 animate-spin" />
-              </div>
-            ) : (
-              <div ref={listRef} className="max-h-64 overflow-y-auto">
-                {filtered.map((item, i) => {
-                  const active = i === activeIndex;
-                  const selected = String(item[valueKey]) === value;
 
-                  return (
-                    <div
-                      key={`${String(item[valueKey])}-${i}`}
-                      onMouseEnter={() => setActiveIndex(i)}
-                      onMouseDown={e => e.preventDefault()}
-                      onClick={() => selectItem(item)}
-                      className={clsx(
-                        "px-4 py-2.5 text-sm cursor-pointer flex justify-between",
-                        active
-                          ? "bg-primary/20"
-                          : "hover:bg-primary/10",
-                        selected && "font-medium"
-                      )}
-                    >
-                      {renderItem ? (
-                        renderItem(item, active, selected)
-                      ) : (
-                        <span>{String(item[labelKey])}</span>
-                      )}
-                      {selected && <Check className="w-4 h-4" />}
-                    </div>
-                  );
-                })}
+              top:
+                anchorRef.current.getBoundingClientRect()
+                  .bottom +
+                window.scrollY,
+
+              left:
+                anchorRef.current.getBoundingClientRect()
+                  .left +
+                window.scrollX,
+
+              width:
+                anchorRef.current.getBoundingClientRect()
+                  .width,
+            }}
+
+            className="
+              z-[9999]
+              overflow-hidden
+              rounded-2xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--card)]
+              text-[var(--fg)]
+              shadow-2xl
+              backdrop-blur-xl
+            "
+          >
+
+            {/* =================================================
+                LOADING
+            ================================================= */}
+
+            {loading ? (
+
+              <div
+                className="
+                  flex
+                  items-center
+                  justify-center
+                  gap-2
+                  py-4
+                  text-sm
+                  text-[var(--text-soft)]
+                "
+              >
+                <Loader2
+                  className="
+                    h-5
+                    w-5
+                    animate-spin
+                    text-[var(--brand-primary)]
+                  "
+                />
+
+                <span>
+                  Memuat data...
+                </span>
+              </div>
+
+            ) : (
+
+              <div
+                ref={listRef}
+                className="
+                  max-h-64
+                  overflow-y-auto
+                  p-1.5
+                "
+              >
+
+                {/* =================================================
+                    EMPTY
+                ================================================= */}
+
+                {filtered.length === 0 ? (
+
+                  <div
+                    className="
+                      px-4
+                      py-6
+                      text-center
+                      text-sm
+                      text-[var(--text-soft)]
+                    "
+                  >
+                    Data tidak ditemukan.
+                  </div>
+
+                ) : (
+
+                  filtered.map(
+                    (item, index) => {
+
+                      const active =
+                        index ===
+                        activeIndex;
+
+                      const selected =
+                        String(
+                          item[valueKey],
+                        ) ===
+                        String(value);
+
+                      return (
+                        <div
+                          key={`${String(
+                            item[valueKey],
+                          )}-${index}`}
+
+                          onMouseEnter={() =>
+                            setActiveIndex(
+                              index,
+                            )
+                          }
+
+                          onMouseDown={(event) =>
+                            event.preventDefault()
+                          }
+
+                          onClick={() =>
+                            selectItem(item)
+                          }
+
+                          className={clsx(
+                            `
+                              flex
+                              cursor-pointer
+                              items-center
+                              justify-between
+                              gap-3
+                              rounded-xl
+                              px-4
+                              py-2.5
+                              text-sm
+                              transition-colors
+                              duration-150
+                            `,
+
+                            active
+                              ? `
+                                bg-[var(--brand-primary-soft)]
+                                text-[var(--brand-primary)]
+                              `
+                              : `
+                                hover:bg-[var(--brand-primary-soft)]
+                              `,
+
+                            selected &&
+                              "font-semibold",
+                          )}
+                        >
+
+                          <div className="min-w-0 flex-1">
+
+                            {renderItem ? (
+
+                              renderItem(
+                                item,
+                                active,
+                                selected,
+                              )
+
+                            ) : (
+
+                              <span className="block truncate">
+                                {String(
+                                  item[
+                                    labelKey
+                                  ],
+                                )}
+                              </span>
+
+                            )}
+
+                          </div>
+
+
+                          {selected && (
+                            <Check
+                              className="
+                                h-4
+                                w-4
+                                shrink-0
+                                text-[var(--brand-primary)]
+                              "
+                            />
+                          )}
+
+                        </div>
+                      );
+                    },
+                  )
+
+                )}
+
               </div>
             )}
+
           </div>,
-          document.body
+
+          document.body,
         )}
     </>
   );

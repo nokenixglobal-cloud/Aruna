@@ -11,10 +11,8 @@ import { Settings, ArrowLeft } from "lucide-react";
 import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import SectionTitle from "@/components/ui/common/SectionTitle";
-import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
-import StatusPill from "@/components/ui/common/StatusPill";
 
 export default function SistemEditPage() {
   /* ================= STATE (TIDAK DIUBAH) ================= */
@@ -22,7 +20,6 @@ export default function SistemEditPage() {
   const [language, setLanguage] = useState("id");
   const [dateFormat, setDateFormat] = useState("DD-MM-YYYY");
   const [theme, setTheme] = useState("auto");
-  const [maintenance, setMaintenance] = useState(false);
 
   return (
     <div className="w-full px-4 pb-28 space-y-8">
@@ -30,8 +27,8 @@ export default function SistemEditPage() {
       {/* ================= HEADER ================= */}
 
       <PageHeader
-        title="Pengaturan Sistem"
-        subtitle="Konfigurasi inti dan preferensi global aplikasi"
+        title="Preferensi Perusahaan"
+        subtitle="Atur preferensi tampilan dan regional untuk perusahaan ini"
         icon={<Settings size={18} />}
         gradient
         actions={
@@ -55,7 +52,7 @@ export default function SistemEditPage() {
 
             <SectionTitle title="Zona Waktu & Bahasa" />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Zona Waktu"
               value={timezone}
               onChange={(v) => setTimezone(String(v))}
@@ -66,7 +63,7 @@ export default function SistemEditPage() {
               ]}
             />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Bahasa Sistem"
               value={language}
               onChange={(v) => setLanguage(String(v))}
@@ -84,7 +81,7 @@ export default function SistemEditPage() {
 
             <SectionTitle title="Tampilan & Format" />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Format Tanggal"
               value={dateFormat}
               onChange={(v) => setDateFormat(String(v))}              
@@ -95,7 +92,7 @@ export default function SistemEditPage() {
               ]}
             />
 
-            <SelectDropdown
+            <SearchableSelect
               label="Tema Sistem"
               value={theme}
               onChange={(v) => setTheme(String(v))}                    
@@ -108,42 +105,8 @@ export default function SistemEditPage() {
 
           </div>
 
-          {/* ================= MODE MAINTENANCE ================= */}
-
-          <div className="space-y-4">
-
-            <SectionTitle title="Mode Maintenance" />
-
-            <div className="flex items-center justify-between rounded-xl border border-gray-200/60 dark:border-white/10 px-4 py-3 bg-white/60 dark:bg-white/[0.04]">
-
-              <div className="space-y-0.5">
-
-                <p className="font-medium text-sm text-gray-800 dark:text-gray-100">
-                  Aktifkan Mode Maintenance
-                </p>
-
-                <p className="text-xs text-gray-500">
-                  Sistem masuk mode perawatan dan tidak dapat diakses user umum
-                </p>
-
-              </div>
-
-              <div className="flex items-center gap-3">
-
-                <StatusPill color={maintenance ? "amber" : "gray"}>
-                  {maintenance ? "Aktif" : "Nonaktif"}
-                </StatusPill>
-
-                <CheckboxFilterItem
-                  checked={maintenance}
-                  onChange={setMaintenance}
-                  label=""
-                />
-
-              </div>
-
-            </div>
-
+          <div className="rounded-xl border border-gray-200/60 bg-white/60 px-4 py-3 text-xs leading-5 text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300">
+            Preferensi ini ditujukan untuk pengalaman pengguna di perusahaan ini. Pengaturan platform dan pemeliharaan sistem berada di luar menu company.
           </div>
 
         </div>
@@ -152,7 +115,7 @@ export default function SistemEditPage() {
 
         <div className="px-6 py-4 border-t border-gray-200/60 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.03] flex justify-between items-center">
 
-          <Link href="/dashboard/pengaturan/sistem">
+          <Link href="/dashboard/pengaturan/system">
             <ActionButton variant="secondary">
               Batal
             </ActionButton>

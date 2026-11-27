@@ -9,6 +9,7 @@ import {
   IsUUID,
   MaxLength,
   IsEmail,
+  Matches,
 } from "class-validator";
 
 export class CreateCompanyDto {
@@ -42,6 +43,12 @@ export class CreateCompanyDto {
   @IsOptional()
   @IsString()
   company_address?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(5)
+  @Matches(/^\d{5}$/)
+  postal_code?: string;
 
   // ================= WILAYAH =================
   @IsOptional()

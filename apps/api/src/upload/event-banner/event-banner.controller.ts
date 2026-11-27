@@ -11,30 +11,24 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname, join } from "path";
-import * as fs from "fs";
+import { memoryStorage } from "multer";
+import { extname } from "path";
+import { randomUUID } from "crypto";
 import sharp from "sharp";
 import { AuthGuard } from "@nestjs/passport";
+import { S3ObjectStorageService } from "../s3-object-storage.service";
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
-
-const uploadDir = join(process.cwd(), "uploads/event-banner");
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 @Controller("upload/event-banner")
 @UseGuards(AuthGuard("jwt-user"))
 export class EventBannerController {
+  constructor(private readonly s3Storage: S3ObjectStorageService) {}
+
   @Post()
   @UseInterceptors(
     FilesInterceptor("banner", 5, { // ← maksimal 5 file
-      storage: diskStorage({
-        destination: uploadDir,
-        filename: (_, file, cb) => {
-          const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-          cb(null, `event-${unique}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 300 * 1024 }, // 300KB per file
       fileFilter: (_, file, cb) => {
         if (!IMAGE_TYPES.includes(file.mimetype)) {
@@ -52,14 +46,23 @@ export class EventBannerController {
     // Validasi benar-benar gambar
     for (const file of files) {
       try {
-        await sharp(file.path).metadata();
+        await sharp(file.buffer).metadata();
       } catch {
         throw new BadRequestException(`File ${file.originalname} bukan gambar valid`);
       }
     }
 
+    const urls: string[] = [];
+    for (const file of files) {
+      const extension = extname(file.originalname).toLowerCase();
+      if (![".png", ".jpg", ".jpeg", ".webp"].includes(extension)) throw new BadRequestException("Ekstensi banner tidak didukung");
+      const filename = `event-${randomUUID()}${extension}`;
+      await this.s3Storage.put(`event-banner/${filename}`, file.buffer, file.mimetype);
+      urls.push(`/uploads/event-banner/${filename}`);
+    }
+
     return {
-      urls: files.map((f) => `/uploads/event-banner/${f.filename}`),
+      urls,
     };
   }
 }

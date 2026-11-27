@@ -26,9 +26,13 @@ export class AdminAuthController {
   @Post("login")
   async login(
     @Body() body: any,
+    @Req() req: any,
     @Res({ passthrough: true }) res: Response
   ) {
-    const result = await this.service.login(body);
+    const result = await this.service.login(body, {
+      ip_address: req.ip,
+      user_agent: req.headers?.["user-agent"],
+    });
 
     res.cookie("admin_token", result.token, {
       httpOnly: true,
@@ -44,8 +48,10 @@ export class AdminAuthController {
   // -------------------------------------------------------------------
   // LOGOUT
   // -------------------------------------------------------------------
+  @UseGuards(AuthGuard("jwt-admin"))
   @Post("logout")
-  async logout(@Res({ passthrough: true }) res: Response) {
+  async logout(@Req() req: any, @Res({ passthrough: true }) res: Response) {
+    await this.service.logout(req.user ?? {});
     res.clearCookie("admin_token", {
       httpOnly: true,
       secure: true,

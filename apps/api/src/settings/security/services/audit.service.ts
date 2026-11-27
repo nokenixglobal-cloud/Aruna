@@ -2,15 +2,24 @@
 // apps\api\src\settings\security\services\audit.service.ts
 //==================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { CreateAuditLogDto, FilterAuditLogDto } from '../dto/audit-log.dto';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+
+import {
+  CreateAuditLogDto,
+  FilterAuditLogDto,
+} from "../dto/audit-log.dto";
 
 @Injectable()
 export class AuditService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   async createLog(dto: CreateAuditLogDto) {
     const res = await this.pool.query(

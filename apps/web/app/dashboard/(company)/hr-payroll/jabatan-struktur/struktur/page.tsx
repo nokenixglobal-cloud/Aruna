@@ -4,411 +4,993 @@
 
 "use client";
 
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+
+import {
+  AlertCircle,
+  ArrowLeft,
+  Briefcase,
+  Building2,
+  Clock3,
+} from "lucide-react";
+
+import SummaryCard from "@/components/ui/cards/SummaryCard";
 import PageHeader from "@/components/ui/common/PageHeader";
-import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown"; 
-import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem"; 
 import BaseModal from "@/components/modals/BaseModal";
 import TextInput from "@/components/ui/forms/TextInput";
+import EmptyState from "@/components/ui/common/EmptyState";
 
-type Jabatan = { id: string; name: string };
+import StrukturFormDrawer from "./components/StrukturFormDrawer";
+import StrukturPlacementCard from "./components/StrukturPlacementCard";
 
-type Posisi = {
-  id: string;
-  jabatan: Jabatan;
-  unit_usaha?: string | null;
-  parent_id?: string | null;
-};
+import type {
+  Company,
+  Jabatan,
+  Posisi,
+  StrukturFormData,
+  StrukturPlacement,
+} from "./types";
 
-type FormState = {
-  jabatan_id: string;
-  unit_usaha_id: string;
-};
+//==============================================================================
+// API
+//==============================================================================
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:4000/api";
 
-const unwrap = (r: any) => r?.data ?? r;
-
-/* ================= API ================= */
-
-async function getJabatan(): Promise<Jabatan[]> {
-  const r = await fetch(`${API}/company-hrd/jabatan`, {
-    credentials: "include",
-  });
-  if (!r.ok) throw new Error("load jabatan gagal");
-  return unwrap(await r.json()) || [];
-}
-
-async function getPosisi(): Promise<Posisi[]> {
-  const r = await fetch(`${API}/company-hrd/struktur-posisi`, {
-    credentials: "include",
-  });
-  if (!r.ok) return [];
-  return unwrap(await r.json()) || [];
-}
-
-async function createPosisi(body: {
-  jabatan_id: string;
-  unit_usaha_id?: string;
-}) {
-  const r = await fetch(`${API}/company-hrd/struktur-posisi`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) {
-    const err = await r.json().catch(() => null);
-    throw new Error(err?.message || "create posisi gagal");
+function unwrap<T>(response: unknown): T {
+  if (
+    typeof response === "object" &&
+    response !== null &&
+    "data" in response
+  ) {
+    return response.data as T;
   }
-  return unwrap(await r.json());
+
+  return response as T;
+}
+function getErrorMessage(
+  error: unknown,
+  fallback: string,
+) {
+  return error instanceof Error
+    ? error.message
+    : fallback;
 }
 
-async function deletePosisi(id: string) {
-  const r = await fetch(`${API}/company-hrd/struktur-posisi/${id}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  if (!r.ok) throw new Error("delete posisi gagal");
+//==============================================================================
+// GET JABATAN
+//==============================================================================
+
+async function apiGetJabatan(): Promise<Jabatan[]> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/jabatan`,
+    {
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat master jabatan.",
+    );
+  }
+
+  const json = unwrap<Jabatan[]>(
+    await response.json(),
+  );
+
+  return Array.isArray(json)
+    ? json
+    : [];
 }
 
-/* ================= PAGE ================= */
+//==============================================================================
+// GET POSISI
+//==============================================================================
 
-export default function StrukturDefaultPage() {
-  const router = useRouter();
+async function apiGetPosisi(): Promise<Posisi[]> {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/struktur-posisi`,
+    {
+      credentials: "include",
+    },
+  );
 
-  const [jabatan, setJabatan] = useState<Jabatan[]>([]);
-  const [posisi, setPosisi] = useState<Posisi[]>([]);
-  const [company, setCompany] = useState<any>(null);
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat struktur organisasi.",
+    );
+  }
 
-  const [open, setOpen] = useState(false);
-  const [useUnit, setUseUnit] = useState(false);
-  const [openModal, setOpenModal] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [passwordInput, setPasswordInput] = useState("");  
+  const json = unwrap<Posisi[]>(
+    await response.json(),
+  );
 
-  const [form, setForm] = useState<FormState>({
-    jabatan_id: "",
-    unit_usaha_id: "",
-  });
+  return Array.isArray(json)
+    ? json
+    : [];
+}
 
-  const [unitUsahaOptions, setUnitUsahaOptions] = useState<
-    { value: string; label: string }[]
-  >([]);
+//==============================================================================
+// GET COMPANY
+//==============================================================================
 
-  /* ================= LOAD DATA ================= */
+async function apiGetCompany(): Promise<Company> {
+  const response = await fetch(
+    `${API_BASE}/core/company/me`,
+    {
+      credentials: "include",
+    },
+  );
 
-  useEffect(() => {
-    getJabatan().then(setJabatan);
-    getPosisi().then(setPosisi);
-  }, []);
+  if (!response.ok) {
+    throw new Error(
+      "Gagal memuat data company.",
+    );
+  }
 
-  useEffect(() => {
-    const loadCompany = async () => {
-      const res = await fetch(`${API}/core/company/me`, {
-        credentials: "include",
-      });
-      const json = await res.json();
-      setCompany(json.data);
-    };
+  const json =
+    await response.json();
 
-    loadCompany();
-  }, []);
+  return json.data;
+}
 
-  /* ================= MAP UNIT USAHA ================= */
+//==============================================================================
+// CREATE POSISI
+//==============================================================================
 
-  useEffect(() => {
-    if (!company?.units) return;
+async function apiCreatePosisi(
+  data: StrukturFormData,
+) {
+  const payload = {
+    jabatan_id: data.jabatan_id,
 
-    const mapped = company.units.map((u: any) => ({
-      value: u.unit_uuid,
-      label: u.unit_name,
-    }));
+    /**
+     * PUSAT = Company.
+     * Selain PUSAT = Unit Usaha.
+     */
+    unit_usaha_id:
+      data.placement_id === "PUSAT"
+        ? undefined
+        : data.placement_id,
 
-    setUnitUsahaOptions(mapped);
-  }, [company]);
-
-  const getUnitName = (id?: string | null) => {
-    if (!id) return "-";
-    const u = unitUsahaOptions.find((x) => x.value === id);
-    return u?.label || "-";
+    /**
+     * Tidak digunakan lagi sebagai
+     * hirarki struktur.
+     */
+    parent_id: undefined,
   };
 
-  /* ================= ACTION ================= */
+  const response = await fetch(
+    `${API_BASE}/company-hrd/struktur-posisi`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    },
+  );
 
-  const submit = async () => {
-    if (!form.jabatan_id) {
-      alert("Pilih jabatan");
+  if (!response.ok) {
+    const error =
+      await response
+        .json()
+        .catch(() => null);
+
+    throw new Error(
+      error?.message ||
+        "Gagal menambahkan posisi.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+//==============================================================================
+// UPDATE POSISI
+//==============================================================================
+
+async function apiUpdatePosisi(
+  id: string,
+  data: StrukturFormData,
+) {
+  const payload = {
+    jabatan_id: data.jabatan_id,
+
+    unit_usaha_id:
+      data.placement_id === "PUSAT"
+        ? undefined
+        : data.placement_id,
+
+    parent_id: undefined,
+  };
+
+  const response = await fetch(
+    `${API_BASE}/company-hrd/struktur-posisi/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response
+        .json()
+        .catch(() => null);
+
+    throw new Error(
+      error?.message ||
+        "Gagal memperbarui posisi.",
+    );
+  }
+
+  return unwrap(
+    await response.json(),
+  );
+}
+
+//==============================================================================
+// DELETE POSISI
+//==============================================================================
+
+async function apiDeletePosisi(
+  id: string,
+  password: string,
+) {
+  const response = await fetch(
+    `${API_BASE}/company-hrd/struktur-posisi/${id}/delete`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type":
+          "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        password,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const error =
+      await response
+        .json()
+        .catch(() => null);
+
+    throw new Error(
+      error?.message ||
+        "Password salah atau gagal menghapus posisi.",
+    );
+  }
+}
+
+//==============================================================================
+// PAGE
+//==============================================================================
+
+export default function StrukturPage() {
+  const router = useRouter();
+
+  //============================================================================
+  // DATA
+  //============================================================================
+
+  const [company, setCompany] =
+    useState<Company | null>(null);
+
+  const [jabatan, setJabatan] =
+    useState<Jabatan[]>([]);
+
+  const [posisi, setPosisi] =
+    useState<Posisi[]>([]);
+
+  //============================================================================
+  // PAGE STATE
+  //============================================================================
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [expandedPlacementId, setExpandedPlacementId] =
+    useState<string | null>(null);
+
+  //============================================================================
+  // DRAWER STATE
+  //============================================================================
+
+  const [drawerOpen, setDrawerOpen] =
+    useState(false);
+
+  const [drawerLoading, setDrawerLoading] =
+    useState(false);
+
+  const [editing, setEditing] =
+    useState<Posisi | null>(null);
+
+  const [drawerPlacementId, setDrawerPlacementId] =
+    useState("");
+
+  const [drawerPlacementName, setDrawerPlacementName] =
+    useState("");
+
+  //============================================================================
+  // DELETE STATE
+  //============================================================================
+
+  const [deleteTarget, setDeleteTarget] =
+    useState<Posisi | null>(null);
+
+  const [deleteModalOpen, setDeleteModalOpen] =
+    useState(false);
+
+  const [passwordInput, setPasswordInput] =
+    useState("");
+
+  const [deleteLoading, setDeleteLoading] =
+    useState(false);
+
+  const [feedback, setFeedback] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+
+  //============================================================================
+  // LOAD DATA
+  //============================================================================
+
+  const loadData = useCallback(
+    async () => {
+      try {
+        setLoading(true);
+
+        const [
+          companyData,
+          jabatanData,
+          posisiData,
+        ] = await Promise.all([
+          apiGetCompany(),
+          apiGetJabatan(),
+          apiGetPosisi(),
+        ]);
+
+        setCompany(companyData);
+        setJabatan(jabatanData);
+        setPosisi(posisiData);
+  } catch (error: unknown) {
+        setFeedback({
+          title: "Struktur organisasi belum dapat dimuat",
+          message: getErrorMessage(error, "Gagal memuat struktur organisasi."),
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  //============================================================================
+  // JABATAN OPTIONS
+  //============================================================================
+
+  const jabatanOptions =
+    useMemo(
+      () =>
+        jabatan.map((item) => ({
+          value: item.id,
+          label: item.name,
+        })),
+      [jabatan],
+    );
+
+//==============================================================================
+// BUILD PLACEMENTS
+//==============================================================================
+
+const placements =
+  useMemo<StrukturPlacement[]>(() => {
+    const map =
+      new Map<
+        string,
+        StrukturPlacement
+      >();
+
+    const companyName =
+      company?.company_name ||
+      "Company";
+
+    //--------------------------------------------------------------------------
+    // COMPANY / PUSAT
+    //--------------------------------------------------------------------------
+
+    map.set("PUSAT", {
+      id: "PUSAT",
+      type: "company",
+      placement_id: "PUSAT",
+      name: companyName,
+      company_name:
+        companyName,
+      positions: [],
+    });
+
+    //--------------------------------------------------------------------------
+    // UNIT USAHA
+    //--------------------------------------------------------------------------
+
+    (
+      company?.units || []
+    ).forEach((unit) => {
+      map.set(unit.unit_uuid, {
+        id: unit.unit_uuid,
+        type: "unit",
+        placement_id:
+          unit.unit_uuid,
+        name: unit.unit_name,
+        company_name:
+          companyName,
+        positions: [],
+      });
+    });
+
+    //--------------------------------------------------------------------------
+    // POSISI
+    //--------------------------------------------------------------------------
+
+    posisi.forEach((item) => {
+      /**
+       * Company / Pusat:
+       * unit_id = null / undefined / ""
+       *
+       * Unit Usaha:
+       * unit_id berisi UUID unit usaha.
+       */
+      const rawUnitId =
+        item.unit_id?.trim() ||
+        "";
+
+      const normalizedUnitId =
+        rawUnitId.toLocaleLowerCase();
+
+      // UUID adalah pengenal utama. Nama unit dipakai sebagai fallback
+      // untuk menyatukan data lama/response yang belum membawa UUID cocok.
+      const matchedUnit =
+        (rawUnitId
+          ? (company?.units || []).find(
+              (unit) =>
+                unit.unit_uuid
+                  .trim()
+                  .toLocaleLowerCase() ===
+                normalizedUnitId,
+            )
+          : undefined) ||
+        (item.unit_usaha?.trim()
+          ? (company?.units || []).find(
+              (unit) =>
+                String(unit.unit_name ?? "")
+                  .trim()
+                  .toLocaleLowerCase() ===
+                item.unit_usaha
+                  ?.trim()
+                  .toLocaleLowerCase(),
+            )
+          : undefined);
+
+      const placementId =
+        matchedUnit?.unit_uuid ||
+        rawUnitId ||
+        "PUSAT";
+
+      let placement =
+        map.get(placementId);
+
+      /**
+       * Fallback jika unit pada posisi
+       * tidak ditemukan di company.units.
+       */
+      if (!placement) {
+        placement = {
+          id: placementId,
+          type:
+            placementId === "PUSAT"
+              ? "company"
+              : "unit",
+          placement_id:
+            placementId,
+          name:
+            placementId === "PUSAT"
+              ? companyName
+              : item.unit_usaha ||
+                placementId,
+          company_name:
+            companyName,
+          positions: [],
+        };
+
+        map.set(
+          placementId,
+          placement,
+        );
+      }
+
+      placement.positions.push(item);
+    });
+
+    return Array.from(
+      map.values(),
+    );
+  }, [
+    company,
+    posisi,
+  ]);
+
+  const togglePlacement = (
+    placementId: string,
+  ) => {
+    setExpandedPlacementId((current) =>
+      current === placementId
+        ? null
+        : placementId,
+    );
+  };
+
+  //============================================================================
+  // OPEN CREATE
+  //============================================================================
+
+  const openCreateDrawer = (
+    placement: StrukturPlacement,
+  ) => {
+    setEditing(null);
+
+    setDrawerPlacementId(
+      placement.placement_id,
+    );
+
+    setDrawerPlacementName(
+      placement.name,
+    );
+
+    setDrawerOpen(true);
+  };
+
+  //============================================================================
+  // OPEN EDIT
+  //============================================================================
+
+  const openEditDrawer = (
+    item: Posisi,
+  ) => {
+    const placement = placements.find(
+      (candidate) =>
+        candidate.placement_id ===
+          item.unit_id?.trim() ||
+        (candidate.type === "unit" &&
+          candidate.name
+            .trim()
+            .toLocaleLowerCase() ===
+            item.unit_usaha
+              ?.trim()
+              .toLocaleLowerCase()),
+    );
+
+    const placementId =
+      placement?.placement_id ||
+      item.unit_id?.trim() ||
+      "PUSAT";
+
+    setEditing(item);
+
+    setDrawerPlacementId(
+      placementId,
+    );
+
+    setDrawerPlacementName(
+      placement?.name ||
+        company?.company_name ||
+        "Company",
+    );
+
+    setDrawerOpen(true);
+  };
+
+  //============================================================================
+  // CLOSE DRAWER
+  //============================================================================
+
+  const closeDrawer = () => {
+    if (drawerLoading) {
       return;
     }
 
-    const payload = {
-      jabatan_id: form.jabatan_id,
-      unit_usaha_id: form.unit_usaha_id || undefined,
-    };
-
-    try {
-      await createPosisi(payload);
-
-      // 🔥 refresh data setelah sukses
-      const fresh = await getPosisi();
-      setPosisi(fresh);
-
-      setOpen(false);
-      setForm({ jabatan_id: "", unit_usaha_id: "" });
-
-      alert("Posisi berhasil diajukan untuk approval.");
-    } catch (e: any) {
-      alert(e?.message || "Gagal menambahkan posisi");
-    }
+    setDrawerOpen(false);
+    setEditing(null);
+    setDrawerPlacementId("");
+    setDrawerPlacementName("");
   };
 
-  const remove = async () => {
-    if (!deleteId || !passwordInput.trim()) return;
+  //============================================================================
+  // CREATE / UPDATE
+  //============================================================================
 
+  const handleSubmit = async (
+    form: StrukturFormData,
+  ) => {
     try {
-      const res = await fetch(
-        `${API}/company-hrd/struktur-posisi/${deleteId}/delete`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ password: passwordInput }),
-        }
-      );
+      setDrawerLoading(true);
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || "Gagal menghapus posisi");
+      if (editing) {
+        await apiUpdatePosisi(
+          editing.id,
+          form,
+        );
+      } else {
+        await apiCreatePosisi(
+          form,
+        );
       }
 
-      const fresh = await getPosisi();
-      setPosisi(fresh);
+      closeDrawer();
 
-      setOpenModal(false);
-      setDeleteId(null);
-      setPasswordInput("");
-
-    } catch (e: any) {
-      alert(e?.message || "Password salah");
+      await loadData();
+  } catch (error: unknown) {
+      setFeedback({
+        title: "Posisi belum tersimpan",
+        message: getErrorMessage(error, "Gagal menyimpan posisi."),
+      });
+    } finally {
+      setDrawerLoading(false);
     }
   };
 
-  const groupedByUnit = posisi.reduce((acc: any, item) => {
-    const key = item.unit_usaha || "PUSAT";
+  //============================================================================
+  // DELETE
+  //============================================================================
 
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(item);
+  const openDeleteModal = (
+    item: Posisi,
+  ) => {
+    setDeleteTarget(item);
+    setPasswordInput("");
+    setDeleteModalOpen(true);
+  };
 
-    return acc;
-  }, {});
-  
-  /* ================= UI ================= */
+  const closeDeleteModal = () => {
+    if (deleteLoading) {
+      return;
+    }
+
+    setDeleteModalOpen(false);
+    setDeleteTarget(null);
+    setPasswordInput("");
+  };
+
+  const handleDelete = async () => {
+    if (
+      !deleteTarget ||
+      !passwordInput.trim()
+    ) {
+      return;
+    }
+
+    try {
+      setDeleteLoading(true);
+
+      await apiDeletePosisi(
+        deleteTarget.id,
+        passwordInput,
+      );
+
+      setPosisi((current) =>
+        current.filter(
+          (item) =>
+            item.id !==
+            deleteTarget.id,
+        ),
+      );
+
+      closeDeleteModal();
+  } catch (error: unknown) {
+      setFeedback({
+        title: "Posisi belum terhapus",
+        message: getErrorMessage(error, "Gagal menghapus posisi."),
+      });
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  //============================================================================
+  // RENDER
+  //============================================================================
+
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
+      {/*========================================================================
+          HEADER
+      ========================================================================*/}
+
       <PageHeader
-        title="Struktur Default"
-        subtitle="Mapping Jabatan ke Unit Usaha"
+        title="Struktur Organisasi"
+        subtitle="Kelola penempatan jabatan perusahaan berdasarkan Company dan Unit Usaha"
         className="mt-8"
         actions={
-          <ActionButton 
-            variant="secondary" 
-            icon={ArrowLeft} 
-            className="w-40 justify-center"
-            onClick={() => router.back()}>
+          <ActionButton
+            variant="secondary"
+            icon={ArrowLeft}
+            onClick={() =>
+              router.back()
+            }
+          >
             Kembali
           </ActionButton>
-        }        
+        }
       />
 
-      <GlassCard className="space-y-4">
-        <h3 className="font-bold text-lg flex items-center gap-2">
-          <Plus size={18} />
-          Tambah Posisi Struktur
-        </h3>
+      {/*========================================================================
+          SUMMARY
+      ========================================================================*/}
 
-        {/* KONDISI AWAL → TOMBOL SAJA */}
-        {!open && (
-          <ActionButton
-            variant="primary"
-            className="w-52 justify-center"
-            onClick={() => setOpen(true)}
-          >
-            <Plus size={16} />
-            Tambah Posisi
-          </ActionButton>
-        )}
+      <div
+        className="
+          grid
+          grid-cols-1
+          gap-3
+          sm:grid-cols-3
+        "
+      >
+        <SummaryCard
+          icon={
+            <Building2 size={18} />
+          }
+          label="Penempatan"
+          value={
+            placements.length
+          }
+          accent="blue"
+        />
 
-        {/* SAAT FORM TERBUKA */}
-        {open && (
-          <>
-            {/* ROW INPUT */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <SummaryCard
+          icon={<Briefcase size={18} />}
+          label="Total Jabatan"
+          value={posisi.length}
+          accent="teal"
+        />
 
-              {/* JABATAN */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700 dark:text-slate-300">
-                  Jabatan
-                </label>
+        <SummaryCard
+          icon={<Clock3 size={18} />}
+          label="Menunggu Approval"
+          value={
+            posisi.filter(
+              (item) =>
+                item.approval_status ===
+                "pending",
+            ).length
+          }
+          accent="amber"
+        />
+      </div>
 
-                <SelectDropdown
-                  value={form.jabatan_id}
-                  onChange={(val) =>
-                    setForm({ ...form, jabatan_id: String(val) })
-                  }
-                  options={jabatan.map((j) => ({
-                    value: j.id,
-                    label: j.name,
-                  }))}
-                  placeholder="Pilih Jabatan"
-                />
-              </div>
+      {/*========================================================================
+          CONTENT
+      ========================================================================*/}
 
-<div className="flex flex-col gap-1">
-  <label>Company</label>
-  <div className="px-3 py-2 rounded-xl border bg-gray-100 dark:bg-slate-800">
-    {company?.company_name}
-  </div>
-</div>
-
-              {/* UNIT USAHA */}
-              <div className="flex flex-col gap-1">
-<CheckboxFilterItem
-  label="Tempatkan di Unit Usaha"
-  checked={useUnit}
-  onChange={(val) => {
-    setUseUnit(val);
-    if (!val) {
-      setForm({ ...form, unit_usaha_id: "" });
-    }
-  }}
-/>
-
-                <SelectDropdown
-                  value={form.unit_usaha_id}
-                  onChange={(val) =>
-                    setForm({ ...form, unit_usaha_id: String(val) })
-                  }
-                  options={unitUsahaOptions}
-                  placeholder="Pilih Unit Usaha"
-                  disabled={!useUnit}
-                />
-              </div>
-            </div>
-
-            {/* ACTION BUTTON */}
-            <div className="flex gap-2 mt-4">
-              <ActionButton
-                variant="secondary"
-                className="w-40 justify-center"
-                onClick={() => setOpen(false)}
-              >
-                Batal
-              </ActionButton>
-
-              <ActionButton
-                variant="primary"
-                className="w-40 justify-center"
-                onClick={submit}
-              >
-                Simpan
-              </ActionButton>
-            </div>
-          </>
-        )}
-      </GlassCard>
-        {/* ================= LIST ================= */}
-        <div className="space-y-3">
-          {Object.entries(groupedByUnit).map(([unitId, items]: any) => (
-            <GlassCard key={unitId} className="mb-6">
-              {/* HEADER UNIT */}
-              <div className="border-b pb-3 mb-4">
-                <p className="text-lg font-bold">
-                  {unitId === "PUSAT"
-                    ? `${items[0]?.company_type} ${items[0]?.company_name}`
-                    : unitId}
-                </p>
-              </div>
-
-              {/* LIST JABATAN */}
-              <div className="space-y-3">
-                {items.map((p: any) => (
-                  <div
-                    key={p.id}
-                    className="flex justify-between items-start border rounded-lg p-3"
-                  >
-                    <div>
-                      <p className="font-semibold">{p.jabatan?.name}</p>
-                      <p className="text-sm text-gray-500">
-                        Level : {p.level_posisi}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        setDeleteId(p.id);
-                        setOpenModal(true);
-                      }}
-                      className="text-red-500"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </GlassCard>
-          ))}
+      {loading ? (
+        <div
+          className="
+            rounded-2xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface-soft)]
+            px-4
+            py-12
+            text-center
+            text-sm
+            text-[var(--text-soft)]
+          "
+        >
+          Memuat struktur organisasi...
         </div>
-<BaseModal
-  open={openModal}
-  onClose={() => {
-    setOpenModal(false);
-    setDeleteId(null);
-    setPasswordInput("");
-  }}
-  title="Konfirmasi Hapus Posisi Struktur"
->
-  <div className="space-y-4">
-    <p className="text-sm">
-      Masukkan password <strong>owner</strong> untuk menghapus posisi ini.
-    </p>
+      ) : (
+        <div className="space-y-4">
+          {placements.length === 0 ? (
+            <EmptyState
+              title="Belum ada penempatan organisasi"
+              description="Data Company dan Unit Usaha belum tersedia untuk menyusun posisi kerja."
+            />
+          ) : placements.map(
+            (placement) => (
+              <StrukturPlacementCard
+                key={placement.id}
+                placement={
+                  placement
+                }
+                expanded={
+                  expandedPlacementId ===
+                  placement.id
+                }
+                onToggle={() =>
+                  togglePlacement(
+                    placement.id,
+                  )
+                }
+                onAdd={() =>
+                  openCreateDrawer(
+                    placement,
+                  )
+                }
+                onEdit={
+                  openEditDrawer
+                }
+                onDelete={
+                  openDeleteModal
+                }
+              />
+            ),
+          )}
+        </div>
+      )}
 
-    <TextInput
-      type="password"
-      label="Password Owner"
-      placeholder="********"
-      value={passwordInput}
-      onChange={(val) => setPasswordInput(val as string)}
-    />
+      {/*========================================================================
+          FORM DRAWER
+      ========================================================================*/}
 
-    <div className="flex justify-end gap-2 pt-2">
-      <ActionButton
-        variant="outline"
-        onClick={() => {
-          setOpenModal(false);
-          setDeleteId(null);
-          setPasswordInput("");
-        }}
+      <StrukturFormDrawer
+        open={drawerOpen}
+        editing={editing}
+        placementId={
+          drawerPlacementId
+        }
+        placementName={
+          drawerPlacementName
+        }
+        jabatanOptions={
+          jabatanOptions
+        }
+        loading={
+          drawerLoading
+        }
+        onClose={closeDrawer}
+        onSubmit={handleSubmit}
+      />
+
+      {/*========================================================================
+          DELETE MODAL
+      ========================================================================*/}
+
+      <BaseModal
+        open={deleteModalOpen}
+        onClose={closeDeleteModal}
+        title="Konfirmasi Hapus Posisi"
       >
-        Batal
-      </ActionButton>
+        <div className="space-y-5">
+          <div
+            className="
+              rounded-2xl
+              border
+              border-[var(--danger)]/20
+              bg-[var(--danger)]/5
+              px-4
+              py-3
+              text-sm
+              leading-5
+              text-[var(--text-muted)]
+            "
+          >
+            Anda akan menghapus posisi{" "}
+            <strong className="text-[var(--fg)]">
+              {
+                deleteTarget
+                  ?.jabatan
+                  ?.name
+              }
+            </strong>
+            . Masukkan password{" "}
+            <strong className="text-[var(--fg)]">
+              owner
+            </strong>{" "}
+            untuk melanjutkan.
+          </div>
 
-      <ActionButton
-        variant="destructive"
-        disabled={!passwordInput.trim()}
-        onClick={remove}
+          <TextInput
+            type="password"
+            label="Password Owner"
+            placeholder="Masukkan password owner"
+            value={passwordInput}
+            onChange={(value) =>
+              setPasswordInput(
+                String(value),
+              )
+            }
+          />
+
+          <div
+            className="
+              flex
+              justify-end
+              gap-2
+              border-t
+              border-[var(--border-soft)]
+              pt-4
+            "
+          >
+            <ActionButton
+              variant="outline"
+              onClick={
+                closeDeleteModal
+              }
+              disabled={
+                deleteLoading
+              }
+            >
+              Batal
+            </ActionButton>
+
+            <ActionButton
+              variant="destructive"
+              onClick={
+                handleDelete
+              }
+              disabled={
+                deleteLoading ||
+                !passwordInput.trim()
+              }
+            >
+              {deleteLoading
+                ? "Menghapus..."
+                : "Hapus Sekarang"}
+            </ActionButton>
+          </div>
+        </div>
+      </BaseModal>
+
+      <BaseModal
+        open={Boolean(feedback)}
+        onClose={() => setFeedback(null)}
+        title={feedback?.title ?? "Informasi"}
       >
-        Hapus Sekarang
-      </ActionButton>
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--surface-soft)] px-4 py-3">
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-[var(--brand-primary)]" />
+            <p className="text-sm leading-6 text-[var(--text-muted)]">{feedback?.message}</p>
+          </div>
+          <div className="flex justify-end border-t border-[var(--border-soft)] pt-4">
+            <ActionButton onClick={() => setFeedback(null)}>Tutup</ActionButton>
+          </div>
+        </div>
+      </BaseModal>
     </div>
-  </div>
-</BaseModal>
-    </div>
-
   );
 }
+

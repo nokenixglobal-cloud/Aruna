@@ -11,7 +11,9 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
+import { RequireTenantMenuRoute } from "../../core/authz/tenant-menu.decorator";
 
+@RequireTenantMenuRoute('/dashboard/:contextUuid/products')
 @Controller("seller/:tenantId/products")
 @UseGuards(AuthGuard("jwt-user"))
 export class SellerProductsController {

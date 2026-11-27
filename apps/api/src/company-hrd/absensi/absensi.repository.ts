@@ -2,19 +2,23 @@
 // apps\api\src\company-hrd\absensi\absensi.repository.ts
 //=======================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
 
 @Injectable()
 export class AbsensiRepository {
-  private pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-  });
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   async getClient() {
     return this.pool.connect();
   }
-
   async findManpowerByUser(client: any, userId: string) {
     return client.query(
       `

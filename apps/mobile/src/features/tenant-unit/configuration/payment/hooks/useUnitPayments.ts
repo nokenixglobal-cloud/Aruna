@@ -1,0 +1,5 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/auth-context';
+import type { UnitPaymentScope, UnitPayments } from '../types/unit-payment.types';
+import { getUnitPayments } from '../services/unit-payment.service';
+export function useUnitPayments(scope: UnitPaymentScope) { const { token } = useAuth(); const [data, setData] = useState<UnitPayments | null>(null); const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false); const [error, setError] = useState(''); const reload = useCallback(async (refresh = false) => { if (!token) return; refresh ? setRefreshing(true) : setLoading(true); setError(''); try { setData(await getUnitPayments(token, scope)); } catch (e) { setError(e instanceof Error ? e.message : 'Akun pembayaran gagal dimuat.'); } finally { setLoading(false); setRefreshing(false); } }, [scope.contextUuid, scope.contextName, token]); useEffect(() => { void reload(); }, [reload]); return { data, loading, refreshing, error, reload }; }

@@ -1,4 +1,4 @@
-//========================================================================
+//=======================================================================
 // apps\api\src\modules\inventory\warehouses\dto\create-warehouse.dto.ts
 //========================================================================
 
@@ -13,6 +13,18 @@ import {
 import { Type } from "class-transformer";
 
 export class CreateWarehouseDto {
+  // Ownership
+
+  @IsOptional()
+  @IsUUID()
+  tenant_id?: string;
+
+  @IsOptional()
+  @IsUUID()
+  unit_uuid?: string;
+
+  // Warehouse
+
   @IsString()
   name: string;
 
@@ -26,7 +38,9 @@ export class CreateWarehouseDto {
 
   @IsOptional()
   @IsString()
-  type?: string;
+  description?: string;
+
+  // Capacity
 
   @IsOptional()
   @Type(() => Number)
@@ -46,3 +60,4 @@ export class CreateWarehouseDto {
   @IsBoolean()
   is_active?: boolean;
 }
+

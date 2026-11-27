@@ -1,10 +1,10 @@
 //=============================================
-// apps\web\components\ui\common\StatusPill.tsx
+// apps/web/components/ui/common/StatusPill.tsx
 //=============================================
 
 "use client";
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type PresetStatus =
   | "active"
@@ -31,11 +31,20 @@ type ColorVariant =
   | "emerald"
   | "rose";
 
-type VariantStyle = "soft" | "solid" | "outline";
+type VariantStyle =
+  | "soft"
+  | "solid"
+  | "outline";
 
-type Size = "xs" | "sm" | "md";
+type Size =
+  | "xs"
+  | "sm"
+  | "md";
 
-type StatusValue = boolean | PresetStatus | string;
+type StatusValue =
+  | boolean
+  | PresetStatus
+  | string;
 
 type StatusPillProps = {
   status?: StatusValue;
@@ -49,6 +58,77 @@ type StatusPillProps = {
   className?: string;
 };
 
+// =====================================================
+// PRESET MAP
+// =====================================================
+
+const PRESET_MAP: Record<
+  PresetStatus,
+  {
+    label: string;
+    color: ColorVariant;
+  }
+> = {
+  active: {
+    label: "Aktif",
+    color: "green",
+  },
+
+  inactive: {
+    label: "Nonaktif",
+    color: "gray",
+  },
+
+  pending: {
+    label: "Menunggu",
+    color: "yellow",
+  },
+
+  approved: {
+    label: "Disetujui",
+    color: "blue",
+  },
+
+  rejected: {
+    label: "Ditolak",
+    color: "red",
+  },
+
+  draft: {
+    label: "Draft",
+    color: "gray",
+  },
+
+  published: {
+    label: "Publish",
+    color: "emerald",
+  },
+
+  success: {
+    label: "Success",
+    color: "green",
+  },
+
+  warning: {
+    label: "Warning",
+    color: "orange",
+  },
+
+  danger: {
+    label: "Danger",
+    color: "red",
+  },
+
+  info: {
+    label: "Info",
+    color: "blue",
+  },
+};
+
+// =====================================================
+// COMPONENT
+// =====================================================
+
 export default function StatusPill({
   status,
   active,
@@ -60,149 +140,423 @@ export default function StatusPill({
   variant = "soft",
   className = "",
 }: StatusPillProps) {
-  // ================= NORMALISASI =================
+
+  // ===================================================
+  // NORMALISASI STATUS
+  // ===================================================
+
   let normalized: string;
 
   if (typeof status === "boolean") {
-    normalized = status ? "active" : "inactive";
-  } else if (typeof active === "boolean") {
-    normalized = active ? "active" : "inactive";
-  } else if (typeof status === "string") {
-    normalized = status.toLowerCase();
+    normalized = status
+      ? "active"
+      : "inactive";
+  } else if (
+    typeof active === "boolean"
+  ) {
+    normalized = active
+      ? "active"
+      : "inactive";
+  } else if (
+    typeof status === "string"
+  ) {
+    normalized =
+      status.toLowerCase();
   } else {
     normalized = "inactive";
   }
 
-  // ================= PRESET MAP =================
-  const presetMap: Record<PresetStatus, { label: string; color: ColorVariant }> =
-    {
-      active: { label: "Aktif", color: "green" },
-      inactive: { label: "Nonaktif", color: "gray" },
-      pending: { label: "Menunggu", color: "yellow" },
-      approved: { label: "Disetujui", color: "blue" },
-      rejected: { label: "Ditolak", color: "red" },
-      draft: { label: "Draft", color: "gray" },
-      published: { label: "Publish", color: "emerald" },
-      success: { label: "Success", color: "green" },
-      warning: { label: "Warning", color: "orange" },
-      danger: { label: "Danger", color: "red" },
-      info: { label: "Info", color: "blue" },
-    };
+  // ===================================================
+  // PRESET
+  // ===================================================
 
-  const preset = presetMap[normalized as PresetStatus];
+  const preset =
+    PRESET_MAP[
+      normalized as PresetStatus
+    ];
 
   const finalLabel =
-    children ?? label ?? preset?.label ?? normalized;
-  const finalColor: ColorVariant =
-    color ?? preset?.color ?? "gray";
+    children ??
+    label ??
+    preset?.label ??
+    normalized;
 
-  // ================= COLOR SYSTEM =================
+  const finalColor: ColorVariant =
+    color ??
+    preset?.color ??
+    "gray";
+
+  // ===================================================
+  // THEME COLOR SYSTEM
+  // ===================================================
+  //
+  // Brand color mengikuti ThemeProvider.
+  //
+  // Semantic colors tetap stabil:
+  // success / warning / danger / info
+  //
+  // sehingga arti status tidak berubah
+  // walaupun user mengganti theme.
+  // ===================================================
+
   const colorStyles: Record<
     ColorVariant,
-    { soft: string; solid: string; outline: string }
+    {
+      soft: string;
+      solid: string;
+      outline: string;
+    }
   > = {
+
+    // =================================================
+    // GRAY
+    // =================================================
+
     gray: {
-      soft:
-        "bg-gray-100 text-gray-600 border-gray-200 dark:bg-white/5 dark:text-gray-300 dark:border-white/10",
-      solid:
-        "bg-gray-600 text-white border-gray-600",
-      outline:
-        "bg-transparent text-gray-600 border-gray-300 dark:text-gray-300 dark:border-white/20",
+      soft: `
+        bg-[var(--surface-soft)]
+        text-[var(--text-soft)]
+        border-[var(--border-soft)]
+        dark:bg-white/[0.04]
+      `,
+
+      solid: `
+        bg-[var(--fg)]
+        text-[var(--bg)]
+        border-[var(--fg)]
+      `,
+
+      outline: `
+        bg-transparent
+        text-[var(--text-soft)]
+        border-[var(--border-soft)]
+      `,
     },
+
+    // =================================================
+    // BLUE
+    // =================================================
+
     blue: {
-      soft:
-        "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/20",
-      solid:
-        "bg-blue-600 text-white border-blue-600",
-      outline:
-        "bg-transparent text-blue-600 border-blue-400 dark:text-blue-300 dark:border-blue-400/40",
+      soft: `
+        bg-[var(--brand-primary-soft)]
+        text-[var(--brand-primary)]
+        border-[var(--brand-primary-soft)]
+      `,
+
+      solid: `
+        bg-[var(--primary)]
+        text-[var(--primary-foreground)]
+        border-[var(--primary)]
+      `,
+
+      outline: `
+        bg-transparent
+        text-[var(--primary)]
+        border-[var(--primary)]
+      `,
     },
+
+    // =================================================
+    // GREEN
+    // =================================================
+
     green: {
-      soft:
-        "bg-green-50 text-green-700 border-green-200 dark:bg-green-500/10 dark:text-green-300 dark:border-green-500/20",
-      solid:
-        "bg-green-600 text-white border-green-600",
-      outline:
-        "bg-transparent text-green-600 border-green-400 dark:text-green-300 dark:border-green-400/40",
+      soft: `
+        bg-emerald-500/10
+        text-emerald-600
+        border-emerald-500/20
+        dark:text-emerald-300
+      `,
+
+      solid: `
+        bg-emerald-600
+        text-white
+        border-emerald-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-emerald-600
+        border-emerald-400
+        dark:text-emerald-300
+        dark:border-emerald-400/40
+      `,
     },
+
+    // =================================================
+    // RED
+    // =================================================
+
     red: {
-      soft:
-        "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/20",
-      solid:
-        "bg-red-600 text-white border-red-600",
-      outline:
-        "bg-transparent text-red-600 border-red-400 dark:text-red-300 dark:border-red-400/40",
+      soft: `
+        bg-red-500/10
+        text-red-600
+        border-red-500/20
+        dark:text-red-300
+      `,
+
+      solid: `
+        bg-red-600
+        text-white
+        border-red-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-red-600
+        border-red-400
+        dark:text-red-300
+        dark:border-red-400/40
+      `,
     },
+
+    // =================================================
+    // YELLOW
+    // =================================================
+
     yellow: {
-      soft:
-        "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/20",
-      solid:
-        "bg-yellow-500 text-white border-yellow-500",
-      outline:
-        "bg-transparent text-yellow-600 border-yellow-400 dark:text-yellow-300 dark:border-yellow-400/40",
+      soft: `
+        bg-yellow-500/10
+        text-yellow-700
+        border-yellow-500/20
+        dark:text-yellow-300
+      `,
+
+      solid: `
+        bg-yellow-500
+        text-white
+        border-yellow-500
+      `,
+
+      outline: `
+        bg-transparent
+        text-yellow-600
+        border-yellow-400
+        dark:text-yellow-300
+        dark:border-yellow-400/40
+      `,
     },
+
+    // =================================================
+    // ORANGE
+    // =================================================
+
     orange: {
-      soft:
-        "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:border-orange-500/20",
-      solid:
-        "bg-orange-600 text-white border-orange-600",
-      outline:
-        "bg-transparent text-orange-600 border-orange-400 dark:text-orange-300 dark:border-orange-400/40",
+      soft: `
+        bg-orange-500/10
+        text-orange-700
+        border-orange-500/20
+        dark:text-orange-300
+      `,
+
+      solid: `
+        bg-orange-600
+        text-white
+        border-orange-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-orange-600
+        border-orange-400
+        dark:text-orange-300
+        dark:border-orange-400/40
+      `,
     },
-      amber: {
-        soft:
-          "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20",
-        solid:
-          "bg-amber-600 text-white border-amber-600",
-        outline:
-          "bg-transparent text-amber-600 border-amber-400 dark:text-amber-300 dark:border-amber-400/40",
-      },    
+
+    // =================================================
+    // AMBER
+    // =================================================
+
+    amber: {
+      soft: `
+        bg-amber-500/10
+        text-amber-700
+        border-amber-500/20
+        dark:text-amber-300
+      `,
+
+      solid: `
+        bg-amber-600
+        text-white
+        border-amber-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-amber-600
+        border-amber-400
+        dark:text-amber-300
+        dark:border-amber-400/40
+      `,
+    },
+
+    // =================================================
+    // PURPLE
+    // =================================================
+
     purple: {
-      soft:
-        "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/20",
-      solid:
-        "bg-purple-600 text-white border-purple-600",
-      outline:
-        "bg-transparent text-purple-600 border-purple-400 dark:text-purple-300 dark:border-purple-400/40",
+      soft: `
+        bg-purple-500/10
+        text-purple-700
+        border-purple-500/20
+        dark:text-purple-300
+      `,
+
+      solid: `
+        bg-purple-600
+        text-white
+        border-purple-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-purple-600
+        border-purple-400
+        dark:text-purple-300
+        dark:border-purple-400/40
+      `,
     },
+
+    // =================================================
+    // EMERALD
+    // =================================================
+
     emerald: {
-      soft:
-        "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20",
-      solid:
-        "bg-emerald-600 text-white border-emerald-600",
-      outline:
-        "bg-transparent text-emerald-600 border-emerald-400 dark:text-emerald-300 dark:border-emerald-400/40",
+      soft: `
+        bg-[var(--brand-primary-soft)]
+        text-[var(--brand-primary)]
+        border-[var(--brand-primary-soft)]
+      `,
+
+      solid: `
+        bg-[var(--primary)]
+        text-[var(--primary-foreground)]
+        border-[var(--primary)]
+      `,
+
+      outline: `
+        bg-transparent
+        text-[var(--primary)]
+        border-[var(--primary)]
+      `,
     },
+
+    // =================================================
+    // ROSE
+    // =================================================
+
     rose: {
-      soft:
-        "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/20",
-      solid:
-        "bg-rose-600 text-white border-rose-600",
-      outline:
-        "bg-transparent text-rose-600 border-rose-400 dark:text-rose-300 dark:border-rose-400/40",
+      soft: `
+        bg-rose-500/10
+        text-rose-700
+        border-rose-500/20
+        dark:text-rose-300
+      `,
+
+      solid: `
+        bg-rose-600
+        text-white
+        border-rose-600
+      `,
+
+      outline: `
+        bg-transparent
+        text-rose-600
+        border-rose-400
+        dark:text-rose-300
+        dark:border-rose-400/40
+      `,
     },
   };
 
-  const sizeStyles: Record<Size, string> = {
-    xs: "text-[10px] px-2 py-0.5",
-    sm: "text-xs px-2.5 py-0.5",
-    md: "text-sm px-3 py-1",
+  // ===================================================
+  // SIZE
+  // ===================================================
+
+  const sizeStyles: Record<
+    Size,
+    string
+  > = {
+    xs: `
+      text-[10px]
+      px-2
+      py-0.5
+    `,
+
+    sm: `
+      text-xs
+      px-2.5
+      py-0.5
+    `,
+
+    md: `
+      text-sm
+      px-3
+      py-1
+    `,
   };
 
-  const style = colorStyles[finalColor]?.[variant] ?? colorStyles.gray.soft;
+  // ===================================================
+  // FINAL STYLE
+  // ===================================================
 
-  // ================= RENDER =================
+  const style =
+    colorStyles[
+      finalColor
+    ]?.[variant] ??
+    colorStyles.gray.soft;
+
+  // ===================================================
+  // RENDER
+  // ===================================================
+
   return (
     <span
       className={[
-        "inline-flex items-center gap-1 rounded-full font-medium border transition-all",
+        `
+          inline-flex
+          items-center
+          gap-1
+          rounded-full
+          border
+          font-medium
+          transition-all
+          duration-200
+        `,
+
         sizeStyles[size],
+
         style,
+
         className,
       ].join(" ")}
     >
-      {icon && <span className="opacity-80">{icon}</span>}
-      {finalLabel}
+
+      {/* =============================================
+          ICON
+      ============================================= */}
+
+      {icon && (
+        <span
+          className="
+            shrink-0
+            opacity-80
+          "
+        >
+          {icon}
+        </span>
+      )}
+
+      {/* =============================================
+          LABEL
+      ============================================= */}
+
+      <span className="truncate">
+        {finalLabel}
+      </span>
+
     </span>
   );
 }

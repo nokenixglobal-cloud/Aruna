@@ -1,5 +1,5 @@
 //==============================================================
-// D:\aruna\apps\api\src\koperasi\rat\rat.service.ts
+// apps/api/src/koperasi/rat/rat.service.ts
 //==============================================================
 
 import { Injectable, BadRequestException } from "@nestjs/common";

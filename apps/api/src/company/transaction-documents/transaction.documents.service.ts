@@ -1,26 +1,29 @@
 //============================================================================
-// apps\api\src\company\transaction-documents\transaction.documents.service.ts
+// apps/api/src/company/transaction-documents/transaction.documents.service.ts
 //============================================================================
 
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  Inject,
+} from '@nestjs/common';
+
 import { Pool } from 'pg';
-import * as fs from 'fs';
 import * as path from 'path';
+import { randomUUID } from 'crypto';
+import { S3ObjectStorageService } from '../../upload/s3-object-storage.service';
 
 @Injectable()
 export class TransactionDocumentsService {
-  private readonly db: Pool;
+  constructor(
+    @Inject('PG_POOL')
+    private readonly db: Pool,
+    private readonly s3Storage: S3ObjectStorageService,
+  ) {}
 
-  constructor() {
-    // konsisten dengan service lain di Aruna
-    this.db = new Pool({
-      connectionString: process.env.DATABASE_URL,
-    });
-  }
-
-  // ===========================================================================
+  // =========================================================================
   // SIMPAN FILE PDF TRANSAKSI
-  // ===========================================================================
+  // =========================================================================
   async savePdfFile(params: {
     transaction_id: number;
     tenant_id: string | number;
@@ -38,46 +41,40 @@ export class TransactionDocumentsService {
       appUrl,
     } = params;
 
-    // -------------------------------------------------------------------------
-    // VALIDASI DASAR (ANTI DATA KOTOR)
-    // -------------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // VALIDASI DASAR
+    // -----------------------------------------------------------------------
     if (!transaction_id || isNaN(Number(transaction_id))) {
-      throw new BadRequestException('Transaction ID tidak valid');
+      throw new BadRequestException(
+        'Transaction ID tidak valid',
+      );
     }
 
     if (!tenant_id) {
-      throw new BadRequestException('Tenant ID wajib');
+      throw new BadRequestException(
+        'Tenant ID wajib',
+      );
     }
 
     if (!file || !file.buffer) {
-      throw new BadRequestException('File tidak valid');
+      throw new BadRequestException(
+        'File tidak valid',
+      );
     }
 
-    // -------------------------------------------------------------------------
-    // FOLDER PENYIMPANAN (STABIL)
-    // -------------------------------------------------------------------------
-    const folder = path.join(process.cwd(), 'public', 'invoices');
-    if (!fs.existsSync(folder)) {
-      fs.mkdirSync(folder, { recursive: true });
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (extension !== '.pdf' || file.mimetype !== 'application/pdf') {
+      throw new BadRequestException('Dokumen transaksi harus berupa PDF.');
     }
+    const filename = `${randomUUID()}.pdf`;
+    const key = `transaction-documents/${filename}`;
+    await this.s3Storage.put(key, file.buffer, file.mimetype);
+    const fileBaseUrl = String(appUrl ?? '').replace(/\/+$/, '');
+    const fileUrl = `${fileBaseUrl}/uploads/${key}`;
 
-    // -------------------------------------------------------------------------
-    // NAMA FILE AMAN (ANTI TABRAKAN)
-    // -------------------------------------------------------------------------
-    const safeOriginalName = file.originalname.replace(/\s+/g, '_');
-    const filename = `${Date.now()}-${safeOriginalName}`;
-    const filepath = path.join(folder, filename);
-
-    // -------------------------------------------------------------------------
-    // TULIS FILE KE DISK
-    // -------------------------------------------------------------------------
-    await fs.promises.writeFile(filepath, file.buffer);
-
-    const fileUrl = `${appUrl}/invoices/${filename}`;
-
-    // -------------------------------------------------------------------------
-    // SIMPAN METADATA KE DB (SCHEMA-AWARE)
-    // -------------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // SIMPAN METADATA
+    // -----------------------------------------------------------------------
     await this.db.query(
       `
       INSERT INTO public.transaction_documents (
@@ -91,23 +88,35 @@ export class TransactionDocumentsService {
         created_by,
         created_at
       )
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())
+      VALUES (
+        $1,
+        $2,
+        $3,
+        $4,
+        $5,
+        $6,
+        $7,
+        $8,
+        NOW()
+      )
       `,
       [
         Number(transaction_id),
-        Number(tenant_id),
+        tenant_id,
         unit_usaha_id ?? null,
         file.originalname,
         fileUrl,
         file.mimetype,
         file.size,
         created_by,
-      ]
+      ],
     );
 
-    // -------------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     // RESPONSE
-    // -------------------------------------------------------------------------
-    return { fileUrl };
+    // -----------------------------------------------------------------------
+    return {
+      fileUrl,
+    };
   }
 }

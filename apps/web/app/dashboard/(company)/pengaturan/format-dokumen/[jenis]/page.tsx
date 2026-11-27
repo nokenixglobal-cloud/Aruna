@@ -2,7 +2,6 @@
 // apps\web\app\dashboard\(company)\pengaturan\format-dokumen\[jenis]\page.tsx
 //=============================================================================
 
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -23,14 +22,14 @@ import TextAreaInput from "@/components/ui/forms/TextAreaInput";
 import TextInput from "@/components/ui/forms/TextInput";
 
 import axios from "@/lib/axios";
-import { useDashboardData } from "@/app/dashboard/DashboardDataContext";
+import useDashboard from "@/app/dashboard/_core/useDashboard";
 
 /* ============================================================ */
 
 export default function FormatDokumenDetailPage() {
   const { jenis } = useParams();
   const router = useRouter();
-  const { company } = useDashboardData();
+  const { company } = useDashboard();
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,13 +83,13 @@ const getTemplateViewer = () => {
 };
 
   const fetchFormat = async () => {
-    if (!company?.id) return;
+    if (!company?.company_uuid) return;
 
     setLoading(true);
 
     try {
       const res = await axios.get(
-        `/documents/format/company?company_id=${company.id}`
+        `/documents/format/company?company_id=${company.company_uuid}`
       );
 
       const list = res.data?.data || res.data || [];
@@ -253,7 +252,7 @@ const getTemplateViewer = () => {
                   {String(jenis).replace(/_/g, " ")}
                 </h2>
                 <p className="text-sm opacity-70">
-                  {company?.name}
+                  {company?.company_name}
                 </p>
               </div>
 

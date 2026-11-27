@@ -1,63 +1,38 @@
-//======================================================================
-// apps\web\app\dashboard\(company)\keuangan\pemasukan\recurring\page.tsx
-//======================================================================
-
 "use client";
 
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CalendarClock, Plus } from "lucide-react";
 import PageHeader from "@/components/ui/common/PageHeader";
-import GlassCard from "@/components/ui/cards/GlassCard";
+import EmptyState from "@/components/ui/common/EmptyState";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import CartTable, {
-  type TableColumn,
-} from "@/components/ui/tables/CartTable";
+import StickyActionCard from "@/components/ui/cards/StickyActionCard";
 
-type RowData = {
-  no: number;
-  nama: string;
-  customer: string;
-  frekuensi: string;
-  nominal: string;
-  akun: string;
-  status: string;
-};
-
-export default function RecurringPemasukan() {
-  const columns: TableColumn<RowData>[] = [
-    { key: "no", label: "No" },
-    { key: "nama", label: "Nama Pemasukan" },
-    { key: "customer", label: "Customer" },
-    { key: "frekuensi", label: "Frekuensi" },
-    {
-      key: "nominal",
-      label: "Nominal",
-      align: "right",
-    },
-    { key: "akun", label: "Akun Kas" },
-    { key: "status", label: "Status" },
-  ];
-
-  const data: RowData[] = [];
+export default function RecurringIncomePage() {
+  const router = useRouter();
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div className="space-y-6 px-2 pb-32 text-[var(--fg)]">
       <PageHeader
         title="Pemasukan Berulang"
-        subtitle="Tagihan rutin seperti kontrak jasa, sewa, membership"
-        actions={
-          <ActionButton variant="primary">
-            + Tambah Jadwal
-          </ActionButton>
-        }
+        subtitle="Kelola penerimaan yang dijadwalkan secara berkala."
+        icon={<CalendarClock size={24} />}
+        gradient
+        className="mt-6"
+        actions={<ActionButton variant="outline" icon={ArrowLeft} onClick={() => router.push("/dashboard/keuangan/pemasukan")}>Pemasukan</ActionButton>}
       />
 
-      <GlassCard>
-        <CartTable<RowData>
-          columns={columns}
-          data={data}
-          striped
-          hoverable
-        />
-      </GlassCard>
+      <EmptyState
+        title="Pencatatan berkala belum tersedia"
+        description="Pemasukan terjadwal belum dikonfigurasi. Untuk menjaga saldo tetap akurat, transaksi hanya dicatat setelah dana benar-benar diterima."
+        action={<ActionButton variant="outline" onClick={() => router.push("/dashboard/keuangan/pemasukan")}>Kembali ke Pemasukan</ActionButton>}
+      />
+
+      <StickyActionCard
+        icon={<Plus size={17} />}
+        title="Catat Penerimaan"
+        description="Untuk saat ini, penerimaan nonoperasional dapat dicatat manual ketika sudah diterima."
+        action={<ActionButton icon={Plus} onClick={() => router.push("/dashboard/keuangan/pemasukan/tambah")}>Catat Pemasukan</ActionButton>}
+      />
     </div>
   );
 }

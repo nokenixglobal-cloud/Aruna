@@ -2,14 +2,18 @@
 // apps\api\src\settings\notifications\services\logs.service.ts
 //======================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+import { Pool } from "pg";
 
 @Injectable()
 export class NotificationLogsService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
 
   // ======================================================
   // LIST LOGS

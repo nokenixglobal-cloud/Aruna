@@ -1,6 +1,6 @@
-//===============================================================
+//===========================================================
 // apps\api\src\marketplace\cart\entities\cart-item.entity.ts
-//===============================================================
+//===========================================================
 
 import {
   Entity, PrimaryGeneratedColumn, Column,
@@ -16,11 +16,20 @@ export class CartItem {
   @Column()
   cart_id: string;
 
-  @Column()
-  product_id: string;
+  @Column({ type: "uuid", nullable: true })
+  product_id: string | null;
 
-  @Column({ nullable: true })
-  product_variant_id: string;
+  @Column({ type: "varchar", length: 20, default: "product" })
+  product_type: string;
+
+  @Column({ type: "uuid", nullable: true })
+  assembled_id: string | null;
+
+  @Column({ type: "jsonb", nullable: true })
+  assembled_spec: Record<string, any> | null;
+
+  @Column({ type: "uuid", nullable: true })
+  product_variant_id: string | null;
 
   @Column({ type: "int", default: 1 })
   qty: number;

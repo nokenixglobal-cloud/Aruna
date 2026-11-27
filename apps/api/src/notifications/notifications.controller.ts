@@ -17,22 +17,27 @@ export class NotificationsController {
   }
 
   @Get("unread")
-  getUnread(@Req() req) {
-    return { count: this.service.unreadCount(req.user.id) };
+  async getUnread(@Req() req) {
+    return { count: await this.service.unreadCount(req.user.id) };
+  }
+
+  @Get("recent")
+  getRecentNotifications(@Req() req) {
+    return this.service.recentForUser(req.user.id);
   }
 
   @Post()
-  create(@Body() dto: CreateNotificationDto) {
-    return this.service.create(dto);
+  create(@Req() req, @Body() dto: CreateNotificationDto) {
+    return this.service.create({ ...dto, user_id: req.user.id });
   }
 
   @Put("read/:id")
-  markRead(@Param("id") id: string) {
-    return this.service.markRead(id);
+  markRead(@Req() req, @Param("id") id: string) {
+    return this.service.markRead(id, req.user.id);
   }
 
   @Put("read-many")
-  markMany(@Body() dto: MarkReadDto) {
-    return this.service.markManyRead(dto.ids);
+  markMany(@Req() req, @Body() dto: MarkReadDto) {
+    return this.service.markManyRead(dto.ids, req.user.id);
   }
 }

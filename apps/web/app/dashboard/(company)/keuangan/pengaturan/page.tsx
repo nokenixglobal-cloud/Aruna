@@ -5,306 +5,460 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import PageHeader from "@/components/ui/common/PageHeader";
-import InteractiveCard from "@/components/ui/cards/InteractiveCard";
 
 import {
+  Settings2,
   Wallet,
   ArrowDownCircle,
   ArrowUpCircle,
   CreditCard,
-  Coins,
   ShieldCheck,
-  Settings2Icon,
+  CalendarRange,
+  type LucideIcon,
 } from "lucide-react";
+
+import SettingsGroup from "@/components/ui/common/SettingsGroup";
+import type { SettingsMenuItem } from "@/components/ui/common/SettingsRow";
+
+export type FinanceSettingsCategory =
+  | "account"
+  | "category"
+  | "payment"
+  | "approval"
+  | "period";
+
+interface FinanceSettingsMenuItem extends SettingsMenuItem {
+  category: FinanceSettingsCategory;
+  lastUpdate: string;
+}
+
+const categoryConfig: Record<
+  FinanceSettingsCategory,
+  {
+    title: string;
+    description: string;
+    icon: LucideIcon;
+  }
+> = {
+  account: {
+    icon: Wallet,
+    title: "Accounts & Cash",
+    description:
+      "Kelola akun kas dan rekening yang digunakan dalam transaksi.",
+  },
+
+  category: {
+    icon: Settings2,
+    title: "Transaction Categories",
+    description:
+      "Kelola kategori pemasukan dan pengeluaran keuangan.",
+  },
+
+  payment: {
+    icon: CreditCard,
+    title: "Payment Configuration",
+    description:
+      "Kelola metode pembayaran yang tersedia untuk transaksi.",
+  },
+
+  approval: {
+    icon: ShieldCheck,
+    title: "Approval & Control",
+    description:
+      "Kelola batas persetujuan dan kontrol transaksi keuangan.",
+  },
+  period: {
+    icon: CalendarRange,
+    title: "Periode & Pembukuan",
+    description:
+      "Kelola tahun anggaran, periode aktif, dan penutupan buku.",
+  },
+};
+
+const categoryOrder: FinanceSettingsCategory[] = [
+  "account",
+  "category",
+  "payment",
+  "approval",
+  "period",
+];
+
+const defaultMenu: Omit<
+  FinanceSettingsMenuItem,
+  "lastUpdate"
+>[] = [
+  {
+    title: "Akun Kas / Rekening",
+    description:
+      "Daftar akun kas dan rekening transaksi perusahaan.",
+    icon: Wallet,
+    href:
+      "/dashboard/keuangan/pengaturan/cash-accounts",
+    category: "account",
+    featured: true,
+  },
+
+  {
+    title: "Kategori Pemasukan",
+    description:
+      "Kelola jenis pemasukan yang digunakan pada transaksi kas masuk.",
+    icon: ArrowDownCircle,
+    href:
+      "/dashboard/keuangan/pengaturan/income-categories",
+    category: "category",
+    featured: true,
+  },
+
+  {
+    title: "Kategori Pengeluaran",
+    description:
+      "Kelola jenis pengeluaran yang digunakan pada transaksi kas keluar.",
+    icon: ArrowUpCircle,
+    href:
+      "/dashboard/keuangan/pengaturan/expense-categories",
+    category: "category",
+    featured: true,
+  },
+
+  {
+    title: "Metode Pembayaran",
+    description:
+      "Kelola metode pembayaran seperti kas, transfer, QRIS, cek, dan giro.",
+    icon: CreditCard,
+    href:
+      "/dashboard/keuangan/pengaturan/metode-pembayaran",
+    category: "payment",
+    featured: true,
+  },
+
+  {
+    title: "Limit Approval",
+    description:
+      "Kelola batas nominal transaksi yang membutuhkan persetujuan.",
+    icon: ShieldCheck,
+    href:
+      "/dashboard/keuangan/pengaturan/limit-approval",
+    category: "approval",
+  },
+
+  {
+    title: "Tax Types",
+    description:
+      "Kelola batas nominal transaksi yang membutuhkan persetujuan.",
+    icon: ShieldCheck,
+    href:
+      "/dashboard/keuangan/pengaturan/tax-types",
+    category: "account",
+  },  
+  {
+    title: "Periode Akuntansi",
+    description:
+      "Kelola periode aktif, tahun anggaran, dan proses tutup buku.",
+    icon: CalendarRange,
+    href: "/dashboard/keuangan/pengaturan/periode-akuntansi",
+    category: "period",
+  },
+];
 
 export default function PengaturanKeuanganPage() {
   const API =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:4000/api";
 
-  const [lastUpdate, setLastUpdate] = useState<{
-    [key: string]: string;
-  }>({});
+  const [lastUpdate, setLastUpdate] =
+    useState<Record<string, string>>({});
 
-  const [companyId, setCompanyId] = useState<string | null>(null);
+  const [companyId, setCompanyId] =
+    useState<string | null>(null);
 
-  // ================= LOAD PROFILE =================
+  // ==========================================================
+  // LOAD PROFILE
+  // ==========================================================
+
   useEffect(() => {
+    let cancelled = false;
+
     const loadProfile = async () => {
-      const res = await fetch(`${API}/auth/user/me`, {
-        credentials: "include",
-      });
+      try {
+        const res = await fetch(
+          `${API}/auth/user/me`,
+          {
+            credentials: "include",
+          },
+        );
 
-      if (!res.ok) return;
+        if (!res.ok || cancelled) {
+          return;
+        }
 
-      const profile = await res.json();
+        const profile = await res.json();
 
-      const id =
-        profile?.user?.company?.id ??
-        profile?.user?.company_id ??
-        null;
+        const id =
+          profile?.user?.company?.id ??
+          profile?.user?.company_id ??
+          null;
 
-      setCompanyId(id);
+        if (!cancelled) {
+          setCompanyId(id);
+        }
+      } catch (error) {
+        console.error(
+          "Gagal memuat profile:",
+          error,
+        );
+      }
     };
 
     loadProfile();
-  }, []);
 
-  // ================= AKUN KAS =================
+    return () => {
+      cancelled = true;
+    };
+  }, [API]);
+
+  // ==========================================================
+  // LOAD FINANCIAL SETTINGS
+  // ==========================================================
+
   useEffect(() => {
-    if (!companyId) return;
+    if (!companyId) {
+      return;
+    }
 
-    const loadAkunKas = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/akun-kas`,
-        { credentials: "include" }
-      );
+    let cancelled = false;
 
-      if (!res.ok) return;
+    const endpoints = [
+      {
+        key: "akunKas",
+        path: "/keuangan/pengaturan/akun-kas",
+      },
+      {
+        key: "income",
+        path: "/keuangan/pengaturan/income-categories",
+      },
+      {
+        key: "expense",
+        path: "/keuangan/pengaturan/expense-categories",
+      },
+      {
+        key: "metode",
+        path: "/keuangan/pengaturan/metode-pembayaran",
+      },
+      {
+        key: "limitApproval",
+        path: "/keuangan/pengaturan/limit-approval",
+      },
+      {
+        key: "taxTypes",
+        path: "/keuangan/pengaturan/tax-types",
+      },      
+      {
+        key: "period",
+        path: "/pengaturan/periode",
+      },
+    ];
 
-      const data = await res.json();
+    const loadSettings = async () => {
+      const results =
+        await Promise.allSettled(
+          endpoints.map(
+            async ({ key, path }) => {
+              const res = await fetch(
+                `${API}${path}`,
+                {
+                  credentials: "include",
+                },
+              );
 
-      setLastUpdate((prev) => ({
-        ...prev,
-        akunKas: data?.updated_at ?? data?.created_at,
-      }));
+              if (!res.ok) {
+                return null;
+              }
+
+              const data =
+                await res.json();
+
+              const rows = Array.isArray(data)
+                ? data
+                : Array.isArray(data?.data)
+                  ? data.data
+                  : [];
+              const rowDates = rows
+                .map((row: { updated_at?: string; created_at?: string }) => row.updated_at ?? row.created_at)
+                .filter(Boolean)
+                .sort();
+              const updatedAt =
+                data?.updated_at ??
+                data?.created_at ??
+                rowDates[rowDates.length - 1];
+
+              return {
+                key,
+                updatedAt,
+              };
+            },
+          ),
+        );
+
+      if (cancelled) {
+        return;
+      }
+
+      const updates: Record<
+        string,
+        string
+      > = {};
+
+      results.forEach((result) => {
+        if (
+          result.status === "fulfilled" &&
+          result.value?.updatedAt
+        ) {
+          updates[result.value.key] =
+            result.value.updatedAt;
+        }
+      });
+
+      setLastUpdate(updates);
     };
 
-    loadAkunKas();
-  }, [companyId]);
+    loadSettings();
 
-  // ================= KATEGORI PEMASUKAN =================
-  useEffect(() => {
-    if (!companyId) return;
-
-    const loadPemasukan = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/kategori-pemasukan`,
-        { credentials: "include" }
-      );
-
-      if (!res.ok) return;
-
-      const data = await res.json();
-
-      setLastUpdate((prev) => ({
-        ...prev,
-        pemasukan: data?.updated_at ?? data?.created_at,
-      }));
+    return () => {
+      cancelled = true;
     };
+  }, [API, companyId]);
 
-    loadPemasukan();
-  }, [companyId]);
+  // ==========================================================
+  // FORMAT LAST UPDATE
+  // ==========================================================
 
-  // ================= KATEGORI PENGELUARAN =================
-  useEffect(() => {
-    if (!companyId) return;
+  const formatLastUpdate = (
+    value?: string,
+  ) => {
+    if (!value) {
+      return "Belum pernah dikonfigurasi";
+    }
 
-    const loadPengeluaran = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/kategori-pengeluaran`,
-        { credentials: "include" }
-      );
+    const date = new Date(value);
 
-      if (!res.ok) return;
+    if (Number.isNaN(date.getTime())) {
+      return "Belum pernah dikonfigurasi";
+    }
 
-      const data = await res.json();
+    return `Terakhir diperbarui: ${date.toLocaleString(
+      "id-ID",
+    )}`;
+  };
 
-      setLastUpdate((prev) => ({
-        ...prev,
-        pengeluaran: data?.updated_at ?? data?.created_at,
-      }));
-    };
+  // ==========================================================
+  // BUILD MENU
+  // ==========================================================
 
-    loadPengeluaran();
-  }, [companyId]);
+  const settingsMenu: FinanceSettingsMenuItem[] =
+    defaultMenu.map((item) => {
+      let updateKey = "";
 
-  // ================= METODE PEMBAYARAN =================
-  useEffect(() => {
-    if (!companyId) return;
+      switch (item.category) {
+        case "account":
+          updateKey = "akunKas";
+          break;
 
-    const loadMetode = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/metode-pembayaran`,
-        { credentials: "include" }
-      );
+        case "category":
+          if (
+            item.href.endsWith(
+              "income-categories",
+            )
+          ) {
+            updateKey = "income";
+          } else {
+            updateKey = "expense";
+          }
+          break;
 
-      if (!res.ok) return;
+        case "payment":
+          updateKey = "metode";
+          break;
 
-      const data = await res.json();
+        case "approval":
+          updateKey = "limitApproval";
+          break;
 
-      setLastUpdate((prev) => ({
-        ...prev,
-        metode: data?.updated_at ?? data?.created_at,
-      }));
-    };
+        case "period":
+          updateKey = "period";
+          break;
+      }
 
-    loadMetode();
-  }, [companyId]);
+      return {
+        ...item,
+        lastUpdate: formatLastUpdate(
+          lastUpdate[updateKey],
+        ),
+      };
+    });
 
-  // ================= SALDO AWAL =================
-  useEffect(() => {
-    if (!companyId) return;
-
-    const loadSaldoAwal = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/saldo-awal`,
-        { credentials: "include" }
-      );
-
-      if (!res.ok) return;
-
-      const data = await res.json();
-
-      setLastUpdate((prev) => ({
-        ...prev,
-        saldoAwal: data?.updated_at ?? data?.created_at,
-      }));
-    };
-
-    loadSaldoAwal();
-  }, [companyId]);
-
-  // ================= LIMIT APPROVAL =================
-  useEffect(() => {
-    if (!companyId) return;
-
-    const loadLimitApproval = async () => {
-      const res = await fetch(
-        `${API}/keuangan/pengaturan/limit-approval`,
-        { credentials: "include" }
-      );
-
-      if (!res.ok) return;
-
-      const data = await res.json();
-
-      setLastUpdate((prev) => ({
-        ...prev,
-        limitApproval: data?.updated_at ?? data?.created_at,
-      }));
-    };
-
-    loadLimitApproval();
-  }, [companyId]);
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
+      {/* =====================================================
+          PAGE HEADER
+      ===================================================== */}
+
       <PageHeader
         title="Pengaturan Keuangan"
-        subtitle="Struktur akun, kategori, saldo awal, dan kontrol keuangan"
-        icon={<Settings2Icon size={24} />}
-        className="mt-8"
+        subtitle="Kelola konfigurasi akun, kategori, pembayaran, dan kontrol keuangan."
+        icon={<Settings2 size={24} />}
+        className="mt-6"
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <InteractiveCard
-          title="Akun Kas / Rekening"
-          description={
-            <>
-              Daftar akun kas & rekening transaksi
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.akunKas ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.akunKas).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<Wallet size={20} />}
-          href="/dashboard/keuangan/pengaturan/akun-kas"
-        />
+      {/* =====================================================
+          SETTINGS GROUPS
+      ===================================================== */}
 
-        <InteractiveCard
-          title="Kategori Pemasukan"
-          description={
-            <>
-              Jenis pemasukan kas masuk
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.pemasukan ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.pemasukan).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<ArrowDownCircle size={20} />}
-          href="/dashboard/keuangan/pengaturan/kategori-pemasukan"
-        />
+      <div className="space-y-5">
+        {categoryOrder.map(
+          (category) => {
+            const items =
+              settingsMenu.filter(
+                (item) =>
+                  item.category ===
+                  category,
+              );
 
-        <InteractiveCard
-          title="Kategori Pengeluaran"
-          description={
-            <>
-              Jenis pengeluaran kas keluar
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.pengeluaran ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.pengeluaran).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<ArrowUpCircle size={20} />}
-          href="/dashboard/keuangan/pengaturan/kategori-pengeluaran"
-        />
+            if (!items.length) {
+              return null;
+            }
 
-        <InteractiveCard
-          title="Metode Pembayaran"
-          description={
-            <>
-              Kas, transfer, QRIS, cek, giro, dll
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.metode ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.metode).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<CreditCard size={20} />}
-          href="/dashboard/keuangan/pengaturan/metode-pembayaran"
-        />
-
-        <InteractiveCard
-          title="Saldo Awal Akun"
-          description={
-            <>
-              Saldo awal saat sistem mulai digunakan
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.saldoAwal ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.saldoAwal).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<Coins size={20} />}
-          href="/dashboard/keuangan/pengaturan/saldo-awal"
-        />
-
-        <InteractiveCard
-          title="Limit Approval"
-          description={
-            <>
-              Batas nominal wajib persetujuan
-              <div className="text-xs text-muted-foreground mt-2">
-                {lastUpdate.limitApproval ? (
-                  <>Terakhir diperbarui: {new Date(lastUpdate.limitApproval).toLocaleString("id-ID")}</>
-                ) : (
-                  <>Belum pernah dikonfigurasi</>
-                )}
-              </div>
-            </>
-          }
-          icon={<ShieldCheck size={20} />}
-          href="/dashboard/keuangan/pengaturan/limit-approval"
-        />
+            return (
+              <SettingsGroup
+                key={category}
+                title={
+                  categoryConfig[
+                    category
+                  ].title
+                }
+                description={
+                  categoryConfig[
+                    category
+                  ].description
+                }
+                icon={categoryConfig[category].icon}
+                items={items}
+              />
+            );
+          },
+        )}
       </div>
     </div>
   );

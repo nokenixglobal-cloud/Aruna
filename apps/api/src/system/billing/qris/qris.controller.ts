@@ -2,9 +2,9 @@
 // apps\api\src\system\billing\qris\qris.controller.ts
 //===========================================================
 
-import { Controller, Post, Get, Req, UseGuards } from "@nestjs/common";
+import { Controller, Post, Get, Req, Query, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { UserGuard } from "../../users/user.guard";
+import { UserGuard } from "../../../core/users/user.guard";
 import { QRISService } from "./qris.service";
 
 @Controller("system/billing/qris")
@@ -25,8 +25,8 @@ export class QRISController {
   // =================================================
   @UseGuards(AuthGuard("jwt-user"), UserGuard)
   @Get("status")
-  getStatus(@Req() req: any) {
-    return this.service.getStatus(req.user.id);
+  getStatus(@Req() req: any, @Query("invoiceId") invoiceId?: string) {
+    return this.service.getStatus(req.user.id, invoiceId);
   }
 
   // =================================================
@@ -36,6 +36,6 @@ export class QRISController {
   @UseGuards(AuthGuard("jwt-user"), UserGuard)
   @Post("confirm")
   confirmQRIS(@Req() req: any) {
-    return this.service.confirmPayment(req.user.id);
+    return this.service.confirmPayment(req.user.id, req.body?.invoiceId);
   }
 }

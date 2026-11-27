@@ -1,5 +1,5 @@
 //===============================================
-// apps\web\components\ui\common\SectionTitle.tsx
+// apps/web/components/ui/common/SectionTitle.tsx
 //===============================================
 
 "use client";
@@ -9,50 +9,179 @@ import clsx from "clsx";
 
 interface SectionTitleProps {
   title: string;
-  subtitle?: string;          // 🔥 baru (yang dipakai di page)
-  description?: string;       // 🔥 lama tetap hidup
+
+  /**
+   * Subtitle baru yang direkomendasikan.
+   */
+  subtitle?: React.ReactNode;
+
+  /**
+   * Backward compatibility.
+   * Tetap didukung untuk page lama.
+   */
+  description?: React.ReactNode;
+
+  /**
+   * Optional icon / visual identifier.
+   */
+  icon?: React.ReactNode;
+
+  /**
+   * Tampilkan garis pemisah.
+   */
   divider?: boolean;
+
+  /**
+   * Visual hierarchy.
+   */
   variant?: "default" | "subtle" | "bold";
+
+  subtitleClassName?: string;
+
   className?: string;
 }
 
-export const SectionTitle: React.FC<SectionTitleProps> = ({
+export const SectionTitle: React.FC<
+  SectionTitleProps
+> = ({
   title,
   subtitle,
   description,
+  icon,
   divider = true,
   variant = "default",
+  subtitleClassName,
   className,
 }) => {
-  const text = subtitle ?? description; // 🔥 dukung dua nama prop
+
+  // =====================================================
+  // TEXT
+  // =====================================================
+
+  const text =
+    subtitle ?? description;
+
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
-    <div className={clsx("mb-6", className)}>
-      <div className="flex flex-col gap-1">
-        <h2
-          className={clsx(
-            "tracking-tight",
-            variant === "default" &&
-              "text-lg font-semibold text-gray-900 dark:text-gray-100",
-            variant === "subtle" &&
-              "text-base font-medium text-gray-700 dark:text-gray-300",
-            variant === "bold" &&
-              "text-xl font-bold text-gray-950 dark:text-white"
-          )}
-        >
-          {title}
-        </h2>
+    <div
+      className={clsx(
+        "mb-6 w-full",
+        className,
+      )}
+    >
 
-        {text && (
-          <p className="text-sm text-gray-500 dark:text-gray-400 max-w-2xl">
-            {text}
-          </p>
+      {/* =================================================
+          TITLE AREA
+      ================================================= */}
+
+      <div
+        className="
+          flex
+          items-start
+          gap-3
+        "
+      >
+
+        {/* =================================================
+            ICON
+        ================================================= */}
+
+        {icon && (
+          <div className="shrink-0">
+            {icon}
+          </div>
         )}
+
+
+        {/* =================================================
+            TITLE + SUBTITLE
+        ================================================= */}
+
+        <div className="flex min-w-0 flex-col gap-1">
+
+          <h2
+            className={clsx(
+              "tracking-tight transition-colors duration-200",
+
+              // ---------------------------------------------
+              // DEFAULT
+              // ---------------------------------------------
+
+              variant === "default" && [
+                "text-lg",
+                "font-semibold",
+                "text-[var(--fg)]",
+              ],
+
+              // ---------------------------------------------
+              // SUBTLE
+              // ---------------------------------------------
+
+              variant === "subtle" && [
+                "text-base",
+                "font-medium",
+                "text-[var(--text-soft)]",
+              ],
+
+              // ---------------------------------------------
+              // BOLD
+              // ---------------------------------------------
+
+              variant === "bold" && [
+                "text-xl",
+                "font-bold",
+                "text-[var(--fg)]",
+              ],
+            )}
+          >
+            {title}
+          </h2>
+
+
+          {/* =================================================
+              SUBTITLE / DESCRIPTION
+          ================================================= */}
+
+          {text && (
+            <div
+              className={clsx(
+                "max-w-2xl text-sm leading-6 text-[var(--text-soft)] transition-colors duration-200",
+                subtitleClassName,
+              )}
+            >
+              {text}
+            </div>
+          )}
+
+        </div>
+
       </div>
 
+
+      {/* =================================================
+          DIVIDER
+      ================================================= */}
+
       {divider && (
-        <div className="mt-4 h-px w-full bg-gradient-to-r from-gray-200/80 via-gray-300/40 to-transparent dark:from-gray-700/60 dark:via-gray-600/30 dark:to-transparent" />
+        <div
+          className="
+            mt-4
+            h-px
+            w-full
+            bg-gradient-to-r
+            from-[var(--brand-primary)]
+            via-[var(--brand-primary-soft)]
+            to-transparent
+            opacity-60
+            transition-all
+            duration-300
+          "
+        />
       )}
+
     </div>
   );
 };

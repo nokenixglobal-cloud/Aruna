@@ -10,7 +10,7 @@ import { ArrowLeft, FileText, Trash2 } from "lucide-react";
 
 import PageHeader from "@/components/ui/common/PageHeader";
 import ActionButton from "@/components/ui/buttons/ActionButton";
-import CartTable from "@/components/ui/tables/CartTable";
+import CartTable from "@/shared/unit-features/penjualan/components/CartTable";
 import TextInput from "@/components/ui/forms/TextInput";
 import BaseModal from "@/components/modals/BaseModal";
 

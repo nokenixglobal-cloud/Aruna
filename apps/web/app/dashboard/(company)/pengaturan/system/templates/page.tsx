@@ -49,7 +49,7 @@ export default function TemplateDokumenPage() {
       {/* ================= HEADER (LEVEL 2 SERAGAM) ================= */}
       <PageHeader
         title="Template Dokumen"
-        subtitle="Kelola template dokumen sistem dan perusahaan"
+        subtitle="Kelola template dokumen yang digunakan perusahaan"
         icon={<FileText size={18} />}
         gradient
         actions={

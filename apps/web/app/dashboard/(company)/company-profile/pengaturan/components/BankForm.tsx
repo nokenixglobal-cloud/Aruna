@@ -7,7 +7,7 @@
 import { useState } from "react";
 import FormSection from "@/components/ui/forms/FormSection";
 import TextInput from "@/components/ui/forms/TextInput";
-import SelectPremium from "@/components/ui/forms/SelectPremium";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 
@@ -21,7 +21,7 @@ export default function BankForm() {
         <TextInput label="Nama Bank" />
         <TextInput label="Nomor Rekening" />
         <TextInput label="Atas Nama" />
-        <SelectPremium label="Mata Uang" />
+        <SearchableSelect label="Mata Uang" />
 
         <CheckboxFilterItem
           label="Jadikan Rekening Utama"

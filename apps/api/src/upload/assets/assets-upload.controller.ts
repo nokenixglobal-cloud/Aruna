@@ -10,17 +10,8 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname } from "path";
-import { randomUUID } from "crypto";
-
-function safeFileName(prefix: string, file: Express.Multer.File) {
-  const uuid = randomUUID();
-  const timestamp = Date.now();
-  const ext = extname(file.originalname);
-
-  return `${prefix}-${uuid}-${timestamp}${ext}`;
-}
+import { memoryStorage } from "multer";
+import { uploadAssetFile } from "./asset-upload.s3";
 
 function imageFilter(
   req: any,
@@ -56,12 +47,7 @@ export class AssetsUploadController {
   @Post("foto")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-foto",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: imageFilter,
       limits: {
         fileSize: 5 * 1024 * 1024,
@@ -74,22 +60,13 @@ export class AssetsUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-foto/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-foto", "asset", file);
   }
 
   @Post("document")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: "uploads/assets-document",
-        filename: (req, file, cb) => {
-          cb(null, safeFileName("asset-doc", file));
-        },
-      }),
+      storage: memoryStorage(),
       fileFilter: documentFilter,
       limits: {
         fileSize: 10 * 1024 * 1024,
@@ -102,10 +79,6 @@ export class AssetsUploadController {
       throw new BadRequestException("File tidak ditemukan");
     }
 
-    return {
-      success: true,
-      path: `/uploads/assets-document/${file.filename}`,
-      filename: file.filename,
-    };
+    return uploadAssetFile("assets-document", "asset-doc", file);
   }
 }

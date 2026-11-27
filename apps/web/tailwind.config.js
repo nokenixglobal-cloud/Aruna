@@ -8,7 +8,9 @@ module.exports = {
 
 content: [
   "./app/**/*.{js,ts,jsx,tsx}",
+  "!./app/admin/components/admin-notification-sound.ts",
   "./components/**/*.{js,ts,jsx,tsx}",
+  "./shared/**/*.{js,ts,jsx,tsx}",
   "./pages/**/*.{js,ts,jsx,tsx}",
 ],
 

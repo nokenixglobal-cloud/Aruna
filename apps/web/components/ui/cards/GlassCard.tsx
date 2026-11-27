@@ -1,5 +1,5 @@
 //===========================================
-// apps\web\components\ui\cards\GlassCard.tsx
+// apps/web/components/ui/cards/GlassCard.tsx
 //===========================================
 
 "use client";
@@ -7,96 +7,152 @@
 import React from "react";
 import clsx from "clsx";
 
-type GlassCardProps = React.HTMLAttributes<HTMLDivElement> & {
-  children?: React.ReactNode;
-  hover?: boolean;
-  mode?: "glass" | "soft";
-};
+type GlassCardProps =
+  React.HTMLAttributes<HTMLDivElement> & {
+    children?: React.ReactNode;
+    hover?: boolean;
+    mode?: "glass" | "soft";
+  };
 
 export default function GlassCard({
   children,
   className,
   hover = false,
   mode = "soft",
-  ...props // ✅ FIX WAJIB
+  ...props
 }: GlassCardProps) {
   return (
     <div
-      {...props} // ✅ sekarang valid
+      {...props}
       className={clsx(
+        // =================================================
+        // BASE
+        // =================================================
         `
-        relative rounded-2xl p-6
-        transition-all duration-300
-        overflow-hidden isolate
-        text-slate-800 dark:text-slate-200
+          relative
+          isolate
+          overflow-hidden
+          rounded-2xl
+          p-3
+          text-[var(--fg)]
+          transition-all
+          duration-300
         `,
 
-        /* ================= MODE ================= */
-
+        // =================================================
+        // GLASS MODE
+        // =================================================
         mode === "glass" &&
           `
-          backdrop-blur-xl
-          bg-white/60 dark:bg-slate-900/60
-          border border-white/40 dark:border-slate-700
-          shadow-[0_8px_30px_rgba(0,0,0,0.12)]
-          dark:shadow-[0_8px_40px_rgba(0,0,0,0.45)]
-        `,
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface)]
+            shadow-[0_8px_30px_rgba(0,0,0,0.08)]
+            backdrop-blur-xl
 
+            dark:bg-[var(--surface-soft)]
+            dark:shadow-[0_8px_40px_rgba(0,0,0,0.35)]
+          `,
+
+        // =================================================
+        // SOFT MODE
+        // =================================================
         mode === "soft" &&
           `
-          bg-white dark:bg-slate-900
-          border border-slate-200 dark:border-slate-800
-          shadow-sm dark:shadow-[0_2px_10px_rgba(0,0,0,0.35)]
-        `,
+            border
+            border-[var(--border-soft)]
+            bg-[var(--card)]
+            shadow-sm
 
-        /* ================= TYPO ================= */
+            dark:shadow-[0_2px_10px_rgba(0,0,0,0.25)]
+          `,
 
+        // =================================================
+        // TYPOGRAPHY
+        // =================================================
         `
-        [&_h1]:text-slate-900 dark:[&_h1]:text-white
-        [&_h2]:text-slate-800 dark:[&_h2]:text-slate-100
-        [&_h3]:text-slate-700 dark:[&_h3]:text-slate-200
-        [&_strong]:text-primary
-        [&_b]:text-primary
-        [&_small]:text-slate-500 dark:[&_small]:text-slate-400
+          [&_h1]:text-[var(--fg)]
+          [&_h2]:text-[var(--fg)]
+          [&_h3]:text-[var(--fg)]
+          [&_h4]:text-[var(--fg)]
+          [&_strong]:text-[var(--brand-primary)]
+          [&_b]:text-[var(--brand-primary)]
+          [&_small]:text-[var(--text-soft)]
         `,
 
-        /* ================= HOVER ================= */
-
+        // =================================================
+        // HOVER
+        // =================================================
         hover &&
           `
-          hover:-translate-y-1
-          hover:shadow-lg
-          dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.6)]
-        `,
+            hover:-translate-y-1
+            hover:border-[var(--brand-primary)]
+            hover:shadow-lg
 
-        className
+            dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)]
+          `,
+
+        className,
       )}
     >
-      {/* ✨ Glass overlay */}
+      {/* =================================================
+          GLASS OVERLAY
+      ================================================= */}
+
       {mode === "glass" && (
         <>
+          {/* Soft highlight */}
           <div
             className="
-              pointer-events-none absolute inset-0 rounded-2xl
+              pointer-events-none
+              absolute
+              inset-0
+              rounded-2xl
               bg-gradient-to-br
-              from-white/40
+              from-[var(--brand-primary-soft)]
               via-transparent
-              to-white/10
-              dark:from-transparent
-              dark:to-transparent
+              to-transparent
+              opacity-60
             "
           />
+
+          {/* Top accent */}
           <div
             className="
-              pointer-events-none absolute inset-0 rounded-2xl
-              shadow-inner
+              pointer-events-none
+              absolute
+              inset-x-0
+              top-0
+              h-px
+              bg-gradient-to-r
+              from-transparent
+              via-[var(--brand-primary)]
+              to-transparent
+              opacity-30
+            "
+          />
+
+          {/* Inner glass edge */}
+          <div
+            className="
+              pointer-events-none
+              absolute
+              inset-0
+              rounded-2xl
+              shadow-[inset_0_1px_2px_rgba(255,255,255,0.18)]
               dark:shadow-[inset_0_1px_2px_rgba(255,255,255,0.05)]
             "
           />
         </>
       )}
 
-      {children}
+      {/* =================================================
+          CONTENT
+      ================================================= */}
+
+      <div className="relative z-10">
+        {children}
+      </div>
     </div>
   );
 }

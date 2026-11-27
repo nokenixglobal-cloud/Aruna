@@ -9,7 +9,7 @@ import {
   IsObject,
   MaxLength,
   IsUUID,
-} from 'class-validator';
+} from "class-validator";
 
 export class CreateUnitSettingsDto {
   @IsUUID()

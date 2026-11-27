@@ -41,3 +41,7 @@ export function useProductFilter() {
   if (!ctx) throw new Error("useProductFilter must be used inside ProductFilterProvider");
   return ctx;
 }
+
+export function useOptionalProductFilter() {
+  return useContext(ProductFilterContext);
+}

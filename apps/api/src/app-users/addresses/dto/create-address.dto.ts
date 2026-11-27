@@ -34,6 +34,38 @@ export class CreateAddressDto {
 
   @IsOptional()
   @IsString()
+  rt_rw?: string;
+
+  @IsOptional()
+  @IsString()
+  village?: string;
+
+  @IsOptional()
+  @IsString()
+  district?: string;
+
+  @IsOptional()
+  @IsString()
+  delivery_notes?: string;
+
+  @IsOptional()
+  @IsString()
+  provinsi_id?: string;
+
+  @IsOptional()
+  @IsString()
+  kabupaten_id?: string;
+
+  @IsOptional()
+  @IsString()
+  kecamatan_id?: string;
+
+  @IsOptional()
+  @IsString()
+  desa_id?: string;
+
+  @IsOptional()
+  @IsString()
   country?: string;
 
   @IsOptional()

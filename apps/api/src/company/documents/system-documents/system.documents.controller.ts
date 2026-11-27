@@ -4,6 +4,7 @@
 
 import {
   Controller,
+  BadRequestException,
   Post,
   Get,
   Param,
@@ -17,19 +18,21 @@ import {
   Req,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { memoryStorage } from "multer";
 import type { Response, Request } from "express";
 import * as path from "path";
-import * as fs from "fs";
+import { randomUUID } from "crypto";
 
 import { SystemDocumentsService } from "./system.documents.service";
 import { Roles } from "../../../common/decorators/roles.decorator";
-import { tenantDocumentStorage } from "../../../common/multer/multer.config";
 import { documentFileFilter } from "../../../common/multer/file-filter";
+import { S3ObjectStorageService } from "../../../upload/s3-object-storage.service";
 
 @Controller("documents/system")
 export class SystemDocumentsController {
   constructor(
     private readonly systemDocumentsService: SystemDocumentsService,
+    private readonly s3Storage: S3ObjectStorageService,
   ) {}
 
   /* =====================================================
@@ -52,7 +55,7 @@ export class SystemDocumentsController {
   @Post("company/upload")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: tenantDocumentStorage("company"),
+      storage: memoryStorage(),
       fileFilter: documentFileFilter,
       limits: { fileSize: 5 * 1024 * 1024 },
     }),
@@ -76,7 +79,7 @@ export class SystemDocumentsController {
       }
     }
 
-    const filePath = `system/tenant-documents/company-${companyId}/${file.filename}`;
+    const filePath = await this.saveTenantDocument("company", companyId, file);
 
     const saved =
       await this.systemDocumentsService.saveCompanyDocument({
@@ -133,14 +136,7 @@ export class SystemDocumentsController {
       throw new NotFoundException("Template tidak memiliki file fisik");
     }
 
-    const cleanPath = doc.file_url.replace(/^system\//, "");
-    const filePath = path.join(process.cwd(), "uploads", cleanPath);
-
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException("File not found");
-    }
-
-    return res.download(filePath);
+    return this.streamTenantDocument(doc.file_url, res);
   }
 
   /* =====================================================
@@ -151,7 +147,7 @@ export class SystemDocumentsController {
   @Post("unit/upload")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: tenantDocumentStorage("unit"),
+      storage: memoryStorage(),
       fileFilter: documentFileFilter,
       limits: { fileSize: 5 * 1024 * 1024 },
     }),
@@ -175,7 +171,7 @@ export class SystemDocumentsController {
       }
     }
 
-    const filePath = `system/tenant-documents/unit-${unitId}/${file.filename}`;
+    const filePath = await this.saveTenantDocument("unit", unitId, file);
 
     const saved =
       await this.systemDocumentsService.saveUnitDocument({
@@ -232,16 +228,29 @@ export class SystemDocumentsController {
       throw new NotFoundException("Template tidak memiliki file fisik");
     }
 
-    const filePath = path.resolve(
-      process.cwd(),
-      "uploads",
-      ...doc.file_url.split("/"),
-    );
+    return this.streamTenantDocument(doc.file_url, res);
+  }
 
-    if (!fs.existsSync(filePath)) {
+  private async saveTenantDocument(type: "company" | "unit", id: number, file: Express.Multer.File) {
+    if (!file?.buffer?.length) throw new BadRequestException("File upload kosong");
+    const originalName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "-").slice(-120) || "document";
+    const filename = `${randomUUID()}-${originalName}`;
+    const key = `system/tenant-documents/${type}-${id}/${filename}`;
+    await this.s3Storage.put(key, file.buffer, file.mimetype || "application/octet-stream");
+    return key;
+  }
+
+  private async streamTenantDocument(fileUrl: string, res: Response) {
+    const key = String(fileUrl ?? "").replace(/^\/?(?:uploads\/)?/, "");
+    if (!/^system\/tenant-documents\/(?:company|unit)-\d+\/[a-zA-Z0-9._-]+$/.test(key)) {
       throw new NotFoundException("File not found");
     }
-
-    return res.download(filePath);
+    const object = await this.s3Storage.get(key);
+    if (!object?.Body) throw new NotFoundException("File not found");
+    const filename = path.basename(key).replace(/[\r\n"\\]/g, "_");
+    res.setHeader("Content-Type", object.ContentType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    if (object.ContentLength != null) res.setHeader("Content-Length", object.ContentLength);
+    return (object.Body as NodeJS.ReadableStream).pipe(res);
   }
 }

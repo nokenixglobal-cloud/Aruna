@@ -1,5 +1,5 @@
 //=========================================================================
-// apps\api\src\modules\tenant-settings\dto\update-tenant-settings.dto.ts
+// apps\api\src\modules\tenant-settings\dto\update-tenant-settings.dto.ts sector_id
 //=========================================================================
 
 import {
@@ -16,7 +16,7 @@ export class UpdateTenantSettingsDto {
 
   @IsOptional()
   @IsUUID()
-  sector_uuid?: string;
+  sector_id?: string;
 
   @IsOptional()
   @IsString()

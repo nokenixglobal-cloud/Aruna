@@ -1,11 +1,17 @@
 //================================================
-// apps\web\components\ui\common\RowActionMenu.tsx
+// apps/web/components/ui/common/RowActionMenu.tsx
 //================================================
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
 import { createPortal } from "react-dom";
+
 import {
   MoreVertical,
   Eye,
@@ -15,7 +21,9 @@ import {
   Trash2,
 } from "lucide-react";
 
-/* ================= TYPES ================= */
+/* =====================================================
+   TYPES
+===================================================== */
 
 type ActionItem = {
   label: string;
@@ -25,11 +33,19 @@ type ActionItem = {
 };
 
 type Props = {
-  /** MODE BARU (optional) */
+  /**
+   * MODE BARU
+   * Custom action list.
+   */
   actions?: ActionItem[];
 
-  /** MODE LAMA (produk) — tetap jalan */
+  /**
+   * MODE LAMA
+   * Tetap dipertahankan untuk compatibility
+   * dengan halaman produk yang sudah ada.
+   */
   isActive?: boolean;
+  showVariant?: boolean;
   onPreview?: () => void;
   onEdit?: () => void;
   onVariant?: () => void;
@@ -37,130 +53,397 @@ type Props = {
   onDelete?: () => void;
 };
 
+/* =====================================================
+   COMPONENT
+===================================================== */
+
 export default function RowActionMenu({
   actions,
+
   isActive,
+  showVariant = true,
   onPreview,
   onEdit,
   onVariant,
   onToggle,
   onDelete,
 }: Props) {
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  /* ===================================================
+     REFS
+  =================================================== */
 
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const btnRef =
+    useRef<HTMLButtonElement>(null);
 
-  /* ================= POSITION ================= */
-  useEffect(() => {
-    if (!open || !btnRef.current) return;
+  const menuRef =
+    useRef<HTMLDivElement>(null);
 
-    const rect = btnRef.current.getBoundingClientRect();
-    const menuWidth = 220;
-    const gap = 8;
+  /* ===================================================
+     STATE
+  =================================================== */
 
-    const left =
-      rect.right + menuWidth + gap > window.innerWidth
-        ? rect.left - menuWidth - gap
-        : rect.right + gap;
+  const [open, setOpen] =
+    useState(false);
 
-    setPos({
-      top: rect.top + window.scrollY,
-      left: left + window.scrollX,
+  const [pos, setPos] =
+    useState({
+      top: 0,
+      left: 0,
     });
+
+  /* ===================================================
+     CONSTANTS
+  =================================================== */
+
+  const MENU_WIDTH = 220;
+  const GAP = 8;
+
+  /* ===================================================
+     POSITION
+  =================================================== */
+
+  useEffect(() => {
+    if (
+      !open ||
+      !btnRef.current
+    ) {
+      return;
+    }
+
+    const updatePosition = () => {
+      if (!btnRef.current) {
+        return;
+      }
+
+      const rect =
+        btnRef.current.getBoundingClientRect();
+
+      const openLeft =
+        rect.right +
+          MENU_WIDTH +
+          GAP >
+        window.innerWidth;
+
+      const left =
+        openLeft
+          ? rect.left -
+            MENU_WIDTH -
+            GAP
+          : rect.right + GAP;
+
+      setPos({
+        top:
+          rect.top +
+          window.scrollY,
+
+        left:
+          left +
+          window.scrollX,
+      });
+    };
+
+    updatePosition();
+
+    window.addEventListener(
+      "resize",
+      updatePosition,
+    );
+
+    window.addEventListener(
+      "scroll",
+      updatePosition,
+      true,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        updatePosition,
+      );
+
+      window.removeEventListener(
+        "scroll",
+        updatePosition,
+        true,
+      );
+    };
   }, [open]);
 
-  /* ================= CLICK OUTSIDE ================= */
-  useEffect(() => {
-    if (!open) return;
+  /* ===================================================
+     CLICK OUTSIDE
+  =================================================== */
 
-    const handler = (e: MouseEvent) => {
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const handler = (
+      event: MouseEvent,
+    ) => {
+      const target =
+        event.target as Node;
+
+      const clickedMenu =
+        menuRef.current?.contains(
+          target,
+        );
+
+      const clickedButton =
+        btnRef.current?.contains(
+          target,
+        );
+
       if (
-        menuRef.current &&
-        !menuRef.current.contains(e.target as Node) &&
-        !btnRef.current?.contains(e.target as Node)
+        !clickedMenu &&
+        !clickedButton
       ) {
         setOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener(
+      "mousedown",
+      handler,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handler,
+      );
+    };
   }, [open]);
 
-  const closeAnd = (fn?: () => void) => {
+  /* ===================================================
+     CLOSE + ACTION
+  =================================================== */
+
+  const closeAnd = (
+    fn?: () => void,
+  ) => {
     setOpen(false);
     fn?.();
   };
 
+  /* ===================================================
+     RENDER
+  =================================================== */
+
   return (
     <>
+      {/* =================================================
+          TRIGGER
+      ================================================= */}
+
       <button
         ref={btnRef}
-        onClick={() => setOpen((v) => !v)}
-        className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10"
+        type="button"
+        aria-label="Menu tindakan"
+        aria-expanded={open}
+        onClick={() =>
+          setOpen(
+            (current) =>
+              !current,
+          )
+        }
+        className="
+          flex
+          h-9
+          w-9
+          items-center
+          justify-center
+          rounded-xl
+          border-0
+          outline-none
+          text-[var(--text-soft)]
+          transition-all
+          duration-200
+          hover:bg-[var(--brand-primary-soft)]
+          hover:text-[var(--brand-primary)]
+          focus:border-0
+          focus:outline-none
+          focus:ring-0
+          active:scale-95
+        "
       >
-        <MoreVertical size={16} />
+        <MoreVertical
+          size={16}
+        />
       </button>
 
+      {/* =================================================
+          PORTAL MENU
+      ================================================= */}
+
       {open &&
-        typeof window !== "undefined" &&
+        typeof window !==
+          "undefined" &&
         createPortal(
           <div
             ref={menuRef}
             style={{
-              position: "absolute",
+              position:
+                "absolute",
+
               top: pos.top,
+
               left: pos.left,
+
               zIndex: 99999,
+
+              width:
+                MENU_WIDTH,
             }}
-            className="min-w-[220px] rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden"
+            className="
+              overflow-hidden
+              rounded-2xl
+              border
+              border-[var(--border-soft)]
+              bg-[var(--card)]
+              text-[var(--fg)]
+              shadow-2xl
+              backdrop-blur-xl
+            "
           >
-            {/* ================= MODE BARU (CUSTOM ACTIONS) ================= */}
+
+            {/* =================================================
+                CUSTOM ACTIONS
+            ================================================= */}
+
             {actions ? (
-              <>
-                {actions.map((a, i) => (
-                  <MenuItem
-                    key={i}
-                    icon={a.icon}
-                    label={a.label}
-                    danger={a.danger}
-                    onClick={() => closeAnd(a.onClick)}
-                  />
-                ))}
-              </>
+              <div className="p-1.5">
+
+                {actions.map(
+                  (
+                    action,
+                    index,
+                  ) => (
+                    <MenuItem
+                      key={`${action.label}-${index}`}
+                      icon={
+                        action.icon ??
+                        (action.danger ? (
+                          <Trash2 size={16} />
+                        ) : undefined)
+                      }
+                      label={
+                        action.label
+                      }
+                      danger={
+                        action.danger
+                      }
+                      onClick={() =>
+                        closeAnd(
+                          action.onClick,
+                        )
+                      }
+                    />
+                  ),
+                )}
+
+              </div>
             ) : (
-              /* ================= MODE LAMA (PRODUK) ================= */
-              <>
-                <MenuItem icon={<Eye size={16} />} label="Preview" onClick={() => closeAnd(onPreview)} />
-                <MenuItem icon={<Pencil size={16} />} label="Edit Product" onClick={() => closeAnd(onEdit)} />
-                <MenuItem icon={<Layers size={16} />} label="Variant" onClick={() => closeAnd(onVariant)} />
+
+              /* =================================================
+                 LEGACY PRODUCT ACTIONS
+              ================================================= */
+
+              <div className="p-1.5">
+
+                <MenuItem
+                  icon={
+                    <Eye size={16} />
+                  }
+                  label="Preview"
+                  onClick={() =>
+                    closeAnd(
+                      onPreview,
+                    )
+                  }
+                />
+
+                <MenuItem
+                  icon={
+                    <Pencil
+                      size={16}
+                    />
+                  }
+                  label="Edit Product"
+                  onClick={() =>
+                    closeAnd(
+                      onEdit,
+                    )
+                  }
+                />
+
+                {showVariant && (
+                  <MenuItem
+                    icon={
+                      <Layers size={16} />
+                    }
+                    label="Variant"
+                    onClick={() =>
+                      closeAnd(onVariant)
+                    }
+                  />
+                )}
 
                 <Divider />
 
                 <MenuItem
-                  icon={<Power size={16} />}
-                  label={isActive ? "Nonaktifkan" : "Aktifkan"}
-                  onClick={() => closeAnd(onToggle)}
+                  icon={
+                    <Power
+                      size={16}
+                    />
+                  }
+                  label={
+                    isActive
+                      ? "Nonaktifkan"
+                      : "Aktifkan"
+                  }
+                  onClick={() =>
+                    closeAnd(
+                      onToggle,
+                    )
+                  }
                 />
-                <MenuItem icon={<Trash2 size={16} />} label="Hapus" danger onClick={() => closeAnd(onDelete)} />
-              </>
+
+                <MenuItem
+                  icon={
+                    <Trash2
+                      size={16}
+                    />
+                  }
+                  label="Hapus"
+                  danger
+                  onClick={() =>
+                    closeAnd(
+                      onDelete,
+                    )
+                  }
+                />
+
+              </div>
             )}
+
           </div>,
-          document.body
+
+          document.body,
         )}
     </>
   );
 }
 
-/* ===================================================== */
+/* =====================================================
+   MENU ITEM
+===================================================== */
 
 function MenuItem({
   icon,
   label,
   onClick,
-  danger,
+  danger = false,
 }: {
   icon?: React.ReactNode;
   label: string;
@@ -169,19 +452,83 @@ function MenuItem({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left ${
-        danger
-          ? "text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-          : "hover:bg-gray-100 dark:hover:bg-white/10"
-      }`}
+      className={`
+        group
+        flex
+        w-full
+        items-center
+        gap-3
+        rounded-xl
+        px-3
+        py-2.5
+        text-left
+        text-sm
+        transition-all
+        duration-150
+        focus:outline-none
+
+        ${
+          danger
+            ? `
+              text-[var(--danger)]
+              hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]
+            `
+            : `
+              text-[var(--fg)]
+              hover:bg-[var(--brand-primary-soft)]
+              hover:text-[var(--brand-primary)]
+            `
+        }
+      `}
     >
-      {icon}
-      <span>{label}</span>
+      <span
+        className={`
+          flex
+          h-7
+          w-7
+          shrink-0
+          items-center
+          justify-center
+          rounded-lg
+          transition-colors
+
+          ${
+            danger
+              ? `
+                bg-[color-mix(in_srgb,var(--danger)_8%,transparent)]
+                text-[var(--danger)]
+              `
+              : `
+                bg-[var(--brand-primary-soft)]
+                text-[var(--brand-primary)]
+              `
+          }
+        `}
+      >
+        {icon}
+      </span>
+
+      <span className="min-w-0 flex-1 truncate">
+        {label}
+      </span>
     </button>
   );
 }
 
+/* =====================================================
+   DIVIDER
+===================================================== */
+
 function Divider() {
-  return <div className="my-1 h-px bg-black/10 dark:bg-white/10" />;
+  return (
+    <div
+      className="
+        my-1.5
+        h-px
+        bg-[var(--border-soft)]
+      "
+    />
+  );
 }

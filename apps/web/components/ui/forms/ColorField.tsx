@@ -1,60 +1,261 @@
 //============================================
-// apps\web\components\ui\forms\ColorField.tsx
+// apps/web/components/ui/forms/ColorField.tsx
 //============================================
 
-
 "use client";
+
+import clsx from "clsx";
+
+// =====================================================
+// TYPES
+// =====================================================
 
 interface ColorFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
   description?: string;
+
+  disabled?: boolean;
+  error?: string;
+  className?: string;
 }
+
+// =====================================================
+// COMPONENT
+// =====================================================
 
 export default function ColorField({
   label,
   value,
   onChange,
   description,
+  disabled = false,
+  error,
+  className,
 }: ColorFieldProps) {
+
+  // ===================================================
+  // RENDER
+  // ===================================================
+
   return (
-    <div className="space-y-2">
-      <div>
-        <p className="text-xs uppercase tracking-wide text-gray-600 dark:text-gray-400">
-          {label}
+    <div
+      className={clsx(
+        "w-full space-y-2",
+        className,
+      )}
+    >
+
+      {/* ===============================================
+          LABEL
+      =============================================== */}
+
+      <label
+        className="
+          block
+          text-sm
+          font-semibold
+          text-[var(--fg)]
+        "
+      >
+        {label}
+      </label>
+
+      {/* ===============================================
+          DESCRIPTION
+      =============================================== */}
+
+      {description && (
+        <p
+          className="
+            text-xs
+            leading-5
+            text-[var(--text-soft)]
+          "
+        >
+          {description}
         </p>
-        {description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {description}
-          </p>
-        )}
+      )}
+
+      {/* ===============================================
+          COLOR INPUT
+      =============================================== */}
+
+      <div
+        className="
+          flex
+          items-center
+          gap-3
+        "
+      >
+
+        {/* =============================================
+            COLOR PICKER
+        ============================================= */}
+
+        <div
+          className="
+            relative
+            h-12
+            w-12
+            shrink-0
+            overflow-hidden
+            rounded-xl
+            border
+            border-[var(--border-soft)]
+            bg-[var(--surface)]
+            shadow-sm
+            transition-all
+            duration-200
+            hover:border-[var(--brand-primary-hover)]
+            focus-within:border-[var(--brand-primary)]
+            focus-within:ring-2
+            focus-within:ring-[var(--brand-primary-soft)]
+          "
+        >
+
+          <input
+            type="color"
+            value={value}
+            disabled={disabled}
+            onChange={(event) =>
+              onChange(
+                event.target.value,
+              )
+            }
+            aria-label={`${label} color picker`}
+            className="
+              absolute
+              inset-0
+              h-full
+              w-full
+              cursor-pointer
+              border-0
+              bg-transparent
+              p-0
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+            "
+          />
+
+        </div>
+
+        {/* =============================================
+            HEX INPUT
+        ============================================= */}
+
+        <div
+          className="
+            relative
+            flex-1
+          "
+        >
+
+          <input
+            type="text"
+            value={value}
+            disabled={disabled}
+            onChange={(event) =>
+              onChange(
+                event.target.value,
+              )
+            }
+            placeholder="#10B981"
+            spellCheck={false}
+            autoComplete="off"
+            className={clsx(
+              `
+                h-12
+                w-full
+                rounded-xl
+                border
+                bg-[var(--surface)]
+                px-4
+                text-sm
+                font-medium
+                text-[var(--fg)]
+                outline-none
+                transition-all
+                duration-200
+                placeholder:text-[var(--text-soft)]
+              `,
+
+              error
+                ? `
+                  border-[var(--danger)]
+                  focus:ring-2
+                  focus:ring-[var(--danger)]
+                  focus:ring-opacity-20
+                `
+                : `
+                  border-[var(--border-soft)]
+                  hover:border-[var(--brand-primary-hover)]
+                  focus:border-[var(--brand-primary)]
+                  focus:ring-2
+                  focus:ring-[var(--brand-primary-soft)]
+                `,
+
+              `
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+              `,
+            )}
+          />
+
+        </div>
+
       </div>
 
-      <div className="flex items-center gap-3">
-        <input
-          type="color"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+      {/* ===============================================
+          COLOR PREVIEW
+      =============================================== */}
+
+      <div
+        className="
+          flex
+          items-center
+          gap-2
+          text-[10px]
+          text-[var(--text-soft)]
+        "
+      >
+
+        <span
           className="
-            w-12 h-12 rounded-xl cursor-pointer
-            border border-gray-300 dark:border-gray-700
+            h-2.5
+            w-2.5
+            rounded-full
+            border
+            border-[var(--border-soft)]
           "
+          style={{
+            backgroundColor:
+              value || "transparent",
+          }}
         />
 
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="
-            flex-1 p-3 rounded-xl
-            bg-white/70 dark:bg-white/10
-            border border-gray-300/70 dark:border-gray-700
-            focus:ring-2 focus:ring-gray-400/40
-            outline-none
-          "
-        />
+        <span>
+          {value || "Belum dipilih"}
+        </span>
+
       </div>
+
+      {/* ===============================================
+          ERROR
+      =============================================== */}
+
+      {error && (
+        <p
+          className="
+            text-xs
+            text-[var(--danger)]
+          "
+        >
+          {error}
+        </p>
+      )}
+
     </div>
   );
 }

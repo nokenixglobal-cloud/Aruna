@@ -1,6 +1,6 @@
-//===============================================================
+//======================================================
 // apps\api\src\marketplace\cart\entities\cart.entity.ts
-//===============================================================
+//======================================================
 
 import {
   Entity, PrimaryGeneratedColumn, Column,
@@ -19,11 +19,11 @@ export class Cart {
   @JoinColumn({ name: "user_id" })
   user: UserEntity;
 
-  @Column({ nullable: true })
-  tenant_id: string;
+  @Column({ type: "uuid", nullable: true })
+  tenant_id: string | null;
 
-  @Column({ nullable: true })
-  unit_uuid: string;
+  @Column({ type: "uuid", nullable: true })
+  unit_uuid: string | null;
 
   @Column({ default: "active" })
   status: string;

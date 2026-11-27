@@ -21,6 +21,26 @@ const nextConfig = {
       },
     ];
   },
+
+  async redirects() {
+    return [
+      {
+        source: "/setup-awal/step5-payment",
+        destination: "/setup-awal/payment",
+        permanent: true,
+      },
+      {
+        source: "/setup-awal/step5-payment/:path*",
+        destination: "/setup-awal/payment/:path*",
+        permanent: true,
+      },
+      {
+        source: "/setup-awal/dokumen-penanggung-jawab",
+        destination: "/setup-awal/dokumen-pemilik",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

@@ -2,16 +2,24 @@
 // apps\api\src\settings\security\services\security.service.ts
 //=====================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { UpdateSecuritySettingsDto } from '../dto/security-settings.dto';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+
+import {
+  UpdateSecuritySettingsDto,
+} from "../dto/security-settings.dto";
 
 @Injectable()
 export class SecurityService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
+  
   async getSettings() {
     const res = await this.pool.query(
       `SELECT * FROM security_settings ORDER BY id DESC LIMIT 1`

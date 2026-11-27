@@ -40,6 +40,9 @@ export class EmployeeRequest {
   @Column({ type: "int", default: 0 })
   overtime_minutes: number;
 
+  @Column({ type: "varchar", length: 20, default: "pending" })
+  approval_status: "pending" | "approved" | "rejected";
+
   @Column({ type: "varchar", length: 20, default: "web" })
   input_source: string;
 

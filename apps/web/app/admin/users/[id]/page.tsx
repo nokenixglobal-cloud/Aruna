@@ -1,545 +1,225 @@
-//======================================
-// apps\web\app\admin\users\[id]\page.tsx
-//======================================
-
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowLeft, Building2, Check, CircleUserRound, MapPin, ReceiptText } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import AdminGuard from "../../adminGuard";
 
-/* FORMAT HP */
-function formatHP(hp: string) {
-  if (!hp) return "";
-  let p = hp.replace(/[^0-9]/g, "");
-  if (p.startsWith("62")) return p;
-  if (p.startsWith("0")) return "62" + p.slice(1);
-  return p;
+import PageHeader from "@/components/ui/common/PageHeader";
+import ActionButton from "@/components/ui/buttons/ActionButton";
+import GlassCard from "@/components/ui/cards/GlassCard";
+import EmptyState from "@/components/ui/common/EmptyState";
+import DataTable, { type DataTableColumn } from "@/components/ui/forms/DataTable";
+import BaseModal from "@/components/modals/BaseModal";
+import { getUserDetail } from "../services/users.service";
+
+type UserDetail = {
+  user: Record<string, any>;
+  company: Record<string, any> | null;
+  units: Record<string, any>[];
+  transactions: Record<string, any>[];
+  approval: Record<string, any> | null;
+  organizer: Record<string, any> | null;
+};
+
+type TransactionRow = Record<string, any>;
+
+const transactionColumns: DataTableColumn<TransactionRow>[] = [
+  { key: "type", label: "Jenis", render: (row) => row.type || row.description || "Transaksi" },
+  { key: "created_at", label: "Tanggal", render: (row) => row.created_at ? new Date(row.created_at).toLocaleString("id-ID") : "—" },
+  { key: "amount", label: "Nilai (Rp)", align: "right", render: (row) => Number(row.amount || 0).toLocaleString("id-ID") },
+  { key: "status", label: "Status", render: (row) => row.status || "—" },
+];
+
+function DetailItem({ label, value }: { label: string; value: unknown }) {
+  const text = value === null || value === undefined || value === "" ? "—" : String(value);
+  return (
+    <div className="min-w-0 border-b border-[var(--border-soft)] py-3 last:border-b-0">
+      <p className="text-xs font-medium text-[var(--text-soft)]">{label}</p>
+      <p className="mt-1 break-words text-sm font-medium text-[var(--fg)]">{text}</p>
+    </div>
+  );
 }
 
-export default function UserDetail() {
+export default function UserDetailPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
-  const params = useParams();
   const searchParams = useSearchParams();
-  const approvalId = Number(searchParams.get("approval_id"));
-  const userId = Array.isArray(params.id) ? params.id[0] : params.id;
-
-  const [data, setData] = useState<any>(null);
+  const approvalId = searchParams.get("approval_id");
+  const [detail, setDetail] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [confirmApproval, setConfirmApproval] = useState(false);
   const [approving, setApproving] = useState(false);
-  const [company, setCompany] = useState<any>(null);
-  const [loadingCompany, setLoadingCompany] = useState(false);
-  const [companyLegalitas, setCompanyLegalitas] = useState<any>(null);
-  const [loadingLegalitas, setLoadingLegalitas] = useState(false);
-
-  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-  const BASE_URL = API.replace("/api", "");
-
-  /* LOAD DATA FULL */
-  const loadDetail = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch(`${API}/admin/core/users/${userId}`, {
-        credentials: "include",
-      });
-
-      if (!res.ok) return setData(null);
-
-      const json = await res.json();
-      setData(json?.data ?? null);
-    } catch (e) {
-      console.error(e);
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /* =========================================================
-    COMPANY CORE (FINAL)
-    ========================================================= */
-
-  const loadCompanyCore = async (companyId: string) => {
-    if (!companyId) {
-      setCompany(null);
-      return;
-    }
-
-    try {
-      setLoadingCompany(true);
-
-      const res = await fetch(
-        `${API}/core/company/${companyId}`, // endpoint final
-        { credentials: "include" }
-      );
-
-      if (!res.ok) {
-        setCompany(null);
-        return;
-      }
-
-      const json = await res.json();
-      setCompany(json?.data ?? null); // tetap pakai data
-    } catch (err) {
-      console.error("loadCompanyCore error:", err);
-      setCompany(null);
-    } finally {
-      setLoadingCompany(false);
-    }
-  };
-
-  /* COMPANY-LEGALITAS */
+  const [approvalError, setApprovalError] = useState("");
 
   useEffect(() => {
-    if (!userId || userId === "undefined") return;
-    setCompanyLegalitas(null);
-    loadDetail();
-  }, [userId]);
+    let cancelled = false;
+    setLoading(true);
+    getUserDetail(params.id)
+      .then((data) => { if (!cancelled) setDetail(data as UserDetail); })
+      .catch((err: unknown) => { if (!cancelled) setError(err instanceof Error ? err.message : "Gagal memuat detail user."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [params.id]);
 
-  // FETCH COMPANY LEGALITAS (SESUI BACKEND)
-  const loadCompanyLegalitas = async (companyId: string) => {
-    try {
-      setLoadingLegalitas(true);
+  const user: Record<string, any> = detail?.user ?? {};
+  const address = [user?.desa_name, user?.kecamatan_name, user?.kabupaten_name, user?.provinsi_name].filter(Boolean).join(", ");
 
-      const res = await fetch(
-        `${API}/company/legalitas/${companyId}`,
-        { credentials: "include" }
-      );
-
-      if (!res.ok) {
-        setCompanyLegalitas(null);
-        return;
-      }
-
-      const text = await res.text();
-
-      if (!text) {
-        setCompanyLegalitas(null);
-        return;
-      }
-
-      const json = JSON.parse(text);
-      setCompanyLegalitas(json?.data ?? json);
-
-    } finally {
-      setLoadingLegalitas(false);
-    }
-  };
-
-  // TRIGGER SETELAH DATA COMPANY ADA
-    useEffect(() => {
-      if (data?.user?.company_id) {
-        loadCompanyCore(data.user.company_id);
-        loadCompanyLegalitas(data.user.company_id);
-      }
-    }, [data?.user?.company_id]);
-
-    /* APPROVE USER */
-  const approveCompany = async () => {
-    if (!approvalId) {
-      alert("Approval ID tidak ditemukan");
-      return;
-    }
-
-    if (!confirm("Yakin approve perusahaan ini?")) return;
-
+  const submitApproval = async () => {
+    if (!approvalId) return;
     setApproving(true);
+    setApprovalError("");
     try {
-      const res = await fetch(
-        `${API}/system/admin/approve-company/${approvalId}`,
-        {
-          method: "POST",
-          credentials: "include",
-        }
-      );
-
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message);
-
-      alert("Perusahaan berhasil di-approve!");
-      window.location.reload();
-
-    } catch (err: any) {
-      alert("Gagal approve: " + err.message);
+      const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+      const response = await fetch(`${api}/system/admin/approve-company/${encodeURIComponent(approvalId)}`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "Persetujuan gagal diproses.");
+      setDetail((current) => current ? { ...current, user: { ...current.user, is_approved: true } } : current);
+      setConfirmApproval(false);
+    } catch (err) {
+      setApprovalError(err instanceof Error ? err.message : "Persetujuan gagal diproses.");
     } finally {
       setApproving(false);
     }
   };
 
-
-  if (loading)
-    return (
-      <AdminGuard>
-        <p className="text-center text-gray-500 dark:text-gray-300 mt-20 animate-pulse">
-          Memuat data...
-        </p>
-      </AdminGuard>
-    );
-
-  if (!data)
-    return (
-      <AdminGuard>
-        <p className="text-center text-red-600 dark:text-red-400 mt-20">
-          Data tidak ditemukan.
-        </p>
-      </AdminGuard>
-    );
-
-  // normalize
-  const userRaw = data.user ?? {};
-  const user = {
-    id: userRaw.id,
-    nama: userRaw.nama ?? "",
-    email: userRaw.email ?? "",
-    no_hp: userRaw.no_hp ?? "",
-    deposit_amount: userRaw.deposit_amount ?? 0,
-    has_paid: userRaw.has_paid ?? false,
-    is_approved: userRaw.is_approved ?? false,
-    va_number: userRaw.va_number ?? "",
-    va_bank: userRaw.va_bank ?? "",
-  };
-
-  const units = Array.isArray(data.units) ? data.units : [];
-  const transactions = Array.isArray(data.transactions) ? data.transactions : [];
-
   return (
-    <AdminGuard>
-      <div className="max-w-4xl mx-auto py-16 text-gray-800 dark:text-gray-200">
-        <h1 className="
-          text-3xl font-extrabold mb-6 text-center
-          text-teal-700 dark:text-teal-300
-          drop-shadow-sm
-        ">
-          Detail User
-        </h1>
+    <div className="space-y-6">
+      <PageHeader
+        title="Detail"
+        highlight={user?.nama || "User"}
+        subtitle="Informasi akun, biodata, wilayah, dan aktivitas pengguna."
+        icon={CircleUserRound}
+        actions={<ActionButton variant="secondary" size="sm" onClick={() => router.push("/admin/users")}><ArrowLeft size={15} className="mr-1.5" />Kembali</ActionButton>}
+      />
 
-        {/* USER CARD */}
-        <div className="
-          p-6 rounded-lg border shadow mb-6
-          bg-white/80 dark:bg-[#0f172a]/60
-          border-gray-300/40 dark:border-white/10
-          backdrop-blur-sm
-        ">
-          <div className="flex items-center gap-4">
-            <div className="
-              w-16 h-16 rounded-lg flex items-center justify-center
-              text-2xl font-bold
-              bg-gradient-to-br from-teal-400 to-emerald-600
-              text-white shadow
-            ">
-              {(user.nama || user.email)[0]?.toUpperCase()}
-            </div>
-
-            <div className="flex-1">
-              <p className="text-xl font-bold text-teal-700 dark:text-teal-300">
-                {user.nama || "-"}
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                {user.email}
-              </p>
-            </div>
-
-            <div className="text-right">
-              <p className="text-xs text-gray-600 dark:text-gray-400">VA Number</p>
-              <p className="font-semibold text-cyan-700 dark:text-cyan-300">
-                {user.va_number || "-"}
-              </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                {user.va_bank ? user.va_bank.toUpperCase() : "-"}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-            <div className="
-              p-3 rounded-md border
-              bg-gray-50 dark:bg-white/5
-              border-gray-300/50 dark:border-white/10
-            ">
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Nomor WA
-              </p>
-              <p className="font-medium text-gray-800 dark:text-gray-200">
-                {user.no_hp ? "+" + formatHP(user.no_hp) : "-"}
-              </p>
-            </div>
-
-            <div className="
-              p-3 rounded-md border
-              bg-gray-50 dark:bg-white/5
-              border-gray-300/50 dark:border-white/10
-            ">
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Deposit
-              </p>
-              <p className="font-semibold text-teal-700 dark:text-teal-300">
-                {user.has_paid
-                  ? `Rp ${Number(user.deposit_amount || 0).toLocaleString()}`
-                  : "Belum Bayar"}
-              </p>
-            </div>
-
-            <div className="
-              p-3 rounded-md border
-              bg-gray-50 dark:bg-white/5
-              border-gray-300/50 dark:border-white/10
-            ">
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Status
-              </p>
-              <p className="font-medium space-x-1">
-                {user.has_paid ? (
-                  <span className="text-green-700 dark:text-green-400 font-semibold">
-                    ✔ Lunas
-                  </span>
-                ) : (
-                  <span className="text-red-700 dark:text-red-400 font-semibold">
-                    ✖ Belum Bayar
-                  </span>
-                )}
-                {" • "}
-                {user.is_approved ? (
-                  <span className="text-blue-700 dark:text-blue-300 font-semibold">
-                    Disetujui
-                  </span>
-                ) : (
-                  <span className="text-yellow-700 dark:text-yellow-300 font-semibold">
-                    Menunggu
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* Approve */}
-          <div className="mt-4 flex justify-end">
-            {!user.is_approved ? (
-              user.has_paid ? (
-                <button
-                  onClick={approveCompany}
-                  disabled={approving}
-                  className="
-                    px-4 py-2 rounded-md font-semibold shadow
-                    text-white bg-teal-600 hover:bg-teal-700
-                    disabled:opacity-60 transition
-                  "
-                >
-                  {approving ? "Memproses..." : "Approve"}
-                </button>
-              ) : (
-                <span className="
-                  px-3 py-1 rounded-md text-sm font-semibold
-                  text-red-700 dark:text-red-400
-                  bg-red-100 dark:bg-red-600/30
-                ">
-                  Belum Lunas
-                </span>
-              )
-            ) : (
-              <span className="
-                px-3 py-1 rounded-md text-sm font-semibold
-                text-blue-700 dark:text-blue-300
-                bg-blue-100 dark:bg-blue-600/30
-              ">
-                Sudah di-approve
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* ========================= */}
-        {/* COMPANY */}
-        {/* ========================= */}
-        <div
-          className="
-            p-6 rounded-lg border shadow mb-6
-            bg-white/80 dark:bg-white/5
-            border-gray-300/40 dark:border-white/10
-            backdrop-blur-sm
-          "
-        >
-          <h2 className="text-lg font-semibold text-teal-700 dark:text-teal-300 mb-4">
-            Informasi Perusahaan
-          </h2>
-
-          {!company ? (
-            <p className="text-gray-600 dark:text-gray-400">
-              Belum ada data perusahaan.
-            </p>
-          ) : (
-            <div className="flex gap-4 items-start">
-
-              {/* CONTENT */}
-              <div className="flex-1 space-y-4 text-sm">
-                {/* ========================= */}
-                {/* COMPANY CORE */}
-                {/* ========================= */}
-                <div>
-                  <p className="font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Company Core
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[
-                      ["Nama", company.company_name],
-                      ["Bentuk", company.company_type_kode],
-                      ["Alamat", company.company_address],
-                      ["Email", company.company_email],
-                      ["Telepon", company.no_telp],
-                    ].map(([label, value]) => (
-                      <p key={label}>
-                        <span className="text-gray-600 dark:text-gray-400">
-                          {label}:
-                        </span>{" "}
-                        {value || "-"}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-
-                {/* ========================= */}
-                {/* COMPANY LEGALITAS */}
-                {/* ========================= */}
-                <div>
-                  <p className="font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Company Legalitas
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[
-                      ["NPWP", companyLegalitas?.npwp],
-                      ["NIB", companyLegalitas?.nib],
-                      ["No Akte", companyLegalitas?.no_akte],
-                      ["Notaris", companyLegalitas?.notaris],
-                      ["SBU", companyLegalitas?.sbu],
-                    ].map(([label, value]) => (
-                      <p key={label}>
-                        <span className="text-gray-600 dark:text-gray-400">
-                          {label}:
-                        </span>{" "}
-                        {value || "-"}
-                      </p>
-                    ))}
-                  </div>
-                </div>
+      {loading ? (
+        <GlassCard className="p-10 text-center text-sm text-[var(--text-soft)]">Memuat detail pengguna…</GlassCard>
+      ) : error || !detail ? (
+        <EmptyState variant="dashed" title="Detail User Tidak Tersedia" description={error || "Data pengguna tidak ditemukan."} />
+      ) : (
+        <>
+          <GlassCard className="p-5 sm:p-6">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><CircleUserRound size={20} /></span>
+              <div>
+                <h2 className="text-base font-semibold text-[var(--fg)]">Informasi Akun</h2>
+                <p className="text-xs text-[var(--text-soft)]">Data dasar dan status akun pengguna</p>
               </div>
             </div>
-          )}
-        </div>
+            <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              <DetailItem label="Nama akun" value={user.nama} />
+              <DetailItem label="Nama lengkap" value={user.full_name} />
+              <DetailItem label="Email" value={user.email} />
+              <DetailItem label="Nomor HP" value={user.phone || user.no_hp} />
+              <DetailItem label="Status akun" value={Number(user.status_aktif) === 1 ? "Aktif" : "Nonaktif"} />
+              <DetailItem label="Status setup" value={user.status_setup} />
+              <DetailItem label="Terdaftar" value={user.created_at ? new Date(user.created_at).toLocaleString("id-ID") : null} />
+            </div>
+          </GlassCard>
 
-        {/* ========================= */}
-        {/* UNITS */}
-        {/* ========================= */}
-        <div className="
-          p-6 rounded-lg border shadow mb-6
-          bg-white/80 dark:bg-white/5
-          border-gray-300/40 dark:border-white/10
-          backdrop-blur-sm
-        ">
-          <h2 className="text-lg font-semibold text-teal-700 dark:text-teal-300 mb-3">
-            Unit Usaha
-          </h2>
+          <GlassCard className="p-5 sm:p-6">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><MapPin size={20} /></span>
+              <div><h2 className="text-base font-semibold text-[var(--fg)]">Biodata & Wilayah</h2><p className="text-xs text-[var(--text-soft)]">Informasi yang dilengkapi pada profil pengguna</p></div>
+            </div>
+            <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              <DetailItem label="NIK" value={user.nik} />
+              <DetailItem label="NPWP" value={user.npwp} />
+              <DetailItem label="Tempat, tanggal lahir" value={[user.tempat_lahir, user.tanggal_lahir].filter(Boolean).join(", ")} />
+              <DetailItem label="Provinsi" value={user.provinsi_name} />
+              <DetailItem label="Kabupaten / Kota" value={user.kabupaten_name} />
+              <DetailItem label="Kecamatan" value={user.kecamatan_name} />
+              <DetailItem label="Desa / Kelurahan" value={user.desa_name} />
+              <div className="sm:col-span-2"><DetailItem label="Alamat" value={[user.address, address].filter(Boolean).join(" · ")} /></div>
+            </div>
+          </GlassCard>
 
-          {(!Array.isArray(units) || units.length === 0) && (
-            <p className="text-gray-600 dark:text-gray-400">Tidak ada unit usaha.</p>
-          )}
-          <div className="space-y-4">
-            {Array.isArray(company?.units) &&
-              company.units.map((u: any) => {
-                const name = u.unit_name || "-";
-                const alamat = u.unit_address || "-";
-                const bidang = u.bidang_usaha?.map((s: any) => s.sector_name).join(", ") || "-";
-                const logoFile = u.unit_logo || null;
-
-                return (
-                  <div key={u.unit_uuid} className="flex items-center gap-4 p-3 rounded-lg border shadow bg-gray-50 dark:bg-white/5 border-gray-300/40 dark:border-white/10">
-                    <div className="text-sm">
-                      <p className="font-semibold text-teal-700 dark:text-teal-300">{name}</p>
-                      <p className="text-gray-700 dark:text-gray-400">
-                        <span className="text-gray-600 dark:text-gray-500">Alamat:</span> {alamat}
-                      </p>
-                      <p className="text-gray-700 dark:text-gray-400">
-                        <span className="text-gray-600 dark:text-gray-500">Bidang Usaha:</span> {bidang}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        </div>
-
-        {/* ========================= */}
-        {/* TRANSACTIONS */}
-        {/* ========================= */}
-        <div className="
-          p-6 rounded-lg border shadow mb-6
-          bg-white/80 dark:bg-white/5
-          border-gray-300/40 dark:border-white/10
-          backdrop-blur-sm
-        ">
-          <h2 className="text-lg font-semibold text-teal-700 dark:text-teal-300 mb-3">
-            Riwayat Transaksi
-          </h2>
-
-          {transactions.length === 0 && (
-            <p className="text-gray-600 dark:text-gray-400">
-              Belum ada transaksi.
-            </p>
-          )}
-
-          <div className="space-y-3">
-            {transactions.map((t: any) => (
-              <div
-                key={t.id}
-                className="
-                  flex justify-between items-center p-3 rounded-md border
-                  bg-gray-100/60 dark:bg-[#071025]/40
-                  border-gray-300/40 dark:border-white/10
-                "
-              >
-                <div>
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    {t.type || "-"}
-                  </p>
-                  <p className="text-xs text-gray-700/70 dark:text-gray-400">
-                    {new Date(t.created_at).toLocaleString()}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p className="font-semibold text-cyan-700 dark:text-cyan-300">
-                    Rp {Number(t.amount || 0).toLocaleString()}
-                  </p>
-                  <p className="text-sm font-semibold">
-                    {(t.status === "approved" || t.status === "PAID") ? (
-                      <span className="text-green-700 dark:text-green-400">
-                        ✔ Berhasil
-                      </span>
-                    ) : (
-                      <span className="text-yellow-700 dark:text-yellow-300">
-                        ⏳ {t.status ?? "-"}
-                      </span>
-                    )}
-                  </p>
-                </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <GlassCard className="p-5 sm:p-6">
+              <div className="mb-3 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><Building2 size={20} /></span><div><h2 className="text-base font-semibold text-[var(--fg)]">Keterkaitan Usaha</h2><p className="text-xs text-[var(--text-soft)]">Company, tenant, dan unit usaha</p></div></div>
+              <div className="grid gap-x-6 sm:grid-cols-2">
+                <DetailItem label="Company ID" value={user.company_id} />
+                <DetailItem label="Tenant ID" value={user.tenant_id} />
+                <DetailItem label="Company" value={detail.company?.company_name} />
+                <DetailItem label="Unit usaha" value={detail.units.map((unit) => unit.unit_name).filter(Boolean).join(", ")} />
+                <DetailItem label="Alamat Company" value={detail.company?.company_address} />
+                <DetailItem label="Tipe Company" value={detail.company?.company_type_kode || detail.company?.company_type} />
               </div>
-            ))}
+              {detail.units.length > 0 && (
+                <div className="mt-4 border-t border-[var(--border-soft)] pt-3">
+                  <h3 className="mb-2 text-sm font-semibold text-[var(--fg)]">Daftar Unit Usaha</h3>
+                  <ul className="space-y-2">
+                    {detail.units.map((unit) => (
+                      <li key={String(unit.unit_uuid)} className="rounded-xl border border-[var(--border-soft)] px-3 py-2">
+                        <p className="text-sm font-semibold text-[var(--fg)]">{unit.unit_name || "Unit tanpa nama"}</p>
+                        <p className="mt-1 text-xs text-[var(--text-soft)]">{unit.unit_address || "Alamat belum tersedia"}</p>
+                        {Array.isArray(unit.bidang_usaha) && unit.bidang_usaha.length > 0 && <p className="mt-1 text-xs text-[var(--text-soft)]">{unit.bidang_usaha.map((sector: Record<string, any>) => sector.sector_name).filter(Boolean).join(", ")}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </GlassCard>
+            <GlassCard className="p-5 sm:p-6">
+              <div className="mb-3 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><ReceiptText size={20} /></span><div><h2 className="text-base font-semibold text-[var(--fg)]">Pembayaran & Persetujuan</h2><p className="text-xs text-[var(--text-soft)]">Ringkasan pembayaran dan status pengajuan</p></div></div>
+              <div className="grid gap-x-6 sm:grid-cols-2">
+                <DetailItem label="Deposit" value={user.deposit_amount} />
+                <DetailItem label="Sudah membayar" value={user.has_paid ? "Ya" : "Belum"} />
+                <DetailItem label="Status persetujuan akun" value={user.is_approved ? "Disetujui" : "Belum disetujui"} />
+                <DetailItem label="Approval terakhir" value={detail.approval?.status} />
+                <DetailItem label="VA" value={[user.va_bank, user.va_number].filter(Boolean).join(" · ")} />
+                <DetailItem label="Transaksi tercatat" value={detail.transactions.length} />
+              </div>
+              {approvalId && (
+                <div className="mt-4 border-t border-[var(--border-soft)] pt-4">
+                  {user.is_approved ? (
+                    <p className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-600"><Check size={16} /> Company sudah disetujui</p>
+                  ) : (
+                    <ActionButton variant="primary" icon={Check} disabled={!user.has_paid} onClick={() => { setApprovalError(""); setConfirmApproval(true); }}>
+                      Setujui Company
+                    </ActionButton>
+                  )}
+                  {!user.has_paid && <p className="mt-2 text-xs text-[var(--text-soft)]">Persetujuan tersedia setelah pembayaran terkonfirmasi.</p>}
+                </div>
+              )}
+            </GlassCard>
           </div>
-        </div>
 
-        {/* BACK BUTTON */}
-        <div className="text-center">
-          <button
-            onClick={() => router.push("/admin/users")}
-            className="
-              px-4 py-2 rounded-md shadow font-semibold
-              bg-gray-300 hover:bg-gray-400 text-gray-800
-              dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200
-              transition
-            "
-          >
-            ← Kembali
-          </button>
-        </div>
-      </div>
-    </AdminGuard>
+          <GlassCard className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><ReceiptText size={20} /></span>
+              <div><h2 className="text-base font-semibold text-[var(--fg)]">Riwayat Transaksi</h2><p className="text-xs text-[var(--text-soft)]">Pembayaran dan transaksi yang tercatat atas akun ini</p></div>
+            </div>
+            {detail.transactions.length ? (
+              <DataTable columns={transactionColumns} data={detail.transactions} getRowKey={(row, index) => String(row.id ?? index)} minWidth={640} emptyText="Belum ada transaksi." />
+            ) : <p className="rounded-xl border border-dashed border-[var(--border-soft)] px-4 py-6 text-center text-sm text-[var(--text-soft)]">Belum ada transaksi.</p>}
+          </GlassCard>
+        </>
+      )}
+      <BaseModal
+        open={confirmApproval}
+        onClose={() => !approving && setConfirmApproval(false)}
+        title="Setujui Company"
+        subtitle="Konfirmasi persetujuan pengajuan company ini."
+        icon={<Check size={18} />}
+        size="sm"
+        role="alertdialog"
+        closeOnOverlay={!approving}
+        closeOnEsc={!approving}
+        footer={(
+          <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <ActionButton variant="outline" disabled={approving} onClick={() => setConfirmApproval(false)} className="w-full sm:w-auto sm:min-w-28">Batal</ActionButton>
+            <ActionButton variant="primary" loading={approving} disabled={approving} onClick={submitApproval} className="w-full sm:w-auto sm:min-w-32">{approving ? "Memproses..." : "Ya, Setujui"}</ActionButton>
+          </div>
+        )}
+      >
+        <p className="text-sm leading-6 text-[var(--text-soft)]">Company milik <strong className="text-[var(--fg)]">{user?.nama}</strong> akan ditandai disetujui.</p>
+        {approvalError && <p role="alert" className="mt-3 text-sm text-red-600">{approvalError}</p>}
+      </BaseModal>
+    </div>
   );
 }

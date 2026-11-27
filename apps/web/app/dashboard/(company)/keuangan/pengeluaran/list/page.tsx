@@ -9,7 +9,9 @@ import Link from "next/link";
 import axios from "@/lib/axios";
 
 import PageHeader from "@/components/ui/common/PageHeader";
-import CartTable, { TableColumn } from "@/components/ui/tables/CartTable";
+import CartTable, {
+  TableColumn,
+} from "@/shared/unit-features/penjualan/components/CartTable";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 
 type RowPengeluaran = {
@@ -29,46 +31,112 @@ export default function ListPengeluaran() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await axios.get("/company/accounting/expense-records");
+        const res = await axios.get(
+          "/company/accounting/expense-records",
+        );
 
-        const expenses = res.data?.data || res.data || [];
+        const expenses =
+          res.data?.data ||
+          res.data ||
+          [];
 
-        const mapped = expenses.map((e: any, i: number) => ({
-          no: i + 1,
-          date: e.date,
-          vendor: e.description || "-",
-          kategori: e.expense_type_name || "-",
-          akun: e.cash_account_name || "-",
-          nominal: Number(e.amount || 0),
-          nominalFormatted: Number(e.amount || 0).toLocaleString("id-ID"),
-          status: e.status || "Posted",
-        }));
+        const mapped: RowPengeluaran[] =
+          expenses.map(
+            (expense: any, index: number) => {
+              const amount = Number(
+                expense.amount || 0,
+              );
+
+              return {
+                no: index + 1,
+                date: expense.date,
+                vendor:
+                  expense.description || "-",
+                kategori:
+                  expense.expense_type_name ||
+                  "-",
+                akun:
+                  expense.cash_account_name ||
+                  "-",
+                nominal: amount,
+                nominalFormatted:
+                  amount.toLocaleString(
+                    "id-ID",
+                  ),
+                status:
+                  expense.approval_status === "pending"
+                    ? "Menunggu Approval"
+                    : expense.approval_status === "rejected"
+                      ? "Ditolak"
+                      : "Disetujui",
+              };
+            },
+          );
 
         setRows(mapped);
-      } catch (err) {
-        console.error("FETCH EXPENSE LIST ERROR", err);
+      } catch (error) {
+        console.error(
+          "FETCH EXPENSE LIST ERROR",
+          error,
+        );
       }
     })();
   }, []);
 
-  const columns: TableColumn<RowPengeluaran>[] = [
-    { key: "no", label: "No" },
-    { key: "date", label: "Tanggal" },
-    { key: "vendor", label: "Vendor / Keterangan" },
-    { key: "kategori", label: "Kategori" },
-    { key: "akun", label: "Akun Kas" },
-    { key: "nominalFormatted", label: "Nominal", align: "right" },
-    { key: "status", label: "Status" },
-  ];
+  const columns: TableColumn<RowPengeluaran>[] =
+    [
+      {
+        key: "no",
+        label: "No",
+      },
+      {
+        key: "date",
+        label: "Tanggal",
+      },
+      {
+        key: "vendor",
+        label: "Vendor / Keterangan",
+      },
+      {
+        key: "kategori",
+        label: "Kategori",
+      },
+      {
+        key: "akun",
+        label: "Akun Kas",
+      },
+      {
+        key: "nominalFormatted",
+        label: "Nominal",
+        align: "right",
+      },
+      {
+        key: "status",
+        label: "Status",
+      },
+    ];
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div
+      className="
+        space-y-6
+        px-2
+        pb-24
+        text-[var(--fg)]
+      "
+    >
+      {/* =====================================================
+          PAGE HEADER
+      ===================================================== */}
+
       <PageHeader
         title="Daftar Pengeluaran"
         subtitle="Semua transaksi pengeluaran perusahaan"
-        className="mt-8"
+        className="mt-6"
         actions={
-          <Link href="/dashboard/keuangan/pengeluaran/tambah">
+          <Link
+            href="/dashboard/keuangan/pengeluaran/tambah"
+          >
             <ActionButton variant="primary">
               + Tambah Pengeluaran
             </ActionButton>
@@ -76,7 +144,51 @@ export default function ListPengeluaran() {
         }
       />
 
-      <CartTable columns={columns} data={rows} striped hoverable />
+      {/* =====================================================
+          TABLE CONTAINER
+      ===================================================== */}
+
+      <div
+        className="
+          overflow-hidden
+          rounded-2xl
+          border
+          border-[var(--border-soft)]
+          bg-[var(--card)]
+          shadow-sm
+          transition-colors
+          duration-300
+        "
+      >
+        {/* Theme accent */}
+        <div
+          className="
+            h-px
+            w-full
+            opacity-60
+          "
+          style={{
+            background: `
+              linear-gradient(
+                90deg,
+                transparent,
+                var(--primary),
+                var(--accent),
+                transparent
+              )
+            `,
+          }}
+        />
+
+        <div className="p-1">
+          <CartTable
+            columns={columns}
+            data={rows}
+            striped
+            hoverable
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 //=============================================================
-//apps\api\src\sales\sales.order\dto\create-sales-order.dto.ts
+// apps\api\src\sales\sales.order\dto\create-sales-order.dto.ts
 //=============================================================
 
 import {
@@ -8,10 +8,15 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   ValidateNested,
-} from 'class-validator';
+} from "class-validator";
 
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
+
+// =============================================================
+// CUSTOMER
+// =============================================================
 
 class CustomerDto {
   @IsOptional()
@@ -35,6 +40,10 @@ class CustomerDto {
   address?: string;
 }
 
+// =============================================================
+// PIC
+// =============================================================
+
 class PicDto {
   @IsOptional()
   @IsString()
@@ -46,8 +55,12 @@ class PicDto {
 
   @IsOptional()
   @IsString()
-  phone?: string;  
+  phone?: string;
 }
+
+// =============================================================
+// ITEM
+// =============================================================
 
 class ItemDto {
   @IsOptional()
@@ -60,11 +73,27 @@ class ItemDto {
 
   @IsOptional()
   @IsString()
-  assembled_template_id?: string;
+  assembled_id?: string;
 
   @IsOptional()
   @IsString()
-  unit_id?: string;  
+  unit_id?: string;
+
+  // -----------------------------------------------------------
+  // OWNERSHIP
+  // -----------------------------------------------------------
+
+  @IsOptional()
+  @IsUUID()
+  tenant_id?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  unit_uuid?: string | null;
+
+  // -----------------------------------------------------------
+  // ITEM DATA
+  // -----------------------------------------------------------
 
   @IsString()
   name: string;
@@ -79,20 +108,40 @@ class ItemDto {
   meta?: any;
 }
 
+// =============================================================
+// CREATE SALES ORDER
+// =============================================================
+
 export class CreateSalesOrderDto {
+  // -----------------------------------------------------------
+  // ORDER OWNERSHIP / UNIT
+  // -----------------------------------------------------------
+
   @IsString()
   unit_id: string;
+
+  // -----------------------------------------------------------
+  // CUSTOMER
+  // -----------------------------------------------------------
 
   @IsObject()
   @ValidateNested()
   @Type(() => CustomerDto)
   customer: CustomerDto;
 
+  // -----------------------------------------------------------
+  // PIC
+  // -----------------------------------------------------------
+
   @IsOptional()
   @IsObject()
   @ValidateNested()
   @Type(() => PicDto)
   pic?: PicDto;
+
+  // -----------------------------------------------------------
+  // PICKUP
+  // -----------------------------------------------------------
 
   @IsOptional()
   @IsString()
@@ -102,9 +151,17 @@ export class CreateSalesOrderDto {
   @IsString()
   pickup_time?: string;
 
+  // -----------------------------------------------------------
+  // NOTES
+  // -----------------------------------------------------------
+
   @IsOptional()
   @IsString()
   notes?: string;
+
+  // -----------------------------------------------------------
+  // FINANCIAL
+  // -----------------------------------------------------------
 
   @IsOptional()
   @IsNumber()
@@ -116,14 +173,22 @@ export class CreateSalesOrderDto {
 
   @IsOptional()
   @IsNumber()
-  service?: number;  
+  service?: number;
 
   @IsOptional()
   @IsNumber()
   dp?: number;
 
+  // -----------------------------------------------------------
+  // KASIR
+  // -----------------------------------------------------------
+
   @IsOptional()
   send_to_kasir?: boolean;
+
+  // -----------------------------------------------------------
+  // ITEMS
+  // -----------------------------------------------------------
 
   @IsArray()
   @ValidateNested({ each: true })

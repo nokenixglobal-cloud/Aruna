@@ -1,0 +1,8 @@
+//==================================================
+// apps\api\src\core\base-menus\dto\update-menu.dto.ts
+//==================================================
+
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateMenuDto } from './create-menu.dto';
+
+export class UpdateMenuDto extends PartialType(CreateMenuDto) {}

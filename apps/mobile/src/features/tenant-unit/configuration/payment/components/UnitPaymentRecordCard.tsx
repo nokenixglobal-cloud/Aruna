@@ -1,0 +1,7 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { AppCard } from '@/components/ui/cards/AppCard';
+import { useTheme } from '@/theme';
+import type { UnitPaymentRecord } from '../types/unit-payment.types';
+export function UnitPaymentRecordCard({ record, kind }: { record: UnitPaymentRecord; kind: 'account' | 'method' }) { const { palette, tokens } = useTheme(); return <AppCard padding={10} radius={9} style={s.card}><View style={[s.icon, { backgroundColor: tokens.primarySoft }]}><SymbolView name={kind === 'account' ? { ios: 'building.columns', android: 'account_balance', web: 'account_balance' } : { ios: 'creditcard', android: 'credit_card', web: 'credit_card' }} size={15} tintColor={palette.primary} /></View><View style={s.copy}><Text numberOfLines={1} style={[s.name, { color: tokens.foreground }]}>{record.name}</Text>{!!record.detail && <Text numberOfLines={2} style={[s.detail, { color: tokens.textSoft }]}>{record.detail}</Text>}</View><Text style={[s.badge, { color: palette.success }]}>Tertaut</Text></AppCard> }
+const s = StyleSheet.create({ card: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8 }, icon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 8 }, copy: { flex: 1, minWidth: 0, gap: 3 }, name: { fontSize: 10, fontWeight: '800' }, detail: { fontSize: 8, lineHeight: 12 }, badge: { fontSize: 8, fontWeight: '800' } });

@@ -19,7 +19,7 @@ import PageHeader from "@/components/ui/common/PageHeader";
 import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 import TextInput from "@/components/ui/forms/TextInput";
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import StatusPill from "@/components/ui/common/StatusPill";
 import CheckboxFilterItem from "@/components/ui/forms/CheckboxFilterItem";
 
@@ -226,7 +226,7 @@ export default function PasswordAutentikasiPage() {
               }
             />
 
-            <SelectDropdown
+            <SearchableSelect
               multiple
               label="Jabatan Wajib MFA"
               value={settings.mfaForJabatan}
@@ -239,7 +239,7 @@ export default function PasswordAutentikasiPage() {
               }
             />
 
-            <SelectDropdown
+            <SearchableSelect
               multiple
               label="Metode MFA"
               value={settings.mfaMethods}

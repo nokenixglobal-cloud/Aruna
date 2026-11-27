@@ -31,20 +31,22 @@ async register(dto: RegisterDto) {
     );
 
     // ==================================================
-    // 🔥 JIKA USER SUDAH ADA → UPDATE PASSWORD SAJA
+    // 🔥 USER SUDAH ADA → SIMPAN DATA REGISTRASI DAN PASSWORD
     // ==================================================
     if (existing.length) {
 
       await trx.query(
         `
         UPDATE core.users
-        SET 
+        SET
           password_hash = $1,
+          nama = COALESCE(NULLIF(BTRIM($3), ''), nama),
+          no_hp = COALESCE(NULLIF(BTRIM($4), ''), no_hp),
           first_login = false,
           status_aktif = 1
         WHERE email = $2
         `,
-        [passwordHash, email],
+        [passwordHash, email, nama, no_hp ?? null],
       );
 
       return {

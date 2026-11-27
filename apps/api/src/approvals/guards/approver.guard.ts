@@ -1,5 +1,5 @@
 //================================================
-// apps\api\src\approvals\guards\approver.guard.ts
+// apps/api/src/approvals/guards/approver.guard.ts
 //================================================
 
 import {
@@ -7,25 +7,82 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
-} from '@nestjs/common';
+} from "@nestjs/common";
+
+/* =====================================================
+   GUARD
+===================================================== */
 
 @Injectable()
-export class ApproverGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const req = context.switchToHttp().getRequest();
+export class ApproverGuard
+  implements CanActivate {
 
-    // WAJIB LOGIN
-    if (!req.user) {
-      throw new ForbiddenException('User tidak ditemukan');
+  canActivate(
+    context: ExecutionContext,
+  ): boolean {
+
+    const req =
+      context
+        .switchToHttp()
+        .getRequest();
+
+    const user =
+      req.user;
+
+    /* =================================================
+       WAJIB LOGIN
+    ================================================= */
+
+    if (!user) {
+      throw new ForbiddenException(
+        "User tidak ditemukan",
+      );
     }
 
-    // IZINKAN SEMUA GET (LIST & DETAIL)
-    if (req.method === 'GET') {
+    /* =================================================
+       COMPANY CONTEXT
+       
+       AuthContextGuard sudah menentukan:
+       
+       SYSTEM
+         → System Company aktif
+       
+       COMPANY
+         → user.company_id
+       
+       ApproverGuard hanya menggunakan context
+       yang sudah ditetapkan oleh AuthContextGuard.
+    ================================================= */
+
+    const companyId =
+      req.companyId ?? null;
+
+    if (!companyId) {
+      throw new ForbiddenException(
+        "Company ID tidak ditemukan",
+      );
+    }
+
+    /* =================================================
+       GET
+       
+       LIST + DETAIL cukup membutuhkan:
+       - authentication
+       - company context
+       
+       Hak approve/reject tetap diperiksa
+       oleh ApprovalService + APPROVAL_POLICY.
+    ================================================= */
+
+    if (
+      req.method === "GET"
+    ) {
       return true;
     }
 
-    // APPROVER GUARD HANYA CEK LOGIN
-    // POLICY & ROLE CHECK DILAKUKAN DI ApprovalService.approve()
+    // Role dan limit diperiksa per entity oleh ApprovalService.
+    // Guard hanya memastikan autentikasi dan company context sehingga
+    // approval berbasis company_roles (mis. limit dana) dapat diproses.
     return true;
   }
 }

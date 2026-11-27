@@ -25,4 +25,5 @@ export class CreateCompanyOwnerDto {
 
   @IsIn(["PEMEGANG_SAHAM", "PENDIRI"])
   ownership_role: "PEMEGANG_SAHAM" | "PENDIRI";
+
 }

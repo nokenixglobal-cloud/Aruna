@@ -9,8 +9,9 @@ import {
 } from 'typeorm';
 
 export type ApprovalEntityType =
-  | 'manpower'
-  | 'jabatan';
+  | 'setup_draft'
+  | 'setup_draft_verification'
+  | 'tenant_onboarding_request';
 
 export type ApprovalStatus =
   | 'pending'

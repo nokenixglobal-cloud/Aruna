@@ -16,21 +16,29 @@ import {
 import { AnggotaService } from "./anggota.service";
 import { CreateAnggotaDto } from "./dto/create-anggota.dto";
 import { Response } from "express";
-import { join } from "path";
+import { NotFoundException } from "@nestjs/common";
+import { S3ObjectStorageService } from "../../upload/s3-object-storage.service";
 
 @Controller("koperasi/anggota")
 export class AnggotaController {
-  constructor(private readonly anggotaService: AnggotaService) {}
+  constructor(
+    private readonly anggotaService: AnggotaService,
+    private readonly s3Storage: S3ObjectStorageService,
+  ) {}
 
   // ================= TEMPLATE (WAJIB DI ATAS :id) =================
   @Get("template")
   downloadTemplate(@Res() res: Response) {
-    const filePath = join(
-      process.cwd(),
-      "uploads/templates/template-anggota.xlsx"
-    );
+    return this.downloadTemplateFromS3(res);
+  }
 
-    return res.download(filePath, "template-anggota.xlsx");
+  private async downloadTemplateFromS3(res: Response) {
+    const object = await this.s3Storage.get("templates/template-anggota.xlsx");
+    if (!object?.Body) throw new NotFoundException("Template anggota tidak ditemukan di S3.");
+    res.setHeader("Content-Type", object.ContentType || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", 'attachment; filename="template-anggota.xlsx"');
+    if (object.ContentLength != null) res.setHeader("Content-Length", object.ContentLength);
+    return (object.Body as NodeJS.ReadableStream).pipe(res);
   }
 
   // ================= LOOKUP =================

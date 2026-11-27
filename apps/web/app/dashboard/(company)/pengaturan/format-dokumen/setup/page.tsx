@@ -21,7 +21,7 @@ import StatusPill from "@/components/ui/common/StatusPill";
 import EmptyState from "@/components/ui/common/EmptyState";
 
 import axios from "@/lib/axios";
-import { useDashboardData } from "@/app/dashboard/DashboardDataContext";
+import useDashboard from "@/app/dashboard/_core/useDashboard";
 
 /* ============================================================ */
 
@@ -36,7 +36,7 @@ type TemplateItem = {
 /* ============================================================ */
 
 export default function SetupFormatPage() {
-  const { company } = useDashboardData();
+  const { company } = useDashboard();
   const router = useRouter();
 
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
@@ -64,13 +64,13 @@ export default function SetupFormatPage() {
 
   /* ================= ASSIGN KE COMPANY ================= */
   const handleAssign = async (templateId: string) => {
-    if (!company?.id) return;
+    if (!company?.company_uuid) return;
 
     setSavingId(templateId);
 
     try {
       await axios.post("/documents/format/company/assign", {
-        company_id: company.id,
+        company_id: company.company_uuid,
         template_id: templateId,
         jenis: "company",
       });

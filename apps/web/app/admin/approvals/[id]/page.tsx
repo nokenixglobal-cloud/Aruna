@@ -1,171 +1,129 @@
-//===========================================
-// apps\web\app\admin\approvals\[id]\page.tsx
-//===========================================
-
+//==========================================
+//apps\web\app\admin\approvals\[id]\page.tsx
+//==========================================
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import AdminGuard from "../../adminGuard";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
-import PageHeader from "@/components/ui/common/PageHeader";
-import GlassCard from "@/components/ui/cards/GlassCard";
-import QuickAction from "@/components/ui/buttons/QuickAction";
+import ActionButton from "@/components/ui/buttons/ActionButton";
+import BaseModal from "@/components/modals/BaseModal";
+import ApprovalDetail from "@/shared/base-features/approvals-center/legacy/components/ApprovalDetail";
+import CompanySetupApprovalDetail from "./components/CompanySetupApprovalDetail";
+import TenantOnboardingApprovalDetail from "./components/TenantOnboardingApprovalDetail";
+import { useAdminApprovalDetail } from "./hooks/useAdminApprovalDetail";
 
-export default function ApprovalDetailPage() {
-  const { id } = useParams();
+export default function AdminApprovalDetailPage() {
+  const params = useParams();
   const router = useRouter();
+  const rawId = params?.id;
+  const id = Array.isArray(rawId) ? rawId[0] : rawId;
+  const { record, loading, error, approve, reject } = useAdminApprovalDetail(id);
+  const [decision, setDecision] = useState<"approve" | "reject" | null>(null);
+  const [reason, setReason] = useState("");
 
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [processing, setProcessing] = useState(false);
-
-  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-
-  // ==========================
-  // LOAD APPROVAL DETAIL
-  // ==========================
-  const loadDetail = async () => {
-    try {
-      const res = await fetch(`${API}/system/admin/approvals/${id}`, {
-        credentials: "include",
-      });
-      const json = await res.json();
-      setData(json);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (id) loadDetail();
-  }, [id]);
-
-  // ==========================
-  // APPROVE
-  // ==========================
-  const handleApprove = async () => {
-    if (!confirm("Yakin ingin approve?")) return;
-
-    setProcessing(true);
-    try {
-      await fetch(`${API}/system/admin/approve-${data.entity_type}/${id}`, {
-        method: "POST",
-        credentials: "include",
-      });
-      alert("Berhasil di-approve");
+  const goBack = () => {
+    if (record?.kind === "tenant" || record?.kind === "company" || record?.kind === "company_verification") {
       router.push("/admin/approvals");
-    } finally {
-      setProcessing(false);
+      return;
     }
+    router.back();
   };
 
-  // ==========================
-  // REJECT
-  // ==========================
-  const handleReject = async () => {
-    if (!confirm("Yakin ingin reject?")) return;
+  const handleApprove = () => setDecision("approve");
 
-    setProcessing(true);
-    try {
-      await fetch(`${API}/system/admin/reject/${id}`, {
-        method: "POST",
-        credentials: "include",
-      });
-      alert("Pengajuan ditolak");
+  const handleReject = () => {
+    setReason("");
+    setDecision("reject");
+  };
+
+  const submitDecision = async () => {
+    if (!decision) return;
+    const completed = decision === "approve" ? await approve() : await reject(reason);
+    if (completed) {
+      setDecision(null);
       router.push("/admin/approvals");
-    } finally {
-      setProcessing(false);
     }
   };
 
-  if (loading) return <AdminGuard><p className="p-10">Memuat...</p></AdminGuard>;
-  if (!data) return <AdminGuard><p className="p-10">Data tidak ditemukan</p></AdminGuard>;
+  if (record?.kind === "tenant") {
+    return (
+      <>
+        <TenantOnboardingApprovalDetail application={record.application} loading={loading} error={error} onBack={goBack} onApprove={handleApprove} onReject={handleReject} />
+        <DecisionModal decision={decision} reason={reason} setReason={setReason} loading={loading} onClose={() => setDecision(null)} onConfirm={() => void submitDecision()} title={decision === "approve"
+          ? record.application.status === "WAITING_VERIFICATION" ? "Setujui verifikasi dokumen tenant?" : "Setujui aktivasi tenant?"
+          : record.application.status === "WAITING_VERIFICATION" ? "Minta perbaikan dokumen tenant?" : "Tolak pengajuan tenant?"} subtitle={decision === "approve"
+          ? record.application.status === "WAITING_VERIFICATION" ? "Pemohon akan diarahkan ke pembayaran. Tenant belum dibuat pada tahap ini." : "Tenant dan akses Dashboard Standar akan dibuat setelah persetujuan ini."
+          : "Tuliskan alasan yang jelas agar pemohon mengetahui data yang harus diperbaiki."} />
+      </>
+    );
+  }
+
+  if (record?.kind === "company" || record?.kind === "company_verification") {
+    return (
+      <>
+        <CompanySetupApprovalDetail detail={record.detail} mode={record.kind === "company_verification" ? "verification" : "activation"} loading={loading} error={error} onBack={goBack} onApprove={handleApprove} onReject={handleReject} />
+        <DecisionModal decision={decision} reason={reason} setReason={setReason} loading={loading} onClose={() => setDecision(null)} onConfirm={() => void submitDecision()} title={decision === "approve" ? (record.kind === "company_verification" ? "Setujui verifikasi dokumen?" : "Setujui aktivasi Company?") : record.kind === "company_verification" ? "Minta perbaikan verifikasi?" : "Tolak pengajuan Company?"} />
+      </>
+    );
+  }
+
+  if (record?.kind === "other") {
+    return (
+      <>
+      <div className="space-y-6">
+        {error && <div role="alert" className="rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-500">{error}</div>}
+        <ApprovalDetail
+          detail={record.detail}
+          scope="system"
+          loading={loading}
+          onApprove={handleApprove}
+          onReject={handleReject}
+          onBack={goBack}
+        />
+      </div>
+      <DecisionModal decision={decision} reason={reason} setReason={setReason} loading={loading} onClose={() => setDecision(null)} onConfirm={() => void submitDecision()} title={decision === "approve" ? "Setujui pengajuan?" : "Tolak pengajuan?"} />
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div role="alert" className="rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-500">{error}</div>
+        <ActionButton variant="secondary" onClick={() => router.push("/admin/approvals")}>
+          <ArrowLeft size={16} className="mr-1.5" />
+          Kembali ke daftar
+        </ActionButton>
+      </div>
+    );
+  }
 
   return (
-    <AdminGuard>
-      <div className="space-y-6">
-
-				<PageHeader
-					title="🔍 Detail Approval"
-					subtitle="Tinjau data sebelum menyetujui pengajuan"
-					actions={
-						<QuickAction
-							icon={ArrowLeft}
-							label="Kembali"
-							onClick={() => router.push("/admin/approvals")}
-						/>
-					}
-				/>
-
-        <GlassCard className="p-6 space-y-6">
-
-          {/* INFO UMUM */}
-          <div className="grid sm:grid-cols-2 gap-6 text-sm">
-            <div>
-              <p className="text-gray-500">Tipe Approval</p>
-              <p className="font-semibold text-lg">
-                {data.entity_type === "company"
-                  ? "Company"
-                  : data.entity_type === "organizer"
-                  ? "Event Organizer"
-                  : data.entity_type}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-gray-500">Status</p>
-              <p className="font-semibold">{data.status}</p>
-            </div>
-
-            <div>
-              <p className="text-gray-500">Nama Entitas</p>
-              <p className="font-semibold">{data.entity_name}</p>
-            </div>
-
-            <div>
-              <p className="text-gray-500">Pemohon</p>
-              <p className="font-semibold">{data.requested_by_name}</p>
-            </div>
-
-            <div>
-              <p className="text-gray-500">Tanggal Pengajuan</p>
-              <p>{new Date(data.created_at).toLocaleString("id-ID")}</p>
-            </div>
-          </div>
-
-          {/* DETAIL KHUSUS */}
-          {data.details && (
-            <div>
-              <h3 className="font-semibold mb-2">Detail Data</h3>
-              <pre className="text-xs bg-gray-100 dark:bg-black/30 p-4 rounded-lg overflow-auto">
-                {JSON.stringify(data.details, null, 2)}
-              </pre>
-            </div>
-          )}
-
-          {/* ACTION */}
-					{data.status === "pending" && (
-						<div className="flex gap-3 justify-end pt-4 border-t">
-							<QuickAction
-								label="Reject"
-								variant="danger"
-								onClick={handleReject}
-								disabled={processing}
-							/>
-							<QuickAction
-								label={processing ? "Memproses..." : "Approve"}
-								onClick={handleApprove}
-								disabled={processing}
-							/>
-						</div>
-					)}
-
-        </GlassCard>
+    <div className="relative animate-pulse space-y-6 overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--surface)] px-6 py-10">
+      <div className="h-28 rounded-3xl bg-[var(--surface-soft)]" />
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="h-24 rounded-2xl bg-[var(--surface-soft)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface-soft)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface-soft)]" />
       </div>
-    </AdminGuard>
+      <div className="h-64 rounded-3xl bg-[var(--surface-soft)]" />
+    </div>
   );
+}
+
+function DecisionModal({ decision, reason, setReason, loading, onClose, onConfirm, title, subtitle }: {
+  decision: "approve" | "reject" | null;
+  reason: string;
+  setReason: (value: string) => void;
+  loading: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  subtitle?: string;
+}) {
+  return <BaseModal open={Boolean(decision)} onClose={() => !loading && onClose()} title={title} subtitle={subtitle || (decision === "approve" ? "Pastikan seluruh data dan dokumen telah diperiksa sebelum menyetujui." : "Alasan ini akan ditampilkan kepada pemohon agar pengajuan dapat diperbaiki.")} icon={<CheckCircle2 size={19} />} footer={<div className="flex justify-end gap-2"><ActionButton variant="outline" disabled={loading} onClick={onClose}>Batal</ActionButton><ActionButton variant={decision === "reject" ? "danger" : "primary"} loading={loading} disabled={loading || (decision === "reject" && !reason.trim())} onClick={onConfirm}>{decision === "approve" ? "Setujui" : "Kirim alasan"}</ActionButton></div>}>
+    {decision === "reject" ? <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={4} autoFocus placeholder="Tuliskan alasan penolakan atau data yang harus diperbaiki…" className="w-full rounded-xl border border-[var(--border-soft)] bg-[var(--surface)] p-3 text-sm text-[var(--fg)] outline-none focus:border-[var(--brand-primary)]" /> : <p className="text-sm leading-6 text-[var(--text-soft)]">Persetujuan akan melanjutkan pengajuan ke tahap berikutnya sesuai jenis prosesnya.</p>}
+  </BaseModal>;
 }

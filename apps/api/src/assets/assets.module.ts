@@ -16,6 +16,7 @@ import { AssetPicModule } from "./asset-pic/asset-pic.module";
 import { AssetConditionHistoryModule } from "./asset-condition-history/asset-condition-history.module";
 import { AssetLocationHistoryModule } from "./asset-location-history/asset-location-history.module";
 import { AssetDisposalsModule } from "./asset-disposals/asset-disposals.module";
+import { AssetMaintenanceModule } from "./asset-maintenance/asset-maintenance.module";
 
 
 @Module({
@@ -29,6 +30,7 @@ import { AssetDisposalsModule } from "./asset-disposals/asset-disposals.module";
     AssetLocationHistoryModule,
     AssetConditionHistoryModule,
     AssetDisposalsModule,
+    AssetMaintenanceModule,
   ],
 })
 export class AssetsModule {}

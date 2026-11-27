@@ -11,6 +11,7 @@ import { AnggotaMutasiController } from "./anggota-mutasi.controller";
 import { AnggotaMutasi } from "./entities/anggota-mutasi.entity";
 import { Anggota } from "../anggota/entities/anggota.entity";
 import { AnggotaModule } from "../anggota/anggota.module";
+import { ApprovalEngineModule } from "../../core/approval-engine/approval-engine.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AnggotaModule } from "../anggota/anggota.module";
       Anggota,
     ]),
     AnggotaModule, // ✅ PINDAH KE SINI
+    ApprovalEngineModule,
   ],
   controllers: [AnggotaMutasiController],
   providers: [AnggotaMutasiService],

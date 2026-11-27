@@ -32,147 +32,397 @@ interface InteractiveCardProps {
   onClick?: React.MouseEventHandler<HTMLDivElement>;
 }
 
-/* ================= SEMANTIC COLOR ================= */
-const VARIANT_MAP: Record<InteractiveVariant, string> = {
-  neutral: "text-indigo-600 dark:text-indigo-400",
-  success: "text-emerald-600 dark:text-emerald-400",
-  info: "text-cyan-600 dark:text-cyan-400",
-  warning: "text-amber-600 dark:text-amber-400",
-  danger: "text-rose-600 dark:text-rose-400",
-  governance: "text-teal-600 dark:text-teal-400",
-  leadership: "text-violet-600 dark:text-violet-400",
+/* =====================================================
+   SEMANTIC COLOR
+===================================================== */
+
+const VARIANT_COLOR_MAP: Record<
+  InteractiveVariant,
+  string
+> = {
+  neutral:
+    "var(--primary)",
+
+  success:
+    "var(--success)",
+
+  info:
+    "var(--info)",
+
+  warning:
+    "var(--warning)",
+
+  danger:
+    "var(--danger)",
+
+  governance:
+    "var(--secondary)",
+
+  leadership:
+    "var(--accent)",
 };
 
-/* ================= ACCENT GRADIENT ================= */
-const ACCENT_MAP: Record<InteractiveVariant, string> = {
-  neutral: "from-indigo-400/30 to-indigo-500/80",
-  success: "from-emerald-400/30 to-emerald-500/80",
-  info: "from-cyan-400/30 to-cyan-500/80",
-  warning: "from-amber-400/30 to-amber-500/80",
-  danger: "from-rose-400/30 to-rose-500/80",
-  governance: "from-teal-400/30 to-teal-500/80",
-  leadership: "from-violet-400/30 to-violet-500/80",
+/* =====================================================
+   ICON BACKGROUND
+===================================================== */
+
+const VARIANT_BG_MAP: Record<
+  InteractiveVariant,
+  string
+> = {
+  neutral:
+    "color-mix(in srgb, var(--primary) 10%, transparent)",
+
+  success:
+    "color-mix(in srgb, var(--success) 10%, transparent)",
+
+  info:
+    "color-mix(in srgb, var(--info) 10%, transparent)",
+
+  warning:
+    "color-mix(in srgb, var(--warning) 10%, transparent)",
+
+  danger:
+    "color-mix(in srgb, var(--danger) 10%, transparent)",
+
+  governance:
+    "color-mix(in srgb, var(--secondary) 10%, transparent)",
+
+  leadership:
+    "color-mix(in srgb, var(--accent) 10%, transparent)",
 };
 
-/* ================= ICON RENDER ================= */
-function renderIcon(icon: InteractiveCardProps["icon"], className: string) {
-  if (!icon) return null;
+/* =====================================================
+   ICON RENDER
+===================================================== */
 
-  if (React.isValidElement<{ className?: string }>(icon)) {
-    return React.cloneElement(icon, {
-      className: clsx(icon.props.className, className),
-    });
+function renderIcon(
+  icon: InteractiveCardProps["icon"],
+  className: string,
+) {
+  if (!icon) {
+    return null;
   }
 
+  /* ---------------------------------------------------
+     React Element
+  --------------------------------------------------- */
+
+  if (
+    React.isValidElement<{
+      className?: string;
+    }>(icon)
+  ) {
+    return React.cloneElement(
+      icon,
+      {
+        className: clsx(
+          icon.props.className,
+          className,
+        ),
+      },
+    );
+  }
+
+  /* ---------------------------------------------------
+     Component
+  --------------------------------------------------- */
+
   if (typeof icon === "function") {
-    return React.createElement(icon as any, { className });
+    return React.createElement(
+      icon as React.ElementType,
+      {
+        className,
+      },
+    );
   }
 
   return null;
 }
 
+/* =====================================================
+   COMPONENT
+===================================================== */
+
 export default function InteractiveCard({
   href,
   disableLink = false,
   className,
+
   title,
   description,
   icon,
   children,
+
   variant = "neutral",
   active = false,
   onClick,
 }: InteractiveCardProps) {
-  const isLink = !!href && !disableLink;
-  const accentGradient = ACCENT_MAP[variant];
-  const accentColor = VARIANT_MAP[variant];
+
+  const isLink =
+    Boolean(href) &&
+    !disableLink;
+
+  const accentColor =
+    VARIANT_COLOR_MAP[variant];
+
+  const iconBackground =
+    VARIANT_BG_MAP[variant];
+
+  /* ===================================================
+     BASE
+  =================================================== */
 
   const baseClass = clsx(
     `
-    group relative overflow-hidden rounded-2xl p-6 pr-7
-    backdrop-blur-md transition-all duration-300
-    bg-white/70 dark:bg-[#020617]/80
-    border border-slate-200/70 dark:border-white/10
-    shadow-[0_8px_24px_rgba(0,0,0,0.08)]
-    hover:shadow-[0_2px_24px_rgba(0,0,0,0.18)]
-    hover:-translate-y-0.4
-    cursor-pointer select-none
+      group
+      relative
+      overflow-hidden
+      rounded-2xl
+      p-6
+      pr-7
+
+      border
+      border-[var(--border-soft)]
+
+      bg-[var(--surface)]
+      dark:bg-[var(--surface)]
+
+      backdrop-blur-md
+
+      shadow-[0_8px_24px_rgba(0,0,0,0.06)]
+
+      transition-all
+      duration-300
+      ease-out
+
+      hover:-translate-y-0.5
+      hover:shadow-[0_12px_35px_rgba(0,0,0,0.12)]
+
+      dark:shadow-[0_8px_30px_rgba(0,0,0,0.20)]
+      dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.35)]
+
+      cursor-pointer
+      select-none
+
+      focus-visible:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-[var(--primary)]
+      focus-visible:ring-offset-2
+      focus-visible:ring-offset-[var(--bg)]
     `,
-    active && "ring-2 ring-offset-1 ring-teal-400/40",
-    className
+
+    active &&
+      `
+        ring-2
+        ring-[var(--primary)]
+        ring-offset-1
+        ring-offset-[var(--bg)]
+      `,
+
+    className,
   );
+
+  /* ===================================================
+     CONTENT
+  =================================================== */
 
   const content = (
     <>
-      {/* CONTENT */}
-      <div className="relative space-y-2">
+      {/* ================================================
+          CONTENT
+      ================================================= */}
+
+      <div
+        className="
+          relative
+          space-y-2
+        "
+      >
+
         {title ? (
           <>
-            <div className="flex items-center gap-3">
+            {/* ==========================================
+                HEADER
+            ========================================== */}
+
+            <div
+              className="
+                flex
+                items-center
+                gap-3
+              "
+            >
+
+              {/* ICON */}
+
               {icon && (
                 <div
-                  className={clsx(
-                    `
-                    p-2 rounded-xl
-                    bg-black/5 dark:bg-white/5
-                    transition-transform duration-300
+                  className="
+                    flex
+                    h-10
+                    w-10
+                    shrink-0
+                    items-center
+                    justify-center
+                    rounded-xl
+
+                    border
+                    border-[var(--border-soft)]
+
+                    transition-all
+                    duration-300
+
                     group-hover:scale-110
-                    `,
-                    accentColor
-                  )}
+                    group-hover:border-[var(--primary)]
+                  "
+                  style={{
+                    background:
+                      iconBackground,
+                  }}
                 >
-                  {renderIcon(icon, "w-5 h-5")}
+                  {renderIcon(
+                    icon,
+                    "h-5 w-5",
+                  )}
                 </div>
               )}
-              <h3 className="text-sm font-medium text-slate-600 dark:text-slate-300">
+
+              {/* TITLE */}
+
+              <h3
+                className="
+                  text-sm
+                  font-semibold
+                  text-[var(--fg)]
+                  transition-colors
+                  duration-200
+                "
+              >
                 {title}
               </h3>
+
             </div>
 
+
+            {/* ==========================================
+                DESCRIPTION
+            ========================================== */}
+
             {description && (
-              <div className="text-sm text-slate-500 dark:text-slate-400 leading-snug">
+              <div
+                className="
+                  text-sm
+                  leading-snug
+                  text-[var(--text-soft)]
+                "
+              >
                 {description}
               </div>
             )}
+
           </>
         ) : (
           children
         )}
+
       </div>
 
-      {/* BOTTOM TITAN ACCENT */}
-      <span
-        className={clsx(
-          `
-          pointer-events-none absolute bottom-0 left-0 h-[4px] w-full
-          bg-gradient-to-r ${accentGradient}
-          `
-        )}
-      />
+
+      {/* =================================================
+          TITAN ACCENT
+      ================================================= */}
+
       <span
         className="
-          pointer-events-none absolute bottom-[4px] left-0 h-px w-full
-          bg-black/5 dark:bg-white/10
+          pointer-events-none
+          absolute
+          bottom-0
+          left-0
+          h-[3px]
+          w-full
+          opacity-80
+          transition-all
+          duration-300
+          group-hover:h-[4px]
+          group-hover:opacity-100
+        "
+        style={{
+          background: `
+            linear-gradient(
+              90deg,
+              color-mix(
+                in srgb,
+                ${accentColor} 20%,
+                transparent
+              ),
+              ${accentColor},
+              color-mix(
+                in srgb,
+                ${accentColor} 20%,
+                transparent
+              )
+            )
+          `,
+        }}
+      />
+
+      {/* =================================================
+          ACCENT BORDER
+      ================================================= */}
+
+      <span
+        className="
+          pointer-events-none
+          absolute
+          bottom-[3px]
+          left-0
+          h-px
+          w-full
+          bg-[var(--border-soft)]
+          opacity-70
         "
       />
+
     </>
   );
 
+  /* ===================================================
+     LINK
+  =================================================== */
+
   if (isLink) {
     return (
-      <Link href={href!} className={baseClass}>
+      <Link
+        href={href!}
+        className={baseClass}
+      >
         {content}
       </Link>
     );
   }
+
+  /* ===================================================
+     BUTTON-LIKE CARD
+  =================================================== */
 
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onClick?.(e as any);
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+          event.preventDefault();
+          onClick?.(
+            event as unknown as React.MouseEvent<HTMLDivElement>,
+          );
+        }
       }}
       className={baseClass}
     >

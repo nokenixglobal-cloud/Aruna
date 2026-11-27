@@ -1,5 +1,5 @@
 //=========================================================================
-// apps\api\src\modules\tenant-settings\tenant-settings.service.ts
+// apps\api\src\modules\tenant-settings\tenant-settings.service.ts sector_id
 //=========================================================================
 
 import {
@@ -40,7 +40,7 @@ export class TenantSettingsService {
           name: 'Nama toko',
           description: 'Deskripsi toko belum diatur',
           is_active: true,
-          sector_uuid: null,
+          sector_id: null,
         });
 
         settings = await this.repo.save(settings);
@@ -92,8 +92,8 @@ export class TenantSettingsService {
       settings.banner_url = dto.banner_url;
     }
 
-    if (dto.sector_uuid !== undefined) {
-      settings.sector_uuid = dto.sector_uuid;
+    if (dto.sector_id !== undefined) {
+      settings.sector_id = dto.sector_id;
     }
 
     // ❌ is_active TIDAK BOLEH DIUBAH OLEH SELLER
@@ -121,7 +121,7 @@ export class TenantSettingsService {
     settings.description = 'Deskripsi toko belum diatur';
     settings.logo_url = null;
     settings.banner_url = null;
-    settings.sector_uuid = null;
+    settings.sector_id = null;
     settings.is_active = true;
 
     try {

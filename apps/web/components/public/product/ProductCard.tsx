@@ -1,207 +1,439 @@
 //===================================================
-// apps\web\components\public\product\ProductCard.tsx
+// apps/web/components/public/product/ProductCard.tsx
 //===================================================
 
 import Link from "next/link";
 import SmartImage from "@/components/ui/common/SmartImage";
-import { Star, Layers } from "lucide-react";
+import { Star, Layers, Tag, Store } from "lucide-react";
 import { ReactNode } from "react";
+import { getActiveProductPromotion } from "@/lib/product-promotion";
 
 /* ================= TYPES ================= */
 
-type PriceMode = "SIMPLE" | "VARIANT";
+type PriceMode =
+  | "SIMPLE"
+  | "VARIANT";
 
 interface VariantInfo {
   price?: number | null;
   stock?: number | null;
+  discount_price?: number | null;
+  discount_start_at?: string | null;
+  discount_end_at?: string | null;
+  discount_type?: string | null;
 }
 
 interface Props {
+
   slug: string;
   name: string;
 
   /* pricing */
-  price?: number | null;         
+  price?: number | null;
   originalPrice?: number;
-  priceMode: PriceMode;           
-  variants?: VariantInfo[];         
+  unit?: string;
+  priceMode: PriceMode;
+  variants?: VariantInfo[];
 
   /* meta */
   rating?: number;
   sold?: number;
   badge?: string;
   image: string;
+  brandName?: string;
   tenant?: ReactNode;
+  storeName?: string;
 
   /* state */
   isActive?: boolean;
   hideRating?: boolean;
 }
 
+
 /* ================= BADGE STYLE ================= */
 
 const badgeStyle: Record<
-  NonNullable<Props["badge"]>,
+  string,
   string
 > = {
-  "Best Seller": "bg-emerald-600 text-white",
-  Promo: "bg-rose-600 text-white",
-  New: "bg-indigo-600 text-white",
+
+  "Best Seller":
+    `
+      bg-[var(--success)]
+      text-white
+    `,
+
+  Promo:
+    `
+      bg-[var(--danger)]
+      text-white
+    `,
+
+  New:
+    `
+      bg-[var(--info)]
+      text-white
+    `,
+
 };
+
 
 /* ================= COMPONENT ================= */
 
 export default function ProductCard({
+
   slug,
   name,
   price,
   originalPrice,
+  unit,
   priceMode,
   variants,
   rating = 4.8,
   sold = 0,
   badge,
   image,
+  brandName,
   tenant,
+  storeName,
   isActive = true,
   hideRating = false,
+
 }: Props) {
-  /* ================= DRAFT LOGIC ================= */
+
+
+  /* ================= DRAFT ================= */
+
   const isDraft =
     priceMode === "VARIANT" &&
-    (!variants || variants.length === 0);
+    (!variants ||
+      variants.length === 0);
 
-  /* ================= PRICE LOGIC ================= */
+
+
+  /* ================= PRICE ================= */
+
   const variantPrices =
     variants
       ?.map(v => v.price)
-      .filter((p): p is number => typeof p === "number") ?? [];
+      .filter(
+        (p): p is number =>
+          typeof p === "number",
+      )
+      ?? [];
+  const hasVariantPromotion = Boolean(variants?.some((variant) => getActiveProductPromotion(variant)));
 
-  const priceLabel =
-    priceMode === "VARIANT"
-      ? variantPrices.length > 0
-        ? `Rp ${Math.min(...variantPrices).toLocaleString(
-            "id-ID"
-          )} – ${Math.max(...variantPrices).toLocaleString("id-ID")}`
-        : "Harga belum ditentukan"
-      : typeof price === "number"
-      ? `Rp ${price.toLocaleString("id-ID")}`
+
+  const priceValues = priceMode === "VARIANT" ? variantPrices : [];
+  const numericPrice = typeof price === "number" && Number.isFinite(price) ? price : null;
+  const hasPrice = priceMode === "VARIANT" ? priceValues.length > 0 : numericPrice !== null;
+  const priceLabel = priceMode === "VARIANT"
+    ? priceValues.length > 0
+      ? `${Math.min(...priceValues).toLocaleString("id-ID")} – ${Math.max(...priceValues).toLocaleString("id-ID")}`
+      : "Harga belum ditentukan"
+    : numericPrice !== null
+      ? numericPrice.toLocaleString("id-ID")
       : "Harga belum ditentukan";
 
-  /* ================= RENDER ================= */
+
 
   return (
+
     <div
       className={`
-        relative rounded-2xl overflow-hidden
-        bg-white dark:bg-neutral-900
-        border border-neutral-200 dark:border-neutral-800
-        shadow-sm hover:shadow-xl
-        transition-all duration-300
         group
+        relative
+        overflow-hidden
+        rounded-2xl
+
+        bg-[var(--card)]
+
+        border
+        border-[var(--border-soft)]
+
+        shadow-sm
+
+        transition-all
+        duration-300
+
+        hover:-translate-y-1
+        hover:shadow-xl
+
         ${
-          !isActive || isDraft
+          !isActive ||
+          isDraft
             ? "opacity-80"
             : ""
         }
       `}
     >
-      {/* CLICKABLE OVERLAY */}
+
+
+      {/* CLICK */}
+
       <Link
         href={`/products/${slug}`}
         aria-label={name}
-        className="absolute inset-0 z-20"
+        className="
+          absolute
+          inset-0
+          z-20
+        "
       />
 
+
+
       {/* ================= BADGE ================= */}
-      {badge && (
+
+      {(badge || hasVariantPromotion) && (
+
         <span
           className={`
-            absolute z-30 top-2 left-2
-            rounded-full px-2 py-0.5
-            text-[10px] font-semibold
+            absolute
+            left-2
+            top-2
+            z-30
+
+            rounded-full
+
+            px-2
+            py-0.5
+
+            text-[10px]
+            font-semibold
+
             shadow-sm
-            ${badgeStyle[badge]}
+
+            ${
+              badgeStyle[hasVariantPromotion ? "Promo" : badge!]
+              ??
+              `
+              bg-[var(--brand-primary)]
+              text-white
+              `
+            }
           `}
         >
-          {badge}
+
+          {hasVariantPromotion ? "Promo" : badge}
+
         </span>
+
       )}
 
-      {/* ================= PRICE MODE BADGE ================= */}
+
+
+      {/* ================= VARIANT ================= */}
+
       {priceMode === "VARIANT" && (
+
         <span
           className="
-            absolute z-30 top-2 right-2
-            flex items-center gap-1
-            rounded-full px-2 py-0.5
-            text-[10px] font-medium
-            bg-black/60 text-white backdrop-blur
+            absolute
+            right-2
+            top-2
+            z-30
+
+            flex
+            items-center
+            gap-1
+
+            rounded-full
+
+            bg-black/50
+            text-white
+
+            px-2
+            py-0.5
+
+            text-[10px]
+            font-medium
+
+            backdrop-blur
           "
         >
-          <Layers className="w-3 h-3" />
+
+          <Layers
+            className="h-3 w-3"
+          />
+
           Varian
+
         </span>
+
       )}
 
+
+
       {/* ================= IMAGE ================= */}
-      <div className="relative w-full aspect-square overflow-hidden">
+
+      <div
+        className="
+          relative
+          aspect-square
+          overflow-hidden
+        "
+      >
+
         <SmartImage
           src={image}
           alt={name}
           className={`
-            w-full h-full object-cover block
-            transition-all duration-500
+            block
+            h-full
+            w-full
+            object-cover
+
+            transition-all
+            duration-500
+
             group-hover:scale-105
-            ${isDraft ? "grayscale brightness-75" : ""}
+
+            ${
+              isDraft
+                ? "grayscale brightness-75"
+                : ""
+            }
           `}
         />
 
+
         {isDraft && (
-          <div className="absolute inset-0 bg-black/30 flex items-center justify-center z-10">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-black/70 text-white backdrop-blur">
+
+          <div
+            className="
+              absolute
+              inset-0
+
+              z-10
+
+              flex
+              items-center
+              justify-center
+
+              bg-black/30
+            "
+          >
+
+            <span
+              className="
+                rounded-full
+
+                bg-black/70
+
+                px-3
+                py-1
+
+                text-xs
+                font-semibold
+
+                text-white
+
+                backdrop-blur
+              "
+            >
               DRAFT • Lengkapi Varian
             </span>
+
           </div>
+
         )}
+
       </div>
 
+
+
+
       {/* ================= CONTENT ================= */}
-      <div className="p-3 space-y-1.5">
-        <h3 className="text-[15px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 line-clamp-2 leading-snug">
+
+      <div
+        className="
+          space-y-1
+          px-2
+          pb-2
+          pt-1.5
+        "
+      >
+
+
+        <h3
+          className="
+            truncate
+            whitespace-nowrap
+            text-[15px]
+            font-semibold
+            leading-snug
+            tracking-tight
+            text-[var(--fg)]
+          "
+        >
           {name}
         </h3>
 
-        {/* RATING */}
-        {!hideRating && (
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
-          <div className="flex items-center gap-0.5">
-            <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-            <span className="text-neutral-700 dark:text-neutral-300">
-              {rating.toFixed(1)}
-            </span>
-          </div>
-        {sold > 0 && <span>• {sold}+ terjual</span>}
-          </div>
-        )}
+        <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-[var(--text-soft)]">
+          <Tag size={12} className="shrink-0 text-[var(--brand-primary)]" />
+          <span className="truncate">{brandName?.trim() || "Tanpa merek"}</span>
+        </div>
 
-        {/* PRICE */}
-        <div className="flex items-baseline gap-2">
-          <span className="text-[20px] font-bold text-emerald-600 tabular-nums">
-            {priceLabel}
-          </span>
-          {originalPrice && (
-            <span className="text-[11px] text-neutral-400 line-through decoration-neutral-300">
-              Rp {originalPrice.toLocaleString("id-ID")}
+        {/* ================= PRICE ================= */}
+
+        <div className="min-w-0 -translate-y-1">
+          <div className="flex h-[22px] min-w-0 items-stretch gap-0.5 whitespace-nowrap">
+            {hasPrice && <span className="mt-[5px] shrink-0 self-start text-[11px] font-semibold leading-[12px] text-[var(--brand-primary)]">Rp.</span>}
+            <span className={`min-w-0 truncate font-extrabold tabular-nums text-[var(--brand-primary)] ${hasPrice ? "text-[17px] leading-[22px] sm:text-lg" : "text-xs leading-4"}`}>
+              {priceLabel}
             </span>
+            {hasPrice && unit && <span className="shrink-0 self-end mb-px text-[9px] font-semibold leading-[9px] text-[var(--text-soft)]">/{formatProductUnit(unit)}</span>}
+          </div>
+          {originalPrice != null && originalPrice > 0 && (
+            <p className="mt-1 truncate text-[10px] leading-none text-[var(--text-soft)] line-through">
+              Rp. {originalPrice.toLocaleString("id-ID")}
+            </p>
           )}
         </div>
 
-        {/* TENANT */}
-        <p className="text-[11px] text-neutral-500 truncate">
-          {tenant}
-        </p>
+
+
+
+        {/* ================= RATING ================= */}
+
+        {!hideRating && (
+          <div className="flex min-w-0 items-center gap-1.5 text-[10px] leading-none text-[var(--text-soft)]">
+            <Star aria-hidden="true" className="h-3 w-3 shrink-0 fill-[var(--warning)] text-[var(--warning)]" />
+            <span aria-label={`Rating ${rating.toFixed(1)} dari 5`} className="font-semibold text-[var(--fg)]">{rating.toFixed(1)}</span>
+            {sold > 0 && <>
+              <span aria-hidden="true" className="text-[var(--border)]">·</span>
+              <span className="truncate">{sold.toLocaleString("id-ID")} terjual</span>
+            </>}
+          </div>
+        )}
+
+        {/* ================= TENANT ================= */}
+
+        <div className="flex min-w-0 items-center gap-1.5 pt-0.5 text-[10px] text-[var(--text-soft)]">
+          <Store size={12} className="shrink-0 text-[var(--brand-primary)]" />
+          <span className="truncate">{storeName?.trim() || tenant || "Toko"}</span>
+        </div>
+
+
       </div>
+
+
     </div>
+
   );
+}
+
+function formatProductUnit(value: string) {
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, "").replace(/[²³]/g, (power) => power === "²" ? "2" : "3");
+  const unitLabels: Record<string, string> = {
+    m2: "m²",
+    cm2: "cm²",
+    mm2: "mm²",
+    m3: "m³",
+    cm3: "cm³",
+    mm3: "mm³",
+  };
+
+  return unitLabels[normalized] ?? value.trim();
 }

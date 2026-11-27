@@ -2,11 +2,11 @@
 // apps\api\src\company-units\company-units.service.ts
 //====================================================
 
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadGatewayException, BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { CompanyUnitEntity } from "./entities/company-units.entity";
-import { Account } from "../company/accounting/accounting-setting/entities/accounts.entity";
+import { CashAccountEntity } from "../company/accounting/cash-accounts/entities/cash-account.entity";
 import { PaymentMethod } from "../company/accounting/accounting-setting/entities/payment-method.entity";
 
 @Injectable()
@@ -15,8 +15,8 @@ export class CompanyUnitsService {
     @InjectRepository(CompanyUnitEntity)
     private repo: Repository<CompanyUnitEntity>,
 
-    @InjectRepository(Account)
-    private accountRepo: Repository<Account>,
+    @InjectRepository(CashAccountEntity)
+    private accountRepo: Repository<CashAccountEntity>,
 
     @InjectRepository(PaymentMethod)
     private paymentMethodRepo: Repository<PaymentMethod>,
@@ -62,6 +62,23 @@ export class CompanyUnitsService {
     return data.map((item) => this.mapMedia(item));
   }
 
+
+  // ================= FIND ALL BASIC =================
+  async findAllBasic(companyId: string) {
+    return await this.repo.find({
+      where: {
+        company_id: companyId,
+      },
+      select: {
+        unit_uuid: true,
+        unit_name: true,
+      },
+      order: {
+        unit_name: "ASC",
+      },
+    });
+  }
+
   // ================= FIND BY COMPANY =================
   async findByCompany(companyId: string) {
     const data = await this.repo.find({
@@ -85,6 +102,54 @@ export class CompanyUnitsService {
     }
 
     return this.mapMedia(data);
+  }
+
+  async reverseGeocodeUnitAddress(id: string, companyId: string, latitude: number, longitude: number) {
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+      throw new BadRequestException("Koordinat lokasi tidak valid");
+    }
+    const unit = await this.repo.findOne({ where: { unit_uuid: id, company_id: companyId } });
+    if (!unit) throw new NotFoundException("Unit usaha tidak ditemukan");
+
+    const apiKey = process.env.GOOGLE_GEOCODING_API_KEY;
+    if (!apiKey) throw new ServiceUnavailableException("Google Geocoding API belum dikonfigurasi pada server.");
+
+    const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+    url.searchParams.set("latlng", `${latitude},${longitude}`);
+    url.searchParams.set("language", "id");
+    url.searchParams.set("key", apiKey);
+    let result: any;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Google Geocoding HTTP ${response.status}`);
+      result = await response.json();
+    } catch {
+      throw new BadGatewayException("Alamat dari Google Maps gagal dimuat.");
+    }
+    if (result.status === "ZERO_RESULTS") return { formatted_address: null, components: {} };
+    if (result.status !== "OK" || !result.results?.[0]) {
+      const status = String(result.status ?? "UNKNOWN_ERROR");
+      const hint = status === "REQUEST_DENIED"
+        ? "Periksa API key, pembatasan key, dan status billing project Google Cloud."
+        : status === "OVER_QUERY_LIMIT" || status === "OVER_DAILY_LIMIT"
+          ? "Kuota atau billing Geocoding API perlu diperiksa."
+          : "Periksa konfigurasi Geocoding API dan coba lagi.";
+      throw new BadGatewayException(`Google Geocoding gagal (${status}). ${hint}`);
+    }
+
+    const address = result.results[0];
+    const components = address.address_components ?? [];
+    const component = (...types: string[]) => components.find((item: any) => types.some((type) => item.types?.includes(type)))?.long_name ?? null;
+    return {
+      formatted_address: address.formatted_address ?? null,
+      components: {
+        province: component("administrative_area_level_1"),
+        kabupaten: component("administrative_area_level_2", "locality"),
+        kecamatan: component("administrative_area_level_3", "sublocality_level_1"),
+        desa: component("administrative_area_level_4", "sublocality_level_2"),
+        postal_code: component("postal_code"),
+      },
+    };
   }
 
   // ================= CREATE =================

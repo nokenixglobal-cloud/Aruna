@@ -9,45 +9,48 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Index,
-} from 'typeorm';
+} from "typeorm";
 
 @Entity({
-  schema: 'companies',
-  name: 'company_jabatan',
+  schema: "companies",
+  name: "company_jabatan",
 })
-@Index(['company_id', 'name'], { unique: true }) // ⬅ cegah duplikasi jabatan per company
+@Index(["company_id", "name"], { unique: true })
 export class Jabatan {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Index()
-  @Column({ type: 'uuid' })
+  @Column({ type: "uuid" })
   company_id: string;
 
-  @Column({ type: 'varchar', length: 150 })
+  @Column({
+    type: "varchar",
+    length: 150,
+  })
   name: string;
 
   @Column({
-    type: 'smallint',
-    default: 1,
+    type: "text",
+    nullable: true,
   })
-  level: number;
-
-  @Column({ type: 'text', nullable: true })
   description?: string;
 
-  @Column({ type: 'boolean', default: true })
+  @Column({
+    type: "boolean",
+    default: true,
+  })
   is_active: boolean;
 
   @CreateDateColumn({
-    type: 'timestamp',
-    default: () => 'now()',
+    type: "timestamp",
+    default: () => "now()",
   })
   created_at: Date;
 
   @UpdateDateColumn({
-    type: 'timestamp',
-    default: () => 'now()',
+    type: "timestamp",
+    default: () => "now()",
   })
   updated_at: Date;
 }

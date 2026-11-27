@@ -6,25 +6,88 @@
 
 import React from "react";
 import clsx from "clsx";
+import { Inbox } from "lucide-react";
+
 import ActionButton from "@/components/ui/buttons/ActionButton";
 
-type EmptyStateVariant = "default" | "compact" | "dashed";
+// =====================================================
+// TYPES
+// =====================================================
+
+type EmptyStateVariant =
+  | "default"
+  | "compact"
+  | "dashed";
 
 type EmptyStateProps = {
   title: string;
   description?: string;
   icon?: React.ReactNode;
 
-  /** Simple action */
+  /**
+   * Simple action
+   */
   actionLabel?: string;
   onAction?: () => void;
 
-  /** Advanced / custom action (override actionLabel) */
+  /**
+   * Advanced / custom action.
+   * Jika tersedia, akan meng-override actionLabel.
+   */
   action?: React.ReactNode;
 
   variant?: EmptyStateVariant;
   className?: string;
 };
+
+// =====================================================
+// DEFAULT ICON
+// =====================================================
+
+function DefaultEmptyStateIcon() {
+  return (
+    <div
+      className="
+        relative
+        flex
+        items-center
+        justify-center
+      "
+    >
+      {/* Ambient glow */}
+      <span
+        className="
+          pointer-events-none
+          absolute
+          h-16
+          w-16
+          rounded-full
+          bg-[var(--brand-primary-soft)]
+          opacity-25
+          blur-xl
+        "
+      />
+
+      {/* Floating icon */}
+      <Inbox
+        className="
+          relative
+          z-10
+          h-12
+          w-12
+          text-[var(--brand-primary)]
+          animate-pulse
+        "
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+// =====================================================
+// COMPONENT
+// =====================================================
 
 export default function EmptyState({
   title,
@@ -40,54 +103,141 @@ export default function EmptyState({
     <div
       className={clsx(
         `
-        flex flex-col items-center justify-center
-        text-center gap-3
+          relative
+          flex
+          w-full
+          flex-col
+          items-center
+          justify-center
+          gap-3
+          overflow-hidden
+          text-center
+          transition-colors
+          duration-300
         `,
-        variant === "default" && "py-16",
-        variant === "compact" && "py-10",
-        variant === "dashed" &&
-          `
-          py-16 rounded-2xl
-          border-2 border-dashed
-          border-gray-300/50 dark:border-white/10
-          `,
-        className
+
+        // ------------------------------------------------
+        // VARIANT
+        // ------------------------------------------------
+
+        variant === "default" && `
+          py-16
+        `,
+
+        variant === "compact" && `
+          py-10
+        `,
+
+        variant === "dashed" && `
+          rounded-2xl
+          border-2
+          border-dashed
+          border-[var(--border-soft)]
+          bg-[var(--surface-soft)]
+          px-6
+          py-16
+        `,
+
+        className,
       )}
     >
-      {icon && (
+      {/* =================================================
+          AMBIENT THEME GLOW
+      ================================================= */}
+
+      {variant !== "compact" && (
         <div
-          className={clsx(
-            `
-            flex items-center justify-center
-            w-14 h-14 rounded-2xl
-            text-gray-500
-            `,
-            variant === "dashed"
-              ? "bg-transparent"
-              : "bg-white/70 dark:bg-white/10 border border-gray-300/40 dark:border-white/10"
-          )}
-        >
-          {icon}
-        </div>
+          className="
+            pointer-events-none
+            absolute
+            left-1/2
+            top-1/2
+            h-40
+            w-40
+            -translate-x-1/2
+            -translate-y-1/2
+            rounded-full
+            bg-[var(--brand-primary-soft)]
+            opacity-20
+            blur-3xl
+          "
+        />
       )}
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+      {/* =================================================
+          ICON
+      ================================================= */}
+
+      <div
+        className="
+          relative
+          z-10
+          flex
+          shrink-0
+          items-center
+          justify-center
+          text-[var(--brand-primary)]
+        "
+      >
+        {icon ?? <DefaultEmptyStateIcon />}
+      </div>
+
+      {/* =================================================
+          TITLE
+      ================================================= */}
+
+      <h3
+        className="
+          relative
+          z-10
+          max-w-lg
+          text-lg
+          font-semibold
+          tracking-tight
+          text-[var(--fg)]
+        "
+      >
         {title}
       </h3>
 
+      {/* =================================================
+          DESCRIPTION
+      ================================================= */}
+
       {description && (
-        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md">
+        <p
+          className="
+            relative
+            z-10
+            max-w-md
+            text-sm
+            leading-6
+            text-[var(--text-soft)]
+          "
+        >
           {description}
         </p>
       )}
 
-      {/* ACTION AREA */}
+      {/* =================================================
+          ACTION
+      ================================================= */}
+
       {(action || actionLabel) && (
-        <div className="mt-4">
+        <div
+          className="
+            relative
+            z-10
+            mt-4
+          "
+        >
           {action ? (
             action
           ) : (
-            <ActionButton onClick={onAction} size="sm">
+            <ActionButton
+              onClick={onAction}
+              size="sm"
+            >
               {actionLabel}
             </ActionButton>
           )}
@@ -96,3 +246,4 @@ export default function EmptyState({
     </div>
   );
 }
+

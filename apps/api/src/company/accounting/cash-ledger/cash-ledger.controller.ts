@@ -11,7 +11,7 @@ import {
   Query,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { CompanyGuard } from "../../company.guard";
+import { CompanyGuard } from "../../../system/guards/company.guard";
 import { CashLedgerService } from "./cash-ledger.service";
 
 @UseGuards(AuthGuard("jwt-user"), CompanyGuard)

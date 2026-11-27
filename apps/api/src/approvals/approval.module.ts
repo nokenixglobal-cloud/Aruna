@@ -3,18 +3,38 @@
 //==========================================
 
 import { Module } from '@nestjs/common';
+
 import { ApprovalController } from './approval.controller';
 import { ApprovalService } from './approval.service';
-import { AnggotaMutasiModule } from '../koperasi/anggota-mutasi/anggota-mutasi.module';
-import { MutasiModule } from '../company-hrd/mutasi/mutasi.module';
+
+import { SetupDraftHandler } from './handlers/setup-draft.handler';
+import { SetupDraftVerificationHandler } from './handlers/setup-draft-verification.handler';
+import { TenantOnboardingHandler } from './handlers/tenant-onboarding.handler';
+
+import { AuthContextGuard } from '../system/guards/auth-context.guard';
 
 @Module({
-  imports: [
-    AnggotaMutasiModule,
-    MutasiModule,
+  imports: [],
+
+  controllers: [
+    ApprovalController,
   ],
-  controllers: [ApprovalController],
-  providers: [ApprovalService],
-  exports: [ApprovalService], 
+
+  providers: [
+    ApprovalService,
+
+    AuthContextGuard,
+
+    // ==================================================
+    // APPROVAL HANDLERS
+    // ==================================================
+    SetupDraftHandler,
+    SetupDraftVerificationHandler,
+    TenantOnboardingHandler,
+  ],
+
+  exports: [
+    ApprovalService,
+  ],
 })
 export class ApprovalModule {}

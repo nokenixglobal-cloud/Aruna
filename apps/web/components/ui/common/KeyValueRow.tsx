@@ -10,45 +10,91 @@ import { cn } from "@/lib/utils";
 type Props = {
   label: string;
   value: string | number;
+
+  /**
+   * Menggunakan warna utama theme.
+   */
   highlight?: boolean;
+
+  /**
+   * Membuat value lebih tebal.
+   */
   bold?: boolean;
+
+  /**
+   * Mengurangi opacity label/value.
+   */
   muted?: boolean;
+
+  /**
+   * Menambahkan separator di bagian atas.
+   */
   borderTop?: boolean;
+
   className?: string;
 };
 
 export default function KeyValueRow({
   label,
   value,
-  highlight,
-  bold,
-  muted,
-  borderTop,
+  highlight = false,
+  bold = false,
+  muted = false,
+  borderTop = false,
   className,
 }: Props) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between py-0.5 text-sm leading-tight",
-        borderTop && "mt-2 pt-3 border-t border-slate-200 dark:border-slate-700",
-        className
+        // =================================================
+        // BASE
+        // =================================================
+        "flex items-center justify-between gap-4 py-0.5 text-sm leading-tight",
+
+        // =================================================
+        // BORDER
+        // =================================================
+        borderTop &&
+          "mt-2 border-t border-[var(--border-soft)] pt-3",
+
+        className,
       )}
     >
+      {/* =================================================
+          LABEL
+      ================================================= */}
+
       <span
         className={cn(
-          "text-slate-600 dark:text-slate-400",
-          muted && "opacity-60",
-          highlight && "text-primary font-semibold"
+          "min-w-0 truncate text-[var(--text-soft)]",
+
+          muted &&
+            "opacity-60",
+
+          highlight &&
+            "font-semibold text-[var(--brand-primary)]",
         )}
       >
         {label}
       </span>
 
+
+      {/* =================================================
+          VALUE
+      ================================================= */}
+
       <span
         className={cn(
-          "text-slate-800 dark:text-slate-100",
-          bold && "font-semibold",
-          highlight && "text-primary text-base font-bold"
+          "min-w-0 truncate text-right text-[var(--fg)]",
+
+          bold &&
+            "font-semibold",
+
+          muted &&
+            "opacity-60",
+
+          highlight &&
+            "text-base font-bold text-[var(--brand-primary)]",
         )}
       >
         {value}

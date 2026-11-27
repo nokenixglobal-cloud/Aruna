@@ -1,27 +1,70 @@
 //=========================================
-// apps\web\components\ui\common\Avatar.tsx
+// apps/web/components/ui/common/Avatar.tsx
 //=========================================
 
-/** @jsxImportSource react */
 "use client";
 
-export default function Avatar({ src }: { src: string }) {
+import clsx from "clsx";
+
+interface AvatarProps {
+  src?: string | null;
+  alt?: string;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}
+
+export default function Avatar({
+  src,
+  alt = "User Avatar",
+  size = "md",
+  className,
+}: AvatarProps) {
+
+  // =====================================================
+  // DEFAULT AVATAR
+  // =====================================================
+
   const image =
-    src && src !== ""
+    src && src.trim() !== ""
       ? src
       : "/uploads/users/default-user.png";
 
+  // =====================================================
+  // SIZE
+  // =====================================================
+
+  const sizeClass = {
+    sm: "h-8 w-8",
+    md: "h-10 w-10",
+    lg: "h-12 w-12",
+  }[size];
+
+  // =====================================================
+  // RENDER
+  // =====================================================
+
   return (
-    <img
-      src={image}
-      alt="User Avatar"
-      className="
-        w-10 h-10 
-        rounded-full 
-        object-cover 
-        border border-gray-300 
-        dark:border-gray-700
-      "
-    />
+    <div
+      className={clsx(
+        "relative shrink-0 overflow-hidden rounded-full",
+        "border border-[var(--border-soft)]",
+        "bg-[var(--surface-soft)]",
+        "transition-colors duration-200",
+        sizeClass,
+        className,
+      )}
+    >
+      <img
+        src={image}
+        alt={alt}
+        className="
+          h-full
+          w-full
+          object-cover
+          transition-transform
+          duration-300
+        "
+      />
+    </div>
   );
 }

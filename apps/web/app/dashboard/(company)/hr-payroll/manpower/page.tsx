@@ -4,298 +4,214 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { Users, UserPlus, Edit, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import {
+  CheckCircle2,
+  Clock3,
+  UserMinus,
+  UserPlus,
+  UsersRound,
+} from "lucide-react";
 
-import BaseModal from "@/components/modals/BaseModal";
 import PageHeader from "@/components/ui/common/PageHeader";
-import TextInput from "@/components/ui/forms/TextInput";
-import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionButton from "@/components/ui/buttons/ActionButton";
+import GlassCard from "@/components/ui/cards/GlassCard";
+import SummaryCard from "@/components/ui/cards/SummaryCard";
 
-/* ================= TYPES ================= */
-type ManPower = {
-  id: string;
-  nama: string;
-  email?: string;
-  status: "pending" | "approved" | "rejected";
-  jabatan_id?: string;
-  jabatan_name?: string;
-  penempatan_name?: string;
+import ManpowerList from "./components/ManpowerList";
+import ManpowerFormDrawer from "./components/ManpowerFormDrawer";
+import ManpowerDetailDrawer from "./components/ManpowerDetailDrawer";
+import ManpowerDeleteModal from "./components/ManpowerDeleteModal";
+import ManpowerOffboardModal from "./components/ManpowerOffboardModal";
+import { useManpower } from "./hooks/useManpower";
+import type { Manpower, ManpowerFormValues } from "./types/manpower";
 
-  has_pending_mutasi?: boolean; 
-};
+export default function ManpowerPage() {
+  const {
+    data,
+    units,
+    jabatanByPlacement,
+    loading,
+    saving,
+    deleting,
+    offboarding,
+    saveManpower,
+    removeManpower,
+    markManpowerInactive,
+  } = useManpower();
 
-/* ================= API ================= */
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-const unwrap = (r: any) => r?.data ?? r;
+  const [formOpen, setFormOpen] = useState(false);
+  const [placementId, setPlacementId] = useState("COMPANY");
+  const [placementName, setPlacementName] = useState("Company");
+  const [detail, setDetail] = useState<Manpower | null>(null);
+  const [editing, setEditing] = useState<Manpower | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Manpower | null>(null);
+  const [password, setPassword] = useState("");
+  const [offboardTarget, setOffboardTarget] = useState<Manpower | null>(null);
+  const [offboardPassword, setOffboardPassword] = useState("");
 
-async function getManPower(): Promise<ManPower[]> {
-  const r = await fetch(`${API}/company-hrd/manpower`, {
-    credentials: "include",
-  });
-  if (!r.ok) return [];
-  return unwrap(await r.json()) || [];
-}
+  const availableJabatan = jabatanByPlacement[placementId] ?? [];
 
-async function deleteManPower(id: string, password: string) {
-  const r = await fetch(`${API}/company-hrd/manpower/${id}/delete`, {
-    method: "POST", // ⬅️ samakan dengan akun kas
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      password,
-    }),
-  });
+  const summary = useMemo(() => ({
+    total: data.length,
+    pending: data.filter((item) => item.status === "pending").length,
+    approved: data.filter((item) => item.status === "approved" && item.employment_status !== "inactive").length,
+    inactive: data.filter((item) => item.employment_status === "inactive").length,
+  }), [data]);
 
-  if (!r.ok) return false;
-  return true;
-}
+  const handleCreate = (id: string, name: string) => {
+    setEditing(null);
+    setPlacementId(id);
+    setPlacementName(name);
+    setFormOpen(true);
+  };
 
-/* ================= PAGE ================= */
-export default function ManPowerPage() {
-  const router = useRouter();
-  const [data, setData] = useState<ManPower[]>([]);
-  const [openModal, setOpenModal] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [passwordInput, setPasswordInput] = useState("");  
+  const handleEdit = (item: Manpower) => {
+    setEditing(item);
+    const editPlacementId = item.unit_id || "COMPANY";
+    setPlacementId(editPlacementId);
+    setPlacementName(
+      item.penempatan_name ||
+        (editPlacementId === "COMPANY" ? "Company" : "Unit Usaha"),
+    );
+    setFormOpen(true);
+  };
 
-  useEffect(() => {
-    getManPower().then(setData);
-  }, []);
+  const handleSave = async (values: ManpowerFormValues, documents: File[]) => {
+    await saveManpower(values, documents);
+    setFormOpen(false);
+    setEditing(null);
+  };
 
   const handleDelete = async () => {
-    if (!deleteId || !passwordInput.trim()) return;
+    if (!deleteTarget) return;
+    await removeManpower(deleteTarget.id, password);
+    setDeleteTarget(null);
+    setPassword("");
+  };
 
-    const ok = await deleteManPower(deleteId, passwordInput);
-    if (!ok) return;
-
-    setData((prev) => prev.filter((item) => item.id !== deleteId));
-
-    setPasswordInput("");
-    setDeleteId(null);
-    setOpenModal(false);
+  const handleOffboard = async () => {
+    if (!offboardTarget) return;
+    await markManpowerInactive(offboardTarget.id, offboardPassword);
+    setOffboardTarget(null);
+    setOffboardPassword("");
   };
 
   return (
-    <div className="px-2 pb-24 space-y-6">
+    <div className="space-y-6 px-2 pb-24 text-[var(--fg)]">
       <PageHeader
-        title="Man Power"
-        subtitle="Daftar karyawan perusahaan"
-        className="mt-8"
-        actions={
-          <div className="flex gap-2">
-            <ActionButton
-              variant="primary"
-              icon={UserPlus}
-              onClick={() =>
-                router.push(
-                  "/dashboard/hr-payroll/manpower/rekrutmen-karyawan/tambah"
-                )
-              }
-            >
-              Tambah Karyawan
-            </ActionButton>
-
-            <ActionButton
-              variant="secondary"
-              icon={Edit}
-              onClick={() =>
-                router.push(
-                  "/dashboard/hr-payroll/manpower/mutasi-karyawan/tambah"
-                )
-              }
-            >
-              Mutasi Karyawan
-            </ActionButton>
-          </div>
-        }
+        title="Manpower"
+        subtitle="Pantau dan kelola data manpower di Company maupun setiap Unit Usaha."
+        className="mt-6"
       />
 
-      <GlassCard className="space-y-4">
-        <h3 className="font-bold text-lg flex items-center gap-2">
-          <Users size={18} />
-          Daftar Karyawan
-        </h3>
+        <section aria-label="Ringkasan manpower" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard
+          icon={UsersRound}
+          title="Total Manpower"
+          value={loading ? "—" : summary.total}
+          description="Seluruh penempatan"
+          accent="primary"
+        />
+        <SummaryCard
+          icon={Clock3}
+          title="Menunggu Persetujuan"
+          value={loading ? "—" : summary.pending}
+          description="Perlu ditinjau"
+          tone="warning"
+        />
+        <SummaryCard
+          icon={CheckCircle2}
+          title="Aktif"
+          value={loading ? "—" : summary.approved}
+          description="Akses Company tersedia"
+          tone="success"
+        />
+        <SummaryCard
+          icon={UserMinus}
+          title="Nonaktif"
+          value={loading ? "—" : summary.inactive}
+          description="Keluar dari Company"
+          tone="warning"
+        />
+      </section>
 
-        {data.length === 0 && (
-          <p className="text-sm text-gray-500 dark:text-slate-400">
-            Belum ada data karyawan.
-          </p>
-        )}
-
-        {data.length > 0 && (
-          <div className="space-y-2">
-            {/* HEADER */}
-            <div
-              className="grid grid-cols-[60px_1fr_1fr_1fr_120px_140px]
-                         px-3 py-2 rounded-xl
-                         text-xs font-semibold
-                         text-gray-500 dark:text-slate-400
-                         bg-gray-50 dark:bg-slate-800/60"
-            >
-              <div>No</div>
-              <div>Nama Karyawan</div>
-              <div>Jabatan</div>
-              <div>Penempatan</div> {/* ✅ tambahan */}
-              <div>Status</div>
-              <div className="text-right">Aksi</div>
-            </div>
-
-            {/* ROWS */}
-            {data.map((k, i) => (
-              <div
-                key={k.id}
-                className="grid grid-cols-[60px_1fr_1fr_1fr_120px_140px]
-                           items-center
-                           px-3 py-3 rounded-xl
-                           border
-                           bg-white dark:bg-slate-900
-                           border-gray-200 dark:border-slate-700
-                           hover:bg-gray-50 dark:hover:bg-slate-800/60
-                           transition"
-              >
-                {/* NO */}
-                <div className="text-sm text-gray-500">
-                  {i + 1}
-                </div>
-
-                  {/* NAMA */}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-gray-900 dark:text-slate-100">
-                        {k.nama}
-                      </p>
-
-                      {k.has_pending_mutasi && (
-                        <span className="px-2 py-0.5 text-[10px] rounded-full bg-blue-100 text-blue-700">
-                          Mutasi Pending
-                        </span>
-                      )}
-                    </div>
-
-                    {k.email && (
-                      <p className="text-xs text-gray-500">{k.email}</p>
-                    )}
-                  </div>
-
-                {/* JABATAN */}
-                <div className="text-sm text-gray-600 dark:text-slate-400">
-                  {k.jabatan_name || "Belum ditempatkan"}
-                </div>
-
-                {/* PENEMPATAN */}
-                <div className="text-sm text-gray-600 dark:text-slate-400">
-                  {k.penempatan_name || "Kantor Pusat"}
-                </div>
-
-                {/* STATUS */}
-                <div className="text-sm">
-                  {k.status === "pending" && (
-                    <span className="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">
-                      Pending
-                    </span>
-                  )}
-                  {k.status === "approved" && (
-                    <span className="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">
-                      Approved
-                    </span>
-                  )}
-                  {k.status === "rejected" && (
-                    <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-700">
-                      Rejected
-                    </span>
-                  )}
-                </div>
-
-                {/* AKSI */}
-                <div className="flex justify-end gap-2">
-                  <ActionButton
-                    variant="secondary"
-                    size = "xs"                    
-                    onClick={() =>
-                      router.push(
-                        `/dashboard/hr-payroll/manpower/rekrutmen-karyawan/${k.id}`
-                      )
-                    }
-                  >
-                    Detail
-                  </ActionButton>
-
-                  <ActionButton
-                    variant="outline"
-                    size = "xs"
-                    icon={Edit}
-                    onClick={() =>
-                      router.push(
-                        `/dashboard/hr-payroll/manpower/rekrutmen-karyawan/edit/${k.id}`
-                      )
-                    }
-                  />
-
-                  <ActionButton
-                    variant="danger"
-                    size = "xs"                    
-                    icon={Trash2}
-                    onClick={() => {
-                      setDeleteId(k.id);
-                      setOpenModal(true);
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+      <section aria-labelledby="manpower-list-heading" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <div>
+            <h2 id="manpower-list-heading" className="text-lg font-bold tracking-tight">
+              Daftar Manpower
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-soft)]">
+              Data dikelompokkan menurut Company dan Unit Usaha.
+            </p>
           </div>
+          {!loading && (
+            <span className="rounded-full border border-[var(--border-soft)] bg-[var(--surface-soft)] px-3 py-1 text-xs font-medium text-[var(--text-soft)]">
+              {summary.total} data
+            </span>
+          )}
+        </div>
+
+        {loading ? (
+          <GlassCard className="flex min-h-40 items-center justify-center">
+            <p className="animate-pulse text-sm font-medium text-[var(--text-soft)]">
+              Memuat data manpower…
+            </p>
+          </GlassCard>
+        ) : (
+          <ManpowerList
+            data={data}
+            units={units}
+            onCreate={handleCreate}
+            onDetail={setDetail}
+            onEdit={handleEdit}
+            onDelete={setDeleteTarget}
+            onOffboard={setOffboardTarget}
+          />
         )}
-      </GlassCard>
-<BaseModal
-  open={openModal}
-  onClose={() => {
-    setOpenModal(false);
-    setDeleteId(null);
-    setPasswordInput("");
-  }}
-  title="Konfirmasi Hapus Karyawan"
->
-  <div className="space-y-4">
-    <p className="text-sm">
-      Masukkan password <strong>owner</strong> untuk menghapus karyawan ini.
-    </p>
+      </section>
 
-    <TextInput
-      type="password"
-      label="Password Owner"
-      placeholder="********"
-      value={passwordInput}
-      onChange={(value) => setPasswordInput(value as string)}
-    />
-
-    <div className="flex justify-end gap-2 pt-2">
-      <ActionButton
-        variant="outline"
-        onClick={() => {
-          setOpenModal(false);
-          setDeleteId(null);
-          setPasswordInput("");
+      <ManpowerFormDrawer
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditing(null);
         }}
-      >
-        Batal
-      </ActionButton>
+        initialValue={editing}
+        submitting={saving}
+        onSubmit={handleSave}
+        placementId={placementId}
+        placementName={placementName}
+        jabatan={availableJabatan}
+      />
 
-      <ActionButton
-        variant="destructive"
-        disabled={!passwordInput.trim()}
-        onClick={handleDelete}
-      >
-        Hapus Sekarang
-      </ActionButton>
-    </div>
-  </div>
-</BaseModal>      
+      <ManpowerDetailDrawer
+        open={Boolean(detail)}
+        manpower={detail}
+        onClose={() => setDetail(null)}
+      />
+
+      <ManpowerDeleteModal
+        open={Boolean(deleteTarget)}
+        password={password}
+        loading={deleting}
+        onPasswordChange={setPassword}
+        onClose={() => {
+          setDeleteTarget(null);
+          setPassword("");
+        }}
+        onConfirm={handleDelete}
+      />
+
+      <ManpowerOffboardModal
+        manpower={offboardTarget}
+        password={offboardPassword}
+        loading={offboarding}
+        onPasswordChange={setOffboardPassword}
+        onClose={() => { setOffboardTarget(null); setOffboardPassword(""); }}
+        onConfirm={handleOffboard}
+      />
     </div>
   );
 }

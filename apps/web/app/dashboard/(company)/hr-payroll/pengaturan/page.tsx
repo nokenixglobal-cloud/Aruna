@@ -1,72 +1,31 @@
 //===============================================================
-// apps\web\app\dashboard\(company)\hr-payroll\pengaturan\page.tsx
+//apps\web\app\dashboard\(company)\hr-payroll\pengaturan\page.tsx
 //===============================================================
+'use client';
 
-"use client";
+import { Clock3, Coins, Settings2 } from 'lucide-react';
+import PageHeader from '@/components/ui/common/PageHeader';
+import SummaryCard from '@/components/ui/cards/SummaryCard';
+import QuickAction from '@/components/ui/buttons/QuickAction';
+import GlassCard from '@/components/ui/cards/GlassCard';
 
-import {
-  Settings2,
-  Users,
-  Wallet,
-  Scale,
-  Calendar,
-  Percent,
-} from "lucide-react";
+const SETTINGS = [
+  { label: 'Jam Kerja', desc: 'Jadwal default company dan jadwal khusus unit usaha.', href: '/dashboard/hr-payroll/pengaturan/jam-kerja', icon: Clock3 },
+  { label: 'Gaji Karyawan', desc: 'Gaji pokok dan komponen penghasilan berdasarkan jabatan Company.', href: '/dashboard/hr-payroll/pengaturan/gaji-karyawan', icon: Coins },
+];
 
-import PageHeader from "@/components/ui/common/PageHeader";
-import InteractiveCard from "@/components/ui/cards/InteractiveCard";
-
-export default function PengaturanHRPayrollPage() {
-  return (
-    <div className="px-2 pb-24 space-y-6">
-
-      <PageHeader
-        title="Pengaturan Anggota & SHU"
-        subtitle="Aturan, formula, dan kebijakan koperasi"
-        icon={<Settings2 size={24} />}
-        className="mt-8"
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <InteractiveCard
-          title="Manpower"
-          description="Struktur Jabatan & Man Power"
-          icon={<Users size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/manpower"
-        />
-        <InteractiveCard
-          title="Jabatan & Struktur"
-          description="Kelola jabatan, penempatan, dan struktur organisasi"
-          icon={<Wallet size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/jabatan"
-        />
-        <InteractiveCard
-          title="Absensi & Cuti"
-          description="Atur jam kerja, cuti, dan kebijakan kehadiran"
-          icon={<Scale size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/absensi"
-        />
-        <InteractiveCard
-          title="Payroll & Gaji"
-          description="Konfigurasi komponen gaji, potongan, dan periode payroll"
-          icon={<Calendar size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/payroll"
-        />
-        <InteractiveCard
-          title="Kontrak & Dokumen"
-          description="Atur template kontrak dan dokumen karyawan"
-          icon={<Settings2 size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/dokumen"
-        />        
-        <InteractiveCard
-          title="Approval"
-          description="Ketentuan khusus koperasi"
-          icon={<Settings2 size={20} />}
-          href="/dashboard/hr-payroll/pengaturan/approval"
-        />
-      </div>
-
+export default function HrdSettingsPage() {
+  return <main className="space-y-5 px-2 pb-24 text-[var(--fg)]">
+    <PageHeader title="Pengaturan HR & Payroll" subtitle="Kelola kebijakan kerja dan penggajian perusahaan." icon={<Settings2 size={22} />} className="mt-5" />
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <SummaryCard icon={Settings2} label="Area Pengaturan" value={SETTINGS.length} />
+      <SummaryCard icon={Clock3} label="Jadwal Kerja" value="Company & Unit" tone="info" />
     </div>
-  );
+    <GlassCard className="space-y-4 p-4 sm:p-5">
+      <div className="flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--brand-primary-soft)] text-[var(--primary)]"><Settings2 size={16} /></div><div><h2 className="text-sm font-bold">Kebijakan HR & Payroll</h2><p className="mt-0.5 text-[10px] text-[var(--text-soft)]">Pilih pengaturan yang ingin dikelola.</p></div></div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {SETTINGS.map((item) => <div key={item.href} className="space-y-2 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)] p-3"><QuickAction href={item.href} icon={item.icon} label={item.label} variant="secondary" /><p className="px-1 text-[10px] leading-4 text-[var(--text-soft)]">{item.desc}</p></div>)}
+      </div>
+    </GlassCard>
+  </main>;
 }
-

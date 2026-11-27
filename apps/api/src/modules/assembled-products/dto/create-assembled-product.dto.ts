@@ -11,7 +11,9 @@ import {
   IsNumber,
   IsArray,
   ValidateNested,
+  Min,
 } from 'class-validator';
+
 import { Type } from 'class-transformer';
 
 /* ================= MATERIAL ================= */
@@ -25,15 +27,13 @@ class MaterialDto {
   variant_id?: string;
 
   @IsNumber()
+  @Min(0)
   quantity: number;
 
   @IsNumber()
+  @Min(0)
   cost_per_unit: number;
 
-  @IsOptional()
-  @IsUUID()
-  unit_uuid?: string;
- 
   @IsOptional()
   @IsString()
   unit_name?: string;
@@ -42,9 +42,11 @@ class MaterialDto {
 /* ================= COSTING ================= */
 
 class CostingDto {
-  // 🔥 BREAKDOWN
+  /* ================= BREAKDOWN ================= */
+
   @IsOptional()
   @IsNumber()
+  @Min(0)
   overhead_value?: number;
 
   @IsOptional()
@@ -53,6 +55,7 @@ class CostingDto {
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   labor_value?: number;
 
   @IsOptional()
@@ -61,20 +64,25 @@ class CostingDto {
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   profit_value?: number;
 
   @IsOptional()
   @IsIn(['amount', 'percent'])
   profit_type?: 'amount' | 'percent';
 
-  // 🔥 RESULT
+  /* ================= RESULT ================= */
+
   @IsNumber()
+  @Min(0)
   total_cost: number;
 
   @IsNumber()
+  @Min(0)
   margin_percent: number;
 
   @IsNumber()
+  @Min(0)
   estimated_price: number;
 }
 
@@ -92,7 +100,7 @@ export class CreateAssembledProductDto {
 
   @IsOptional()
   @IsUUID()
-  unit_uuid?: string;
+  brand_id?: string | null;
 
   @IsOptional()
   @IsUUID()
@@ -100,7 +108,29 @@ export class CreateAssembledProductDto {
 
   @IsOptional()
   @IsUUID()
-  pricing_unit_id?: string;  
+  pricing_unit_id?: string;
+
+  /* ================= OWNERSHIP ================= */
+
+  /**
+   * TENANT:
+   *   tenant_id = nilai tenant
+   *   unit_uuid  = NULL
+   *
+   * UNIT:
+   *   tenant_id = NULL
+   *   unit_uuid  = nilai unit
+   *
+   * Ownership wajib XOR.
+   */
+
+  @IsOptional()
+  @IsUUID()
+  tenant_id?: string;
+
+  @IsOptional()
+  @IsUUID()
+  unit_uuid?: string;
 
   /* ================= BASIC ================= */
 
@@ -110,7 +140,7 @@ export class CreateAssembledProductDto {
   @IsOptional()
   @IsString()
   slug?: string;
-    
+
   @IsOptional()
   @IsString()
   sku?: string;
@@ -120,8 +150,15 @@ export class CreateAssembledProductDto {
   barcode?: string;
 
   @IsOptional()
-  @IsIn(['custom', 'semi_custom', 'mass_production'])
-  production_type?: 'custom' | 'semi_custom' | 'mass_production';
+  @IsIn([
+    'custom',
+    'semi_custom',
+    'mass_production',
+  ])
+  production_type?:
+    | 'custom'
+    | 'semi_custom'
+    | 'mass_production';
 
   @IsOptional()
   @IsString()
@@ -149,10 +186,12 @@ export class CreateAssembledProductDto {
   /* ================= MEDIA ================= */
 
   @IsOptional()
+  @IsString()
   image_url?: string;
 
   @IsOptional()
-  gallery?: any;
+  @IsArray()
+  gallery?: string[];
 
   /* ================= STATUS ================= */
 

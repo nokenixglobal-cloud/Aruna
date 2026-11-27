@@ -2,7 +2,11 @@
 // apps\api\src\company-hrd\struktur\dto\create-struktur.dto.ts
 //=============================================================
 
-import { IsUUID, IsOptional, IsString, IsInt } from "class-validator";
+import {
+  IsUUID,
+  IsOptional,
+  IsString,
+} from "class-validator";
 
 export class CreateStrukturDto {
   @IsUUID()
@@ -19,8 +23,4 @@ export class CreateStrukturDto {
   @IsOptional()
   @IsString()
   kode_posisi?: string;
-
-  @IsOptional()
-  @IsInt()
-  level_posisi?: number;
 }

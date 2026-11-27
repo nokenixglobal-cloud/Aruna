@@ -1,6 +1,6 @@
 //=========================================================================================
 // apps\api\src\modules\assembled-products\services\assembled-components.service.ts
-//==========================================================================================
+//=========================================================================================
 
 import {
   Injectable,
@@ -21,18 +21,69 @@ export class AssembledComponentsService {
     private readonly componentRepo: AssembledComponentRepository,
   ) {}
 
-  /* =========================
+  /* =====================================================
+   * SCOPE VALIDATION
+   *
+   * TENANT:
+   *   tenant_id NOT NULL
+   *   unit_uuid  NULL
+   *
+   * UNIT:
+   *   tenant_id NULL
+   *   unit_uuid NOT NULL
+   * ===================================================== */
+
+  private resolveScope(
+    tenant_id?: string | null,
+    unit_uuid?: string | null,
+  ) {
+    const tenantId =
+      tenant_id?.trim() || null;
+
+    const unitUuid =
+      unit_uuid?.trim() || null;
+
+    const hasTenant = !!tenantId;
+    const hasUnit = !!unitUuid;
+
+    if (
+      (hasTenant && hasUnit) ||
+      (!hasTenant && !hasUnit)
+    ) {
+      throw new BadRequestException(
+        'tenant_id atau unit_uuid wajib diisi, hanya salah satu',
+      );
+    }
+
+    return {
+      tenant_id: tenantId,
+      unit_uuid: unitUuid,
+    };
+  }
+
+  /* =====================================================
    * LIST COMPONENTS
-   * ========================= */
+   * ===================================================== */
+
   async findAll(
     assembledProductId: string,
     user: any,
-    unit_uuid: string,
-  ): Promise<{ data: AssembledComponentEntity[] }> {
+    tenant_id?: string,
+    unit_uuid?: string,
+  ): Promise<{
+    data: AssembledComponentEntity[];
+  }> {
+    const scope =
+      this.resolveScope(
+        tenant_id,
+        unit_uuid,
+      );
+
     const assembled =
-      await this.assembledRepo.findByIdAndTenant(
+      await this.assembledRepo.findByIdAndScope(
         assembledProductId,
-        user.tenant_id,
+        scope.tenant_id,
+        scope.unit_uuid,
       );
 
     if (!assembled) {
@@ -40,32 +91,45 @@ export class AssembledComponentsService {
         'Assembled product not found',
       );
     }
-    if (assembled.unit_uuid !== unit_uuid) {
-      throw new NotFoundException(
-        'Assembled product not found'
-      );
-    }
+
     const data =
       await this.componentRepo.findAllByAssembledProduct(
         assembledProductId,
+        scope.tenant_id,
+        scope.unit_uuid,
       );
 
-    return { data };
+    return {
+      data,
+    };
   }
 
-  /* =========================
-   * REPLACE COMPONENTS (FINAL ALIGN FE)
-   * ========================= */
+  /* =====================================================
+   * REPLACE COMPONENTS
+   * ===================================================== */
+
   async replace(
     assembledProductId: string,
     items: AddAssembledComponentDto[],
     user: any,
-    unit_uuid: string,
+    tenant_id?: string,
+    unit_uuid?: string,
   ) {
+    const scope =
+      this.resolveScope(
+        tenant_id,
+        unit_uuid,
+      );
+
+    /* ==========================================
+     * VALIDATE PARENT
+     * ========================================== */
+
     const assembled =
-      await this.assembledRepo.findByIdAndTenant(
+      await this.assembledRepo.findByIdAndScope(
         assembledProductId,
-        user.tenant_id,
+        scope.tenant_id,
+        scope.unit_uuid,
       );
 
     if (!assembled) {
@@ -79,41 +143,146 @@ export class AssembledComponentsService {
         'Invalid components payload',
       );
     }
-    if (assembled.unit_uuid !== unit_uuid) {
-      throw new NotFoundException(
-        'Assembled product not found'
+
+    /* ==========================================
+     * PARENT OWNERSHIP
+     *
+     * Component selalu mengikuti parent.
+     * ========================================== */
+
+    const parentTenantId =
+      assembled.tenant_id ?? null;
+
+    const parentUnitUuid =
+      assembled.unit_uuid ?? null;
+
+    /* ==========================================
+     * GUARD XOR PARENT
+     * ========================================== */
+
+    if (
+      (!parentTenantId &&
+        !parentUnitUuid) ||
+      (parentTenantId &&
+        parentUnitUuid)
+    ) {
+      throw new BadRequestException(
+        'Scope assembled product tidak valid',
       );
     }
+
+    /* ==========================================
+     * GUARD REQUEST SCOPE
+     * ========================================== */
+
+    if (
+      parentTenantId !==
+        scope.tenant_id ||
+      parentUnitUuid !==
+        scope.unit_uuid
+    ) {
+      throw new NotFoundException(
+        'Assembled product not found',
+      );
+    }
+
     return this.componentRepo.manager.transaction(
       async (trx) => {
-        /* 1️⃣ DELETE OLD */
-        await trx.delete(AssembledComponentEntity, {
-          assembled_product_id: assembledProductId,
-        });
+        /* ==========================================
+         * 1. DELETE OLD COMPONENTS
+         * ========================================== */
 
-        /* 2️⃣ CREATE NEW SNAPSHOT */
-        const entities = items.map((item) =>
-          trx.create(AssembledComponentEntity, {
-            assembled_product_id: assembledProductId,
-            tenant_id: user.tenant_id,
-
-            product_id: item.product_id ?? null,
-            name: item.name,
-
-            quantity: Number(item.quantity || 0),
-            cost_per_unit: Number(item.cost_per_unit || 0),
-
-            unit_uuid: item.unit_uuid ?? assembled.unit_uuid ?? null,
-          }),
+        await trx.delete(
+          AssembledComponentEntity,
+          {
+            assembled_product_id:
+              assembledProductId,
+          },
         );
 
-        const saved = await trx.save(entities);
+        /* ==========================================
+         * 2. CREATE COMPONENT SNAPSHOT
+         * ========================================== */
+
+        const entities =
+          items.map(
+            (item) => {
+              const quantity =
+                Number(
+                  item.quantity ?? 0,
+                );
+
+              const costPerUnit =
+                Number(
+                  item.cost_per_unit ?? 0,
+                );
+
+              return trx.create(
+                AssembledComponentEntity,
+                {
+                  assembled_product_id:
+                    assembledProductId,
+
+                  /* Ownership mengikuti parent */
+                  tenant_id:
+                    parentTenantId,
+
+                  unit_uuid:
+                    parentUnitUuid,
+
+                  product_id:
+                    item.product_id ??
+                    null,
+
+                  variant_id:
+                    item.variant_id ??
+                    null,
+
+                  name:
+                    item.name,
+
+                  quantity,
+
+                  coefficient:
+                    quantity,
+
+                  cost_per_unit:
+                    costPerUnit,
+
+                  unit_price:
+                    costPerUnit,
+
+                  unit_name:
+                    item.unit_name ??
+                    null,
+                },
+              );
+            },
+          );
+
+        /* ==========================================
+         * 3. SAVE
+         * ========================================== */
+
+        const saved =
+          entities.length
+            ? await trx.save(
+                AssembledComponentEntity,
+                entities,
+              )
+            : [];
 
         return {
           success: true,
-          assembled_product_id: assembledProductId,
-          total: saved.length,
-          components: saved,
+
+          assembled_product_id:
+            assembledProductId,
+
+          total:
+            saved.length,
+
+          components:
+            saved,
         };
       },
     );

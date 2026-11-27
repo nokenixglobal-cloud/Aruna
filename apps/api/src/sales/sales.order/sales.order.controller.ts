@@ -13,7 +13,9 @@ import {
 
 import { SalesOrderService } from './sales.order.service';
 import { CreateSalesOrderDto } from './dto/create-sales-order.dto';
+import { RequireTenantMenuRoute } from '../../core/authz/tenant-menu.decorator';
 
+@RequireTenantMenuRoute('/dashboard/:contextUuid/sales/order')
 @Controller('sales/orders')
 export class SalesOrderController {
   constructor(

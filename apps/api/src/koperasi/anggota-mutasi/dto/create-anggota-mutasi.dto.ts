@@ -49,5 +49,10 @@ export class CreateAnggotaMutasiDto {
   @IsString()
   @Length(3, 100)
   alasan?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 20)
+  sumber_mutasi?: string;
   
 }

@@ -2,16 +2,25 @@
 // apps\api\src\settings\security\services\legal.service.ts
 //==================================================================
 
-import { Injectable } from '@nestjs/common';
-import { Pool } from 'pg';
-import { UpdateLegalPolicyDto, GetLegalPolicyDto } from '../dto/legal-policy.dto';
+import {
+  Injectable,
+  Inject,
+} from "@nestjs/common";
+
+import { Pool } from "pg";
+
+import {
+  UpdateLegalPolicyDto,
+  GetLegalPolicyDto,
+} from "../dto/legal-policy.dto";
 
 @Injectable()
 export class LegalService {
-
-  // 🔥 Pool PostgreSQL (pengganti InjectPool)
-  private readonly pool = new Pool();
-
+  constructor(
+    @Inject("PG_POOL")
+    private readonly pool: Pool,
+  ) {}
+  
   async getLatestPolicy() {
     const res = await this.pool.query(
       `SELECT * FROM legal_policies ORDER BY id DESC LIMIT 1`

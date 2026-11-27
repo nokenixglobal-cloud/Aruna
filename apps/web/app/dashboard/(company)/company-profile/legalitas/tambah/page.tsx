@@ -14,7 +14,7 @@ import GlassCard from "@/components/ui/cards/GlassCard";
 import ActionBar from "@/components/ui/common/ActionBar";
 import ActionButton from "@/components/ui/buttons/ActionButton";
 
-import SelectDropdown from "@/components/ui/forms/SelectDropdown";
+import SearchableSelect from "@/components/ui/forms/SearchableSelect";
 import TextInput from "@/components/ui/forms/TextInput";
 import DatePicker from "@/components/ui/forms/DatePicker";
 import UploadDocumentField from "@/components/ui/forms/UploadDocumentField";
@@ -158,7 +158,7 @@ export default function Page() {
 
           <div className="grid md:grid-cols-2 gap-4 mt-6">
 
-            <SelectDropdown
+            <SearchableSelect
               label="Nama Legalitas"
               value={form.nama}
               onChange={(v) =>

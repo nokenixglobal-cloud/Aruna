@@ -38,11 +38,15 @@ instance.interceptors.request.use((config) => {
    * ============================================================
    * 👤 USER / TENANT AUTH (BEARER TOKEN)
    * ============================================================
-   * Endpoint USER pakai access_token
+   * Endpoint USER memakai user_token (access_token untuk sesi lama)
    * - /documents/system/*
    * - endpoint user lainnya
    */
-  const token = localStorage.getItem("access_token");
+  // Login user menyimpan token pada `user_token`.
+  // `access_token` tetap menjadi fallback untuk sesi lama/halaman legacy.
+  const token =
+    localStorage.getItem("user_token") ||
+    localStorage.getItem("access_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

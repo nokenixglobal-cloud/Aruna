@@ -125,6 +125,7 @@ export default function ProductClassesPage() {
         title="Product Class"
         subtitle="Master Marketplace (Unified Style)"
         icon={<Layers size={24} />}
+        className="mt-6"
         actions={
           <ActionButton variant="secondary" icon={ArrowLeft} onClick={() => router.back()}>
             Kembali

@@ -15,6 +15,7 @@ import {
   schema: "finance",
   name: "expense_records",
 })
+@Index(["companyId", "paymentMethodCode"])
 export class ExpenseRecord {
 
   /* =========================================================
@@ -63,6 +64,13 @@ export class ExpenseRecord {
     nullable: true,
   })
   expenseTypeId?: string | null;
+
+  @Column({
+    name: "budget_item_id",
+    type: "uuid",
+    nullable: true,
+  })
+  budgetItemId?: string | null;
 
 
   /* =========================================================
@@ -119,6 +127,14 @@ export class ExpenseRecord {
     nullable: true,
   })
   description?: string | null;
+
+  @Column({
+    name: "approval_status",
+    type: "varchar",
+    length: 20,
+    default: "approved",
+  })
+  approvalStatus: "pending" | "approved" | "rejected";
 
 
   /* =========================================================

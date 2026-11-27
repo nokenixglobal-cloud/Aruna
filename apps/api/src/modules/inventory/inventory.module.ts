@@ -2,76 +2,39 @@
 // apps\api\src\modules\inventory\inventory.module.ts
 //============================================================
 
-import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Pool } from "pg";
+import { Module } from "@nestjs/common";
 
-import { PopulationSourceModule } from './population-source/population-source.module';
-import { OutflowReasonsModule } from './product-outflow-reasons/outflow-reasons.module';
-import { OutflowMethodsModule } from './product-outflow-methods/outflow-methods.module';
-import { StockMovement } from './entities/stock-movement.entity';
-
-import { StockHistoryController } from './controllers/stock-history.controller';
-import { StockInController } from './controllers/stock-in.controller';
-import { StockOutController } from './controllers/stock-out.controller';
-import { StockAdjustmentController } from './controllers/stock-adjustment.controller';
-import { StockOpnameController } from './controllers/stock-opname.controller';
-import { StockImportController } from './controllers/stock-import.controller';
-import { OrdersController } from "./controllers/orders.controller";
-
-import { StockHistoryService } from './services/stock-history.service';
-import { StockInService } from './services/stock-in.service';
-import { StockOutService } from './services/stock-out.service';
-import { StockAdjustmentService } from './services/stock-adjustment.service';
-import { StockOpnameService } from './services/stock-opname.service';
-import { StockImportService } from './services/stock-import.service';
-import { OrdersService } from "./services/orders.service";
-
-/* ================= WAREHOUSE ================= */
-import { WarehouseEntity } from './warehouses/entities/warehouses.entity';
-import { WarehousesService } from './warehouses/warehouses.service';
-import { WarehousesController } from './warehouses/warehouses.controller';
+import { PopulationSourceModule } from "./population-source/population-source.module";
+import { OutflowReasonsModule } from "./product-outflow-reasons/outflow-reasons.module";
+import { OutflowMethodsModule } from "./product-outflow-methods/outflow-methods.module";
+import { WarehousesModule } from "./warehouses/warehouses.module";
+import { ShowcasesModule } from "./showcases/showcases.module";
+import { StockBalancesModule } from "./stock-balances/stock-balances.module";
+import { StockMovementsModule } from "./stock-movements/stock-movements.module";
+import { StockOpnameModule } from "./stock-opname/stock-opname.module";
+import { StockImportLogsModule } from "./stock-import-logs/stock-import-logs.module";
+import { StockAlertsModule } from "./stock-alerts/stock-alerts.module";
+import { StockInModule } from "./stock-in/stock-in.module";
+import { StockOutModule } from "./stock-out/stock-out.module";
+import { StockHistoryModule } from "./stock-history/stock-history.module";
+import { OrderModule } from "./order/order.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      StockMovement,
-      WarehouseEntity,  
-    ]),
-      PopulationSourceModule,
-      OutflowReasonsModule,
-      OutflowMethodsModule,
-  ],
-  controllers: [
-    StockHistoryController,
-    StockInController,
-    StockOutController,
-    StockAdjustmentController,
-    StockOpnameController,
-    StockImportController,
-    WarehousesController,  
-    OrdersController,
-  ],
-  providers: [
-    StockHistoryService,
-    StockInService,
-    StockOutService,
-    StockAdjustmentService,
-    StockOpnameService,
-    StockImportService,
-    WarehousesService,  
-    OrdersService,
-    {
-      provide: Pool,
-      useFactory: () => {
-        return new Pool({
-          connectionString: process.env.DATABASE_URL,
-        });
-      },
-    },    
-  ],
-  exports: [
-    WarehousesService,  
+    PopulationSourceModule,
+    OutflowReasonsModule,
+    OutflowMethodsModule,
+    WarehousesModule,
+    ShowcasesModule,
+    StockBalancesModule,
+    StockMovementsModule,
+    StockOpnameModule,
+    StockImportLogsModule,
+    StockAlertsModule,
+    StockInModule,
+    StockOutModule,
+    StockHistoryModule,
+    OrderModule,
   ],
 })
 export class InventoryModule {}

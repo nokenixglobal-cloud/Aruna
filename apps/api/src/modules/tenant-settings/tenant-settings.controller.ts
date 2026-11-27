@@ -1,5 +1,5 @@
 //=========================================================================
-// apps\api\src\modules\tenant-settings\tenant-settings.controller.ts
+// apps\api\src\modules\tenant-settings\tenant-settings.controller.ts sector_id
 //=========================================================================
 
 import {
@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { TenantSettingsService } from './tenant-settings.service';
 import { UpdateTenantSettingsDto } from './dto/update-tenant-settings.dto';
-import { TenantIdentityService } from '../../tenant/tenant-identity/tenant-identity.service';
+import { TenantIdentityService } from '../../system/onboarding/tenant-identity/tenant-identity.service';
 
 @Controller('seller/:tenantId/settings')
 export class TenantSettingsController {

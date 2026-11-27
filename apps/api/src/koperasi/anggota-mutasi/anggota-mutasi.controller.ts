@@ -31,14 +31,23 @@ export class AnggotaMutasiController {
       user: { id: string; company_id: string };
     }
   ) {
-    return this.service.create(dto, req.user.id);
+    return this.service.create(dto, req.user.id, req.user.company_id);
+  }
+
+  @Post(":id/submit")
+  async submit(
+    @Param("id") id: string,
+    @Req() req: Request & { user: { id: string; company_id: string } },
+  ) {
+    return this.service.submit(id, req.user.company_id, req.user.id);
   }
 
   @Delete(':id')
   async deleteDraft(
     @Param('id') id: string,
+    @Req() req: Request & { user: { company_id: string } },
   ) {
-    return this.service.deleteDraft(id);
+    return this.service.deleteDraft(id, req.user.company_id);
   }
 
   /* ================= LIST MUTASI ================= */
@@ -54,25 +63,28 @@ export class AnggotaMutasiController {
   /* ================= CHECK DRAFT ================= */
   @Get("check-draft/:anggotaId")
   async checkDraft(
-    @Param("anggotaId") anggotaId: string
+    @Param("anggotaId") anggotaId: string,
+    @Req() req: Request & { user: { company_id: string } },
   ) {
-    return this.service.checkDraft(anggotaId);
+    return this.service.checkDraft(anggotaId, req.user.company_id);
   }
 
   /* ================= RIWAYAT PER ANGGOTA ================= */
   @Get("anggota/:anggotaId")
   async findByAnggota(
-    @Param("anggotaId") anggotaId: string
+    @Param("anggotaId") anggotaId: string,
+    @Req() req: Request & { user: { company_id: string } },
   ) {
-    return this.service.findByAnggota(anggotaId);
+    return this.service.findByAnggota(anggotaId, req.user.company_id);
   }
 
   /* ================= DETAIL MUTASI ================= */
   @Get(":id")
   async findOne(
-    @Param("id") id: string
+    @Param("id") id: string,
+    @Req() req: Request & { user: { company_id: string } },
   ) {
-    return this.service.findOne(id);
+    return this.service.findOne(id, req.user.company_id);
   }
 
 }

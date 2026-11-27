@@ -23,7 +23,7 @@ import StatusPill from "@/components/ui/common/StatusPill";
 import EmptyState from "@/components/ui/common/EmptyState";
 
 import axios from "@/lib/axios";
-import { useDashboardData } from "@/app/dashboard/DashboardDataContext";
+import useDashboard from "@/app/dashboard/_core/useDashboard";
 import { useRouter } from "next/navigation";
 
 /* ============================================================ */
@@ -38,7 +38,7 @@ type FormatItem = {
 /* ============================================================ */
 
 export default function FormatDokumenPage() {
-  const { company } = useDashboardData();
+  const { company } = useDashboard();
   const router = useRouter();
 
   const [formats, setFormats] = useState<FormatItem[]>([]);
@@ -46,12 +46,12 @@ export default function FormatDokumenPage() {
 
   /* ================= FETCH ================= */
   const fetchFormats = async () => {
-    if (!company?.id) return;
+    if (!company?.company_uuid) return;
 
     setLoading(true);
     try {
       const res = await axios.get(
-        `/documents/format/company?company_id=${company.id}`
+        `/documents/format/company?company_id=${company.company_uuid}`
       );
       setFormats(res.data?.data || res.data || []);
     } catch (err) {
