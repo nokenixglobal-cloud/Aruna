@@ -24,6 +24,11 @@ import EventMenu from "@/components/public/header/EventMenu";
 import PromoFilter from "@/components/public/header/PromoFilter";
 import RFQQuickAccess from "@/components/public/header/RFQQuickAccess";
 import { hasRFQMarketplaceAccess } from "@/shared/base-features/rfq-center/rfq-marketplace/utils/rfq-marketplace.utils";
+import {
+  getSystemIdentity,
+  resolveSystemIdentityLogo,
+} from "@/app/admin/master/identitas-system/services/system-identity.service";
+import type { SystemCompany } from "@/app/admin/master/identitas-system/types/system-identity.types";
 
 type ShippingAddress = {
   id: string;
@@ -56,6 +61,32 @@ export default function PublicHeader() {
   const [searchTerm, setSearchTerm] = useState("");
   const [liveSearchActive, setLiveSearchActive] = useState(false);
   const [announcements, setAnnouncements] = useState<HeaderAnnouncement[]>(DEFAULT_HEADER_ANNOUNCEMENTS);
+  const [systemIdentity, setSystemIdentity] = useState<SystemCompany | null>(null);
+  const [systemLogoFailed, setSystemLogoFailed] = useState(false);
+  const systemLogoUrl = resolveSystemIdentityLogo(
+    systemIdentity?.logo_url,
+    systemIdentity?.updated_at ? Date.parse(systemIdentity.updated_at) : undefined,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getSystemIdentity()
+      .then((identity) => {
+        if (!cancelled) setSystemIdentity(identity);
+      })
+      .catch(() => {
+        // The system name remains visible if identity data is unavailable.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    setSystemLogoFailed(false);
+  }, [systemLogoUrl]);
 
   useEffect(() => {
     const syncSearchTerm = () => {
@@ -184,8 +215,19 @@ export default function PublicHeader() {
         {/* ================= LEVEL 1 ================= */}
         <div className="grid grid-cols-[90px_auto_1fr_auto] items-center gap-4">
 
-          <Link href="/products" className="flex items-center">
-            <img src="/logo-app.svg" alt="Nokenix" className="h-8 w-auto object-contain" />
+          <Link href="/products" className="flex min-w-0 items-center">
+            {systemLogoUrl && !systemLogoFailed ? (
+              <img
+                src={systemLogoUrl}
+                alt={systemIdentity.name || "Logo sistem"}
+                className="h-8 w-auto max-w-[180px] object-contain"
+                onError={() => setSystemLogoFailed(true)}
+              />
+            ) : (
+              <span className="truncate text-lg font-bold text-emerald-600">
+                {systemIdentity?.name || "Nokenix"}
+              </span>
+            )}
           </Link>
 
           <div className="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-200">

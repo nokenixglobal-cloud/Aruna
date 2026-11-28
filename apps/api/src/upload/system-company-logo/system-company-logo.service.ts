@@ -8,7 +8,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { randomUUID } from "node:crypto";
 import * as path from "path";
 
 import sharp from "sharp";
@@ -48,6 +49,21 @@ export class SystemCompanyLogoService {
     return bucket;
   }
 
+  private getManagedLogoKey(logoUrl?: string | null): string | null {
+    if (!logoUrl?.trim()) return null;
+
+    try {
+      const pathname = new URL(
+        logoUrl.trim(),
+        "https://nokenix.invalid",
+      ).pathname;
+      const match = pathname.match(/^\/uploads\/system\/branding\/([^/]+)$/);
+      return match ? `system/branding/${match[1]}` : null;
+    } catch {
+      return null;
+    }
+  }
+
   // ========================================================
   // UPLOAD SYSTEM COMPANY LOGO
   // ========================================================
@@ -75,8 +91,10 @@ export class SystemCompanyLogoService {
       );
     }
 
+    const previousLogoKey = this.getManagedLogoKey(company.logo_url);
+
     const ext = path.extname(file.originalname).toLowerCase();
-    const filename = `system_company_${companyId}${ext}`;
+    const filename = `system_company_${companyId}_${randomUUID()}${ext}`;
     const thumbnailFilename = `thumb_${filename}`;
     let thumbnailBuffer: Buffer;
 
@@ -125,10 +143,28 @@ export class SystemCompanyLogoService {
     // UPDATE DATABASE
     // ======================================================
 
-    await this.systemCompanyService.updateLogo(
-      companyId,
-      url,
-    );
+    await this.systemCompanyService.updateLogo(companyId, url);
+
+    // Remove the previous logo and its generated thumbnail after the new
+    // logo URL has been saved, so the active identity always points to a
+    // successfully uploaded object.
+    const newLogoKey = `system/branding/${filename}`;
+    if (previousLogoKey && previousLogoKey !== newLogoKey) {
+      const previousFilename = previousLogoKey.slice("system/branding/".length);
+      try {
+        await Promise.all([
+          client.send(new DeleteObjectCommand({ Bucket: bucket, Key: previousLogoKey })),
+          client.send(new DeleteObjectCommand({
+            Bucket: bucket,
+            Key: `system/branding/thumb_${previousFilename}`,
+          })),
+        ]);
+      } catch (error) {
+        // Logo replacement remains successful even if cleanup needs a
+        // permission adjustment; keep the details in the API log.
+        console.warn("System logo replaced, but the previous S3 logo could not be deleted.", error);
+      }
+    }
 
     // ======================================================
     // RESPONSE DATA
