@@ -1,5 +1,5 @@
 //=========================================
-// apps\api\src\database\database.module.ts
+// apps/api/src/database/database.module.ts
 //=========================================
 
 import { Global, Module } from "@nestjs/common";
@@ -11,25 +11,24 @@ import { DatabaseProvider } from "./database.provider";
   imports: [
     TypeOrmModule.forRoot({
       type: "postgres",
-      host: "localhost",
-      port: 5432,
-      username: "postgres",
-      password: "123456",
-      database: "aruna_db",
+      host: process.env.DB_HOST || "localhost",
+      port: Number(process.env.DB_PORT || 5432),
+      username: process.env.DB_USER || "postgres",
+      password: process.env.DB_PASS,
+      database: process.env.DB_NAME || "aruna_db",
       autoLoadEntities: true,
       entities: [__dirname + "/../**/*.entity.{ts,js}"],
       synchronize: false,
       logging: true,
+      ssl:
+        process.env.PGSSLMODE === "require"
+          ? { rejectUnauthorized: false }
+          : undefined,
     }),
   ],
 
-  providers: [
-    DatabaseProvider,
-  ],
+  providers: [DatabaseProvider],
 
-  exports: [
-    TypeOrmModule,
-    DatabaseProvider,
-  ],
+  exports: [TypeOrmModule, DatabaseProvider],
 })
 export class DatabaseModule {}
